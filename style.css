@@ -1,5 +1,5 @@
 :root {
-    --primary: #6C63FF;
+    --primary: #685FF5;
     --secondary: #4D44DB;
     --dark: #050505;
     --light: #F5F5F5;
@@ -7,7 +7,7 @@
     --gray: #666666;
     --light-gray: #E5E5E5;
     --accent-light: rgba(108, 99, 255, 0.1);
-    --transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+    --transition: transform 0.4s cubic-bezier(0.165, 0.84, 0.44, 1), opacity 0.4s ease, box-shadow 0.4s ease, background-color 0.4s ease, background 0.4s ease, color 0.4s ease, border-color 0.4s ease, padding 0.4s ease;
 }
 
 * {
@@ -720,3 +720,107 @@ footer {
     display: block;
 }
 
+
+
+/* ==========================================================================
+   POLISH LAYER
+   ========================================================================== */
+:root { --ease: cubic-bezier(0.19, 1, 0.22, 1); }
+html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+section[id] { scroll-margin-top: 80px; }
+h1, h2, h3 { text-wrap: balance; }
+p { text-wrap: pretty; }
+body.no-scroll { overflow: hidden; }
+:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; border-radius: 4px; }
+.skip-link { position: fixed; left: 16px; top: -64px; z-index: 3000; padding: 10px 18px; border-radius: 8px; background: var(--primary); color: #fff; font-weight: 600; transition: top 0.2s; }
+.skip-link:focus { top: 16px; }
+.ico { width: 1em; height: 1em; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vertical-align: -0.125em; }
+.hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+
+.scroll-progress { position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 1100; pointer-events: none; transform: scaleX(0); transform-origin: left; background: linear-gradient(90deg, var(--primary), #a78bfa); }
+
+/* nav: a blurred parent turns the fixed mobile menu into a clipped box, so the bar gets a firm tint instead */
+nav.scrolled { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(255, 255, 255, 0.97); }
+[data-theme="dark"] nav.scrolled { background: rgba(18, 18, 18, 0.97); }
+.menu-toggle { background: none; border: 0; padding: 6px; }
+@media (max-width: 768px) {
+  #nav-menu { left: 0; transform: translateX(-105%); visibility: hidden; height: 100vh; height: 100dvh; transition: transform 0.5s var(--ease), visibility 0s linear 0.5s; }
+  #nav-menu.active { transform: none; visibility: visible; transition-delay: 0s; }
+}
+#nav-menu a[aria-current="true"] { color: var(--primary); }
+
+/* hero */
+.hero { position: relative; overflow: hidden; min-height: 100vh; min-height: 100svh; }
+.hero::before, .hero::after { content: ""; position: absolute; z-index: -1; border-radius: 50%; pointer-events: none; }
+.hero::before { width: 60vw; height: 60vw; max-width: 760px; max-height: 760px; left: -12%; top: -10%; background: radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--primary) 26%, transparent), transparent 68%); animation: drift 22s ease-in-out infinite; }
+.hero::after { width: 46vw; height: 46vw; max-width: 600px; max-height: 600px; right: -10%; bottom: -8%; background: radial-gradient(circle at 50% 50%, color-mix(in srgb, #a78bfa 28%, transparent), transparent 68%); animation: drift 28s ease-in-out infinite reverse; }
+@keyframes drift { 0%, 100% { transform: translate3d(0, 0, 0) scale(1); } 50% { transform: translate3d(4vw, -3vw, 0) scale(1.14); } }
+.hero.offscreen::before, .hero.offscreen::after, .hero.offscreen .image-frame, .hero.offscreen .hero-image::before { animation-play-state: paused; }
+.hero .container { position: relative; z-index: 1; }
+.hero-title .line { padding-bottom: 0.12em; margin-bottom: -0.02em; }
+.hero-title .line-inner { display: inline-block; }
+html.js:not(.hero-ready) .hero-title, html.js:not(.hero-ready) .hero-subtitle, html.js:not(.hero-ready) .hero-buttons, html.js:not(.hero-ready) .hero-image { opacity: 0; }
+.hero-image::before { content: ""; position: absolute; inset: -18px; border: 1.5px dashed var(--primary); border-radius: 50%; opacity: 0.35; pointer-events: none; animation: spin 48s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.image-frame { width: clamp(260px, 32vw, 400px); height: clamp(260px, 32vw, 400px); }
+.btn .ico { margin-left: 8px; transition: transform 0.3s var(--ease); }
+.btn:hover .ico { transform: translateX(4px); }
+
+/* reveal on scroll (the class is removed afterwards so hover transitions come back) */
+html.js .reveal { opacity: 0; transform: translateY(32px); transition: opacity 0.9s var(--ease), transform 0.9s var(--ease); transition-delay: var(--d, 0ms); }
+html.js .reveal.in { opacity: 1; transform: none; }
+
+/* work cards */
+.work-card { position: relative; }
+.work-card::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 0.4s; background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--primary) 16%, transparent), transparent 45%); }
+.work-card:hover::after, .work-card:focus-visible::after { opacity: 1; }
+.work-link .ico { margin-left: 8px; transition: transform 0.3s var(--ease); }
+.work-card:hover .work-link .ico { transform: translateX(6px); }
+.badge { display: inline-block; margin-left: 6px; padding: 2px 10px; border-radius: 999px; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--primary); background: color-mix(in srgb, var(--primary) 14%, transparent); vertical-align: middle; }
+.work-card.is-soon { cursor: default; }
+
+/* contact form */
+.contact-form input, .contact-form textarea { background: transparent; color: inherit; }
+.contact-form input:user-invalid, .contact-form textarea:user-invalid { border-color: #dc2626; }
+.contact-form button[disabled] { opacity: 0.7; pointer-events: none; }
+.form-status { min-height: 1.5em; margin-top: 14px; font-size: 0.95rem; }
+.form-status.ok { color: #16a34a; }
+.form-status.err { color: #dc2626; }
+.contact-icon .ico { font-size: 1.1em; }
+
+/* theme toggle (a real button; it shows the mode you would switch to) */
+.theme-toggle { width: 52px; height: 52px; border: 0; border-radius: 50%; display: grid; place-items: center; color: #fff; background: var(--primary); font-size: 22px; cursor: pointer; box-shadow: 0 8px 24px rgba(108, 99, 255, 0.35); transition: transform 0.3s var(--ease), box-shadow 0.3s; }
+.theme-toggle:hover { transform: scale(1.08) rotate(12deg); }
+.theme-toggle:active { transform: scale(0.94); }
+.theme-toggle .ico { grid-area: 1 / 1; transition: opacity 0.3s, transform 0.5s var(--ease); }
+.theme-toggle .sun { opacity: 0; transform: rotate(90deg) scale(0.5); }
+[data-theme="dark"] .theme-toggle .sun { opacity: 1; transform: none; }
+[data-theme="dark"] .theme-toggle .moon { opacity: 0; transform: rotate(-90deg) scale(0.5); }
+
+/* heart-free cursor: transform only */
+.cursor, .cursor-follower, .cursor-text { left: 0; top: 0; opacity: 0; }
+html.cursor-on .cursor, html.cursor-on .cursor-follower, html.cursor-on .cursor-text { opacity: 1; }
+.cursor-follower { transition: width 0.3s, height 0.3s, background-color 0.3s, border-color 0.3s, opacity 0.3s; }
+@media (hover: none), (pointer: coarse) { .cursor, .cursor-follower, .cursor-text { display: none !important; } }
+
+/* theme switch: circular reveal */
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+::view-transition-old(root) { z-index: 1; }
+::view-transition-new(root) { z-index: 2; }
+html.theme-vt *, html.theme-vt *::before, html.theme-vt *::after { transition: none !important; }
+
+/* fluid grids never force sideways scroll */
+.work-grid { grid-template-columns: repeat(auto-fit, minmax(min(350px, 100%), 1fr)); }
+.about-grid, .contact-grid { grid-template-columns: repeat(auto-fit, minmax(min(400px, 100%), 1fr)); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+  html.js .reveal { opacity: 1; transform: none; }
+  html.js:not(.hero-ready) .hero-title, html.js:not(.hero-ready) .hero-subtitle, html.js:not(.hero-ready) .hero-buttons, html.js:not(.hero-ready) .hero-image { opacity: 1; }
+}
+
+/* Font Awesome now only supplies the four brand icons */
+.fab { font-style: normal; display: inline-block; line-height: 1; }
+
+/* dark theme: the primary is lighter, so text on it turns dark to stay readable */
+[data-theme="dark"] :is(.btn-primary, .btn-nav, .theme-toggle) { color: #0b0b1a; }
