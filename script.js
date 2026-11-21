@@ -1,4 +1,3 @@
-/* Khaerul Moenawar | Portofolio: smoother, lighter, more accessible */
 (() => {
   "use strict";
   const $ = (s, r = document) => r.querySelector(s);
@@ -7,10 +6,8 @@
   const FINE = matchMedia("(hover: hover) and (pointer: fine)").matches;
   const REDUCE = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const E = "cubic-bezier(0.19, 1, 0.22, 1)";
-  // Contact form endpoint (unchanged from the original script)
-  const FORM_ENDPOINT = "https://formsubmit.co/khaerulramdani29@gmail.com";
+  const FORM_ENDPOINT = "https://formsubmit.co/khaerulramdanipsi@gmail.com";
 
-  /* ---------- theme ---------- */
   function paintBar() {
     const metas = $$('meta[name="theme-color"]');
     metas.forEach((m, i) => { if (i) m.remove(); });
@@ -40,7 +37,6 @@
     });
   }
 
-  /* ---------- nav, progress bar, scroll spy ---------- */
   function initNav() {
     const nav = $("#navbar"), toggle = $("#mobile-menu"), menu = $("#nav-menu"), bar = $(".scroll-progress");
     const setOpen = (open) => {
@@ -71,7 +67,6 @@
     $$("main section[id]").forEach((s) => spy.observe(s));
   }
 
-  /* ---------- anchors (safe for href="#") ---------- */
   function initAnchors() {
     document.addEventListener("click", (e) => {
       const a = e.target.closest && e.target.closest('a[href^="#"]');
@@ -88,7 +83,6 @@
     });
   }
 
-  /* ---------- hero intro ---------- */
   function initHero() {
     $$(".hero-title .line").forEach((l) => {
       const t = l.textContent;
@@ -106,9 +100,8 @@
     const hero = $(".hero");
     if (hero && "IntersectionObserver" in window) new IntersectionObserver(([e]) => hero.classList.toggle("offscreen", !e.isIntersecting)).observe(hero);
   }
-  setTimeout(() => root.classList.add("hero-ready"), 3500);   // never leave the hero hidden
+  setTimeout(() => root.classList.add("hero-ready"), 3500);
 
-  /* ---------- reveal on scroll ---------- */
   function initReveal() {
     const groups = [".section-header", ".about-image", ".about-text > *", ".skill", ".work-card", ".contact-item", ".social-links a", ".contact-form .form-group", ".contact-form button", ".footer-content > *"];
     const items = [];
@@ -124,7 +117,6 @@
     setTimeout(() => items.forEach((el) => { if (el.classList.contains("reveal") && !el.classList.contains("in")) el.classList.add("in"); }), 8000);
   }
 
-  /* ---------- cursor + hero parallax (mouse only) ---------- */
   function initPointer() {
     if (!FINE) return;
     const c = $(".cursor"), f = $(".cursor-follower"), t = $(".cursor-text"), img = $(".hero-image");
@@ -157,7 +149,6 @@
     }, { passive: true });
   }
 
-  /* ---------- contact form ---------- */
   function initForm() {
     const form = $("#contact-form"), status = $("#form-status");
     if (!form) return;
@@ -184,7 +175,6 @@
     });
   }
 
-  /* ---------- go ---------- */
   const year = $("#year");
   if (year) year.textContent = new Date().getFullYear();
   initTheme(); initNav(); initAnchors(); initHero(); initReveal(); initPointer(); initForm();
