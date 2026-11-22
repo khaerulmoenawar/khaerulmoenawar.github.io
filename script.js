@@ -49,15 +49,18 @@
     document.addEventListener("keydown", (e) => { if (e.key === "Escape" && menu.classList.contains("active")) { setOpen(false); toggle.focus(); } });
     matchMedia("(min-width: 769px)").addEventListener("change", (e) => { if (e.matches) setOpen(false); });
 
-    let busy = false;
+    let busy = false, max = 1;
+    const measure = () => { max = Math.max(1, root.scrollHeight - innerHeight); };
     const update = () => {
       busy = false;
-      const y = Math.max(0, scrollY), max = Math.max(1, root.scrollHeight - innerHeight);
+      const y = Math.max(0, scrollY);
       nav.classList.toggle("scrolled", y > 50);
       if (bar) bar.style.transform = `scaleX(${Math.min(1, y / max)})`;
     };
     addEventListener("scroll", () => { if (!busy) { busy = true; requestAnimationFrame(update); } }, { passive: true });
-    update();
+    measure(); update();
+    if ("ResizeObserver" in window) new ResizeObserver(() => { measure(); update(); }).observe(document.body);
+    else addEventListener("resize", () => { measure(); update(); }, { passive: true });
 
     const links = $$('#nav-menu a[href^="#"]');
     const spy = new IntersectionObserver((es) => es.forEach((e) => {
