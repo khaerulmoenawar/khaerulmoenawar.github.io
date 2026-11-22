@@ -1,184 +1,189 @@
 (() => {
   "use strict";
-  const $ = (s, r = document) => r.querySelector(s);
-  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const root = document.documentElement;
-  const FINE = matchMedia("(hover: hover) and (pointer: fine)").matches;
-  const REDUCE = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const E = "cubic-bezier(0.19, 1, 0.22, 1)";
-  const FORM_ENDPOINT = "https://formsubmit.co/khaerulramdanipsi@gmail.com";
+  const $ = (selector, scope = document) => scope.querySelector(selector);
+  const $$ = (selector, scope = document) => Array.from(scope.querySelectorAll(selector));
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  function paintBar() {
-    const metas = $$('meta[name="theme-color"]');
-    metas.forEach((m, i) => { if (i) m.remove(); });
-    if (metas[0]) { metas[0].removeAttribute("media"); metas[0].content = getComputedStyle(document.body).backgroundColor; }
-  }
-  function initTheme() {
-    const btn = $("#theme-toggle");
-    if (!btn) return;
-    const dark = () => root.getAttribute("data-theme") === "dark";
-    const sync = () => { btn.setAttribute("aria-pressed", String(dark())); paintBar(); };
-    sync();
-    btn.addEventListener("click", () => {
-      const next = !dark();
-      const flip = () => {
-        if (next) root.setAttribute("data-theme", "dark"); else root.removeAttribute("data-theme");
-        try { localStorage.setItem("theme", next ? "dark" : "light"); } catch (e) {}
-        sync();
-      };
-      if (!document.startViewTransition || REDUCE) return flip();
-      const r = btn.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
-      const rad = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
-      root.classList.add("theme-vt");
-      const t = document.startViewTransition(flip);
-      t.ready.then(() => root.animate({ clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${rad}px at ${x}px ${y}px)`] },
-        { duration: 750, easing: E, pseudoElement: "::view-transition-new(root)" })).catch(() => {});
-      t.finished.finally(() => root.classList.remove("theme-vt"));
+  // Theme preference: safely falls back to the system preference.
+  const themeButton = $("#theme-toggle");
+  const setTheme = (theme) => {
+    if (theme === "dark") root.setAttribute("data-theme", "dark");
+    else root.removeAttribute("data-theme");
+    if (themeButton) themeButton.setAttribute("aria-pressed", String(theme === "dark"));
+    const meta = $('meta[name="theme-color"]');
+    if (meta) meta.content = theme === "dark" ? "#121212" : "#ffffff";
+  };
+  let savedTheme = "";
+  try { savedTheme = localStorage.getItem("theme") || ""; } catch (_) {}
+  setTheme(savedTheme || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
+  if (themeButton) {
+    themeButton.addEventListener("click", () => {
+      const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      setTheme(next);
+      try { localStorage.setItem("theme", next); } catch (_) {}
     });
   }
 
-  function initNav() {
-    const nav = $("#navbar"), toggle = $("#mobile-menu"), menu = $("#nav-menu"), bar = $(".scroll-progress");
-    const setOpen = (open) => {
-      toggle.classList.toggle("active", open); menu.classList.toggle("active", open);
+  // Mobile navigation, including Escape and resize handling.
+  const nav = $("#navbar"), menu = $("#nav-menu"), menuButton = $("#mobile-menu");
+  const closeMenu = () => {
+    if (!menu || !menuButton) return;
+    menu.classList.remove("active");
+    menuButton.classList.remove("active");
+    menuButton.setAttribute("aria-expanded", "false");
+    menuButton.setAttribute("aria-label", "Open menu");
+    document.body.classList.remove("no-scroll");
+  };
+  if (menu && menuButton) {
+    menuButton.addEventListener("click", () => {
+      const open = !menu.classList.contains("active");
+      menu.classList.toggle("active", open);
+      menuButton.classList.toggle("active", open);
+      menuButton.setAttribute("aria-expanded", String(open));
+      menuButton.setAttribute("aria-label", open ? "Close menu" : "Open menu");
       document.body.classList.toggle("no-scroll", open);
-      toggle.setAttribute("aria-expanded", String(open)); toggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
-    };
-    toggle.addEventListener("click", () => setOpen(!menu.classList.contains("active")));
-    $$("#nav-menu a").forEach((a) => a.addEventListener("click", () => setOpen(false)));
-    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && menu.classList.contains("active")) { setOpen(false); toggle.focus(); } });
-    matchMedia("(min-width: 769px)").addEventListener("change", (e) => { if (e.matches) setOpen(false); });
+    });
+    $$("a", menu).forEach(link => link.addEventListener("click", closeMenu));
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape" && menu.classList.contains("active")) {
+        closeMenu();
+        menuButton.focus();
+      }
+    });
+    window.addEventListener("resize", () => {
+      if (window.innerWidth > 768) closeMenu();
+    }, { passive: true });
+  }
 
-    let busy = false, max = 1;
-    const measure = () => { max = Math.max(1, root.scrollHeight - innerHeight); };
-    const update = () => {
-      busy = false;
-      const y = Math.max(0, scrollY);
-      nav.classList.toggle("scrolled", y > 50);
-      if (bar) bar.style.transform = `scaleX(${Math.min(1, y / max)})`;
-    };
-    addEventListener("scroll", () => { if (!busy) { busy = true; requestAnimationFrame(update); } }, { passive: true });
-    measure(); update();
-    if ("ResizeObserver" in window) new ResizeObserver(() => { measure(); update(); }).observe(document.body);
-    else addEventListener("resize", () => { measure(); update(); }, { passive: true });
+  // Lightweight scroll effects: one passive listener and one animation frame.
+  const progress = $(".scroll-progress");
+  let scrollQueued = false, maxScroll = 1;
+  const measureScroll = () => { maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight); };
+  const updateScroll = () => {
+    scrollQueued = false;
+    const y = window.scrollY || window.pageYOffset;
+    if (nav) nav.classList.toggle("scrolled", y > 40);
+    if (progress) progress.style.transform = `scaleX(${Math.min(1, y / maxScroll)})`;
+  };
+  const onScroll = () => {
+    if (!scrollQueued) {
+      scrollQueued = true;
+      window.requestAnimationFrame(updateScroll);
+    }
+  };
+  window.addEventListener("scroll", onScroll, { passive: true });
+  window.addEventListener("resize", () => { measureScroll(); onScroll(); }, { passive: true });
+  measureScroll();
+  updateScroll();
 
+  // Native anchor behavior is fast, accessible and works without JavaScript.
+  // Highlight the current section only where IntersectionObserver is supported.
+  if ("IntersectionObserver" in window) {
     const links = $$('#nav-menu a[href^="#"]');
-    const spy = new IntersectionObserver((es) => es.forEach((e) => {
-      if (!e.isIntersecting) return;
-      links.forEach((l) => { const on = l.getAttribute("href") === "#" + e.target.id; l.toggleAttribute("aria-current", on); if (on) l.setAttribute("aria-current", "true"); });
-    }), { rootMargin: "-45% 0px -50% 0px", threshold: 0 });
-    $$("main section[id]").forEach((s) => spy.observe(s));
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        links.forEach(link => {
+          if (link.getAttribute("href") === `#${entry.target.id}`) link.setAttribute("aria-current", "page");
+          else link.removeAttribute("aria-current");
+        });
+      });
+    }, { rootMargin: "-40% 0px -55% 0px" });
+    $$("main section[id]").forEach(section => observer.observe(section));
   }
 
-  function initAnchors() {
-    document.addEventListener("click", (e) => {
-      const a = e.target.closest && e.target.closest('a[href^="#"]');
-      if (!a) return;
-      if (a.getAttribute("aria-disabled") === "true") { e.preventDefault(); return; }
-      const href = a.getAttribute("href");
-      const top = href === "#" || href === "#home";
-      const target = top ? null : document.getElementById(href.slice(1));
-      if (!top && !target) return;
-      e.preventDefault();
-      const behavior = REDUCE ? "auto" : "smooth";
-      if (top) scrollTo({ top: 0, behavior }); else target.scrollIntoView({ behavior, block: "start" });
-      try { history.replaceState(null, "", top ? location.pathname + location.search : href); } catch (err) {}
+  // Reveal content only on capable devices; content remains visible by default.
+  if (!reducedMotion && "IntersectionObserver" in window) {
+    const revealTargets = $$(".section-header, .about-image, .work-card");
+    revealTargets.forEach(el => {
+      el.classList.add("perf-reveal");
     });
+    const revealObserver = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("perf-visible");
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    }, { rootMargin: "0px 0px -40px 0px" });
+    revealTargets.forEach(el => revealObserver.observe(el));
   }
 
-  function initHero() {
-    $$(".hero-title .line").forEach((l) => {
-      const t = l.textContent;
-      l.textContent = "";
-      const s = document.createElement("span"); s.className = "line-inner"; s.textContent = t; l.appendChild(s);
-    });
-    const done = () => root.classList.add("hero-ready");
-    if (REDUCE) return done();
-    $$(".hero-title .line-inner").forEach((el, i) => el.animate([{ transform: "translateY(112%)" }, { transform: "none" }], { duration: 1000, delay: 150 + i * 130, easing: E, fill: "backwards" }));
-    const rise = (sel, delay, dur = 900, from = "translateY(28px)") => { const el = $(sel); if (el) el.animate([{ opacity: 0, transform: from }, { opacity: 1, transform: "none" }], { duration: dur, delay, easing: E, fill: "backwards" }); };
-    rise(".hero-subtitle", 650); rise(".hero-buttons", 800);
-    const img = $(".hero-image");
-    if (img) img.animate([{ opacity: 0, transform: "scale(0.88)" }, { opacity: 1, transform: "none" }], { duration: 1200, delay: 350, easing: E, fill: "backwards" });
-    done();
-    const hero = $(".hero");
-    if (hero && "IntersectionObserver" in window) new IntersectionObserver(([e]) => hero.classList.toggle("offscreen", !e.isIntersecting)).observe(hero);
-  }
-  setTimeout(() => root.classList.add("hero-ready"), 3500);
-
-  function initReveal() {
-    const groups = [".section-header", ".about-image", ".about-text > *", ".skill", ".work-card", ".contact-item", ".social-links a", ".contact-form .form-group", ".contact-form button", ".footer-content > *"];
-    const items = [];
-    groups.forEach((sel) => $$(sel).forEach((el, i) => { if (el.classList.contains("reveal")) return; el.classList.add("reveal"); el.style.setProperty("--d", `${Math.min(i, 6) * 80}ms`); items.push(el); }));
-    if (REDUCE || !("IntersectionObserver" in window)) { items.forEach((el) => { el.classList.add("in"); el.classList.remove("reveal"); }); return; }
-    const io = new IntersectionObserver((es) => es.forEach((e) => {
-      if (!e.isIntersecting) return;
-      const el = e.target;
-      el.classList.add("in"); io.unobserve(el);
-      setTimeout(() => { el.classList.remove("reveal", "in"); el.style.removeProperty("--d"); }, 1500);
-    }), { rootMargin: "0px 0px -8% 0px", threshold: 0 });
-    items.forEach((el) => io.observe(el));
-    setTimeout(() => items.forEach((el) => { if (el.classList.contains("reveal") && !el.classList.contains("in")) el.classList.add("in"); }), 8000);
+  // Optional desktop-only custom cursor. Native cursors remain on touch devices.
+  if (!reducedMotion && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+    const dot = $(".cursor"), ring = $(".cursor-follower"), label = $(".cursor-text");
+    if (dot && ring) {
+      let x = 0, y = 0, rx = 0, ry = 0, frame = 0, previous = 0;
+      const draw = now => {
+        const ease = 1 - Math.exp(-Math.min(now - previous, 40) / 75);
+        previous = now;
+        rx += (x - rx) * ease;
+        ry += (y - ry) * ease;
+        dot.style.translate = `${x}px ${y}px`;
+        ring.style.translate = `${rx}px ${ry}px`;
+        if (label && label.classList.contains("active")) label.style.translate = `${x + 18}px ${y + 18}px`;
+        frame = Math.abs(x - rx) + Math.abs(y - ry) > .2 ? requestAnimationFrame(draw) : 0;
+      };
+      document.addEventListener("mousemove", event => {
+        x = event.clientX; y = event.clientY;
+        root.classList.add("cursor-on");
+        if (!frame) { previous = performance.now(); frame = requestAnimationFrame(draw); }
+      }, { passive: true });
+      document.addEventListener("mouseover", event => {
+        const target = event.target.closest && event.target.closest("[data-cursor-hover]");
+        dot.classList.toggle("active", !!target);
+        ring.classList.toggle("active", !!target);
+        const text = target && target.getAttribute("data-cursor-text");
+        if (label) { label.textContent = text || ""; label.classList.toggle("active", !!text); }
+      }, { passive: true });
+      document.addEventListener("mouseleave", () => root.classList.remove("cursor-on"));
+    }
   }
 
-  function initPointer() {
-    if (!FINE) return;
-    const c = $(".cursor"), f = $(".cursor-follower"), t = $(".cursor-text"), img = $(".hero-image");
-    if (!c || !f) return;
-    let mx = 0, my = 0, fx = 0, fy = 0, raf = 0, last = 0, txt = false;
-    const loop = (now) => {
-      const k = 1 - Math.exp(-Math.min(now - last, 50) / 80);
-      last = now; fx += (mx - fx) * k; fy += (my - fy) * k;
-      c.style.translate = `${mx}px ${my}px`; f.style.translate = `${fx}px ${fy}px`;
-      if (txt && t) t.style.translate = `${mx}px ${my}px`;
-      raf = Math.abs(mx - fx) > 0.1 || Math.abs(my - fy) > 0.1 ? requestAnimationFrame(loop) : 0;
-    };
-    document.addEventListener("mousemove", (e) => {
-      if (!root.classList.contains("cursor-on")) { fx = e.clientX; fy = e.clientY; root.classList.add("cursor-on"); }
-      mx = e.clientX; my = e.clientY;
-      if (!raf) { last = performance.now(); raf = requestAnimationFrame(loop); }
-      if (img && !REDUCE) { const px = (mx / innerWidth - 0.5) * 2, py = (my / innerHeight - 0.5) * 2; img.style.translate = `${(px * 12).toFixed(1)}px ${(py * 12).toFixed(1)}px`; }
-      const card = e.target.closest && e.target.closest(".work-card");
-      if (card) { const r = card.getBoundingClientRect(); card.style.setProperty("--mx", `${e.clientX - r.left}px`); card.style.setProperty("--my", `${e.clientY - r.top}px`); }
-    }, { passive: true });
-    let hot = null;
-    document.addEventListener("mouseover", (e) => {
-      const h = e.target.closest && e.target.closest("[data-cursor-hover]");
-      if (h === hot) return;
-      hot = h;
-      c.classList.toggle("active", !!h); f.classList.toggle("active", !!h);
-      const label = h && h.getAttribute("data-cursor-text");
-      txt = !!label;
-      if (t) { t.textContent = label || ""; t.classList.toggle("active", txt); if (txt) t.style.translate = `${mx}px ${my}px`; }
-    }, { passive: true });
-  }
-
-  function initForm() {
-    const form = $("#contact-form"), status = $("#form-status");
-    if (!form) return;
-    const btn = $('button[type="submit"]', form);
-    const say = (msg, cls) => { if (status) { status.textContent = msg; status.className = "form-status " + (cls || ""); } };
-    form.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      if (!form.checkValidity()) { form.reportValidity(); return; }
-      const original = btn.innerHTML;
-      btn.disabled = true; btn.setAttribute("aria-busy", "true"); btn.textContent = "Sending...";
-      say("");
+  // Contact form uses its own HTML action URL, avoiding mismatched endpoints.
+  const form = $("#contact-form");
+  if (form) {
+    const submit = $('button[type="submit"]', form);
+    const status = $("#form-status");
+    form.addEventListener("submit", async event => {
+      event.preventDefault();
+      if (!form.reportValidity()) return;
+      const original = submit ? submit.textContent : "";
+      if (submit) {
+        submit.disabled = true;
+        submit.setAttribute("aria-busy", "true");
+        submit.textContent = "Sending…";
+      }
+      if (status) { status.textContent = "Sending your message…"; status.className = "form-status"; }
       try {
-        const res = await fetch(FORM_ENDPOINT, { method: "POST", body: new FormData(form), headers: { Accept: "application/json" } });
-        if (!res.ok) throw new Error("bad response");
+        const response = await fetch(form.action, {
+          method: "POST",
+          body: new FormData(form),
+          headers: { Accept: "application/json" }
+        });
+        if (!response.ok) throw new Error("Message service returned an error.");
         form.reset();
-        btn.textContent = "Message sent!";
-        say("Thank you! Your message is on its way.", "ok");
-      } catch (err) {
-        btn.textContent = "Error sending";
-        say("Sorry, that did not go through. Please email me directly instead.", "err");
+        if (status) { status.textContent = "Thank you! Your message has been sent."; status.className = "form-status ok"; }
+        if (submit) submit.textContent = "Message sent";
+      } catch (_) {
+        if (status) {
+          status.textContent = "Unable to send right now. Please email me directly instead.";
+          status.className = "form-status err";
+        }
+        if (submit) submit.textContent = "Try again";
       } finally {
-        setTimeout(() => { btn.innerHTML = original; btn.disabled = false; btn.removeAttribute("aria-busy"); }, 3000);
+        window.setTimeout(() => {
+          if (submit) {
+            submit.disabled = false;
+            submit.removeAttribute("aria-busy");
+            submit.textContent = original;
+          }
+        }, 2500);
       }
     });
   }
 
   const year = $("#year");
-  if (year) year.textContent = new Date().getFullYear();
-  initTheme(); initNav(); initAnchors(); initHero(); initReveal(); initPointer(); initForm();
+  if (year) year.textContent = String(new Date().getFullYear());
 })();
