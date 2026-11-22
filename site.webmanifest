@@ -1,8 +1,8 @@
 {
   "name": "Khaerul Moenawar — Portfolio",
   "short_name": "KM Portfolio",
-  "start_url": "./",
+  "start_url": ".",
   "display": "standalone",
-  "background_color": "#f5f2eb",
-  "theme_color": "#f5f2eb"
+  "background_color": "#f3f0e8",
+  "theme_color": "#f3f0e8"
 }
