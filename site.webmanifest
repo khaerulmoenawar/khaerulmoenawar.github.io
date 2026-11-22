@@ -1,13 +1,8 @@
 {
-  "name": "Khaerul Moenawar | Portofolio",
-  "short_name": "KM",
+  "name": "Khaerul Moenawar — Portfolio",
+  "short_name": "KM Portfolio",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#6C63FF",
-  "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
-    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
-  ]
+  "background_color": "#f5f2eb",
+  "theme_color": "#f5f2eb"
 }
