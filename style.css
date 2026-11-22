@@ -80,3 +80,48 @@ html[data-theme=dark] .under-link span,html[data-theme=dark] .nav-cta span{color
 html[data-theme=dark] .interest-no{background:#e1efad;color:#142c23}
 html[data-theme=dark] .interest-content p{color:#e0e7df}
 @media(max-width:680px){.interest-no{width:32px;height:32px;font-size:10px}.interest-icon svg{width:30px;height:30px}.icon-writing svg,.icon-visual svg{width:30px;height:30px}.manifesto-mark{width:34px;height:34px}.manifesto-mark:before{height:19px}.manifesto-mark:after{width:19px}}
+
+/* MOTION + ICON FINISH — crisp vector marks, visible directional controls, restrained motion */
+.arrow-icon{display:inline-grid;place-items:center;width:25px;height:25px;flex:0 0 25px;border-radius:50%;background:var(--acid);color:#173b30;vertical-align:middle;transition:transform .28s cubic-bezier(.2,.75,.25,1),background .25s,color .25s}
+.arrow-icon svg,.interest-arrow svg,.visual-open svg{display:block;width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.arrow-down svg{transform:rotate(0deg)}
+.nav-cta .arrow-icon{margin-left:12px}
+.pill-link .arrow-icon{background:#e1efad;color:#173b30}
+.quiet-link .arrow-icon,.under-link .arrow-icon{background:#f0dfd2;color:#873b29}
+.interest-arrow{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:#e1efad;color:#173b30;transition:transform .3s cubic-bezier(.2,.75,.25,1),background .25s}
+.interest-arrow svg{width:19px;height:19px}
+.interest-item:hover .interest-arrow{transform:translate(3px,-3px);background:#f3f0e8;color:#173b30}
+.visual-open{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:#e1efad;color:#173b30;box-shadow:0 5px 18px rgba(10,20,14,.18);transition:transform .35s cubic-bezier(.2,.75,.25,1),background .25s}
+.visual-open svg{width:20px;height:20px}
+.visual-open-mark{background:#173b30;color:#e1efad}
+.visual-open-mark svg{width:25px;height:25px;stroke-width:1.5}
+.project:hover .visual-open{transform:rotate(45deg) scale(1.06);background:#f3f0e8;color:#173b30}
+.project:hover .visual-open-mark{background:#e1efad;color:#173b30}
+.project-link b .arrow-icon{background:#e1efad;color:#173b30}
+.project:hover .project-link .arrow-icon,.pill-link:hover .arrow-icon,.nav-cta:hover .arrow-icon,.under-link:hover .arrow-icon{transform:translate(2px,-2px)}
+.contact .arrow-icon,.email-link .arrow-icon{background:#e1efad;color:#173b30}
+.back-top .arrow-icon{background:#e1efad;color:#173b30}
+
+/* Keep motion purposeful: a gentle entrance, slow collage drift, and tactile hover feedback. */
+@media(prefers-reduced-motion:no-preference){
+  .js:not(.low-power) .hero-copy{animation:copy-arrive .85s cubic-bezier(.2,.7,.2,1) both}
+  .js:not(.low-power) .hero-art{animation:art-arrive 1s .08s cubic-bezier(.2,.7,.2,1) both}
+  .js:not(.low-power) .art-orbit{animation:orbit-breathe 16s ease-in-out infinite alternate}
+  .js:not(.low-power) .orbit-two{animation-delay:-7s;animation-direction:alternate-reverse}
+  .js:not(.low-power) .art-note{animation:note-settle .8s .45s cubic-bezier(.2,.8,.2,1) both}
+  .js:not(.low-power) .note-bottom{animation-delay:.58s}
+  .js:not(.low-power) .live-dot{animation:live-pulse 2.8s ease-in-out infinite}
+  .interest-item,.project-visual img,.pill-link,.send-button,.theme-toggle,.menu-toggle span{transition-timing-function:cubic-bezier(.2,.75,.25,1)}
+  .interest-icon{transition:transform .45s cubic-bezier(.2,.75,.25,1),background .3s,border-color .3s}
+  .interest-item:hover .interest-icon{transform:rotate(-7deg) scale(1.04);background:rgba(225,239,173,.14);border-color:#e1efad}
+  .project:hover .project-visual img{transform:scale(1.045)}
+  .theme-toggle:hover{transform:rotate(18deg);background:var(--paper-2)}
+}
+@keyframes copy-arrive{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}
+@keyframes art-arrive{from{opacity:0;transform:translateY(18px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes orbit-breathe{from{transform:rotate(-32deg) scale(.985)}to{transform:rotate(-26deg) scale(1.025)}}
+@keyframes note-settle{from{opacity:0;translate:0 10px;rotate:-2deg}to{opacity:1;translate:0 0}}
+@keyframes live-pulse{0%,100%{box-shadow:0 0 0 0 rgba(138,165,106,0)}50%{box-shadow:0 0 0 5px rgba(138,165,106,.16)}}
+html.low-power .art-orbit,html.low-power .art-note,html.low-power .live-dot{animation:none!important}
+@media(prefers-reduced-motion:reduce){.arrow-icon,.interest-arrow,.visual-open,.interest-icon{transition:none!important}}
+@media(max-width:680px){.interest-arrow{width:30px;height:30px}.interest-arrow svg{width:16px;height:16px}.visual-open{width:36px;height:36px}.arrow-icon{width:22px;height:22px;flex-basis:22px}}
