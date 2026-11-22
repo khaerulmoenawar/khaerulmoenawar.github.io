@@ -125,3 +125,34 @@ html[data-theme=dark] .interest-content p{color:#e0e7df}
 html.low-power .art-orbit,html.low-power .art-note,html.low-power .live-dot{animation:none!important}
 @media(prefers-reduced-motion:reduce){.arrow-icon,.interest-arrow,.visual-open,.interest-icon{transition:none!important}}
 @media(max-width:680px){.interest-arrow{width:30px;height:30px}.interest-arrow svg{width:16px;height:16px}.visual-open{width:36px;height:36px}.arrow-icon{width:22px;height:22px;flex-basis:22px}}
+
+/* FINAL POLISH — focus visibility, active navigation, orbit fix, theme transition */
+html{-webkit-text-size-adjust:100%}
+a,button{-webkit-tap-highlight-color:transparent}
+button{touch-action:manipulation}
+.hero-intro,.about-copy p,.project-info p,.work-intro>p,.contact-aside p{text-wrap:pretty}
+
+:focus-visible{outline:2px solid var(--orange);outline-offset:3px}
+html[data-theme=dark] :focus-visible{outline-color:#e18a68}
+.interests :focus-visible,.contact :focus-visible,.footer :focus-visible,
+html[data-theme=dark] .interests :focus-visible,html[data-theme=dark] .contact :focus-visible,html[data-theme=dark] .footer :focus-visible{outline-color:var(--acid)}
+.skip-link:focus-visible{outline-offset:0}
+
+.nav-links>a:not(.nav-cta){position:relative}
+.nav-links>a:not(.nav-cta)::after{content:"";position:absolute;left:0;right:0;bottom:-7px;height:1px;background:var(--orange);transform:scaleX(0);transform-origin:left;transition:transform .3s cubic-bezier(.2,.75,.25,1)}
+.nav-links>a[aria-current=true]:not(.nav-cta){color:var(--ink)}
+.nav-links>a[aria-current=true]:not(.nav-cta)::after{transform:scaleX(1)}
+html[data-theme=dark] .nav-links>a[aria-current=true]:not(.nav-cta){color:#fff}
+html[data-theme=dark] .nav-links>a:not(.nav-cta)::after{background:#e18a68}
+@media(max-width:680px){.nav-links>a:not(.nav-cta)::after{display:none}}
+
+/* The second orbit has its own base angle, so it needs its own keyframes. */
+@keyframes orbit-breathe-two{from{transform:rotate(28deg) scale(1.02)}to{transform:rotate(22deg) scale(.985)}}
+@media(prefers-reduced-motion:no-preference){
+  .js:not(.low-power) .orbit-two{animation-name:orbit-breathe-two;animation-direction:alternate;animation-delay:-7s}
+}
+html[data-theme=dark] .art-orbit{border-color:rgba(240,238,229,.22)}
+
+/* Theme switch: soft cross-fade where the View Transitions API exists. */
+::view-transition-old(root),::view-transition-new(root){animation-duration:.4s;animation-timing-function:cubic-bezier(.2,.75,.25,1)}
+@media(prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
