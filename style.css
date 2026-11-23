@@ -156,3 +156,22 @@ html[data-theme=dark] .art-orbit{border-color:rgba(240,238,229,.22)}
 /* Theme switch: soft cross-fade where the View Transitions API exists. */
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.4s;animation-timing-function:cubic-bezier(.2,.75,.25,1)}
 @media(prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
+
+/* EXTRA POLISH — selection, marquee, header depth, portrait tilt, 404 */
+::selection{background:#e1efad;color:#173b30}
+.header{transition:box-shadow .3s ease}
+.header.scrolled{box-shadow:0 12px 32px -22px rgba(0,0,0,.45)}
+.marquee{overflow:hidden;border-bottom:1px solid var(--line);padding:20px 0;background:var(--paper)}
+.marquee-track{display:flex;width:max-content}
+.marquee-group{display:flex;flex-shrink:0}
+.marquee-group span{display:inline-flex;align-items:center;gap:44px;padding-right:44px;font:italic 500 clamp(26px,3.4vw,46px)/1.1 var(--serif);letter-spacing:-.04em;color:var(--ink);white-space:nowrap}
+.marquee-group span::after{content:"";width:11px;height:11px;border-radius:50%;background:var(--orange)}
+@media(prefers-reduced-motion:no-preference){
+  .js:not(.low-power) .marquee-track{animation:marquee 42s linear infinite}
+  .js:not(.low-power) .marquee:hover .marquee-track{animation-play-state:paused}
+}
+@keyframes marquee{to{transform:translateX(-50%)}}
+@media(prefers-reduced-motion:no-preference){
+  .js:not(.low-power) .portrait-frame{transform:perspective(900px) rotateX(var(--tx,0deg)) rotateY(var(--ty,0deg));transition:transform .35s cubic-bezier(.2,.75,.25,1)}
+}
+@media(max-width:680px){.marquee{padding:14px 0}.marquee-group span{gap:28px;padding-right:28px}}

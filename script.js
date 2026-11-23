@@ -64,11 +64,13 @@
 
   /* Reading progress ------------------------------------------------- */
   const progress = $('.progress');
+  const header = $('.header');
   let scrollQueued = false;
   let maxScroll = 1;
   const measureScroll = () => { maxScroll = Math.max(1, root.scrollHeight - innerHeight); };
   const updateProgress = () => {
     scrollQueued = false;
+    header?.classList.toggle('scrolled', scrollY > 8);
     if (progress) progress.style.transform = `scaleX(${Math.min(1, Math.max(0, scrollY / maxScroll))})`;
   };
   const onScroll = () => {
@@ -146,6 +148,25 @@
       cursor.style.height = size;
     }, { passive: true });
     root.addEventListener('mouseleave', () => { cursor.style.opacity = '0'; });
+  }
+
+  /* Gentle portrait tilt (fine pointers only) ------------------------ */
+  if (!reducedMotion && !lowPower && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    const art = $('.hero-art');
+    const frame = $('.portrait-frame');
+    if (art && frame) {
+      art.addEventListener('pointermove', event => {
+        const r = art.getBoundingClientRect();
+        const px = (event.clientX - r.left) / r.width - 0.5;
+        const py = (event.clientY - r.top) / r.height - 0.5;
+        frame.style.setProperty('--ty', `${(px * 7).toFixed(2)}deg`);
+        frame.style.setProperty('--tx', `${(-py * 7).toFixed(2)}deg`);
+      }, { passive: true });
+      art.addEventListener('pointerleave', () => {
+        frame.style.setProperty('--ty', '0deg');
+        frame.style.setProperty('--tx', '0deg');
+      });
+    }
   }
 
   /* Contact form ----------------------------------------------------- */
