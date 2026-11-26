@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Khaerul Moenawar — psychology, writing, photography, and visual communication shaped by curiosity and intention.">
-  <meta name="theme-color" content="#f7f5ef">
+  <meta name="theme-color" content="#f7f4ec">
   <meta name="author" content="Khaerul Moenawar">
   <meta name="color-scheme" content="light dark">
   <meta name="robots" content="index,follow,max-image-preview:large">
@@ -13,129 +13,665 @@
   <meta property="og:locale" content="en_US">
   <meta property="og:site_name" content="Khaerul Moenawar">
   <meta property="og:title" content="Khaerul Moenawar — Curious by nature">
-  <meta property="og:description" content="A personal portfolio exploring people, words and images.">
+  <meta property="og:description" content="A personal portfolio exploring people, words, and images.">
   <meta property="og:image" content="https://khaerulmoenawar.github.io/pfp.webp">
   <meta property="og:image:alt" content="Portrait of Khaerul Moenawar">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Khaerul Moenawar — Curious by nature">
-  <meta name="twitter:description" content="A personal portfolio exploring people, words and images.">
+  <meta name="twitter:description" content="A personal portfolio exploring people, words, and images.">
   <meta name="twitter:image" content="https://khaerulmoenawar.github.io/pfp.webp">
   <link rel="icon" href="favicon.ico" sizes="48x48">
   <link rel="icon" href="favicon.svg" type="image/svg+xml" sizes="any">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="manifest" href="site.webmanifest">
+  <link rel="canonical" href="https://khaerulmoenawar.github.io/">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
   <link rel="preload" as="image" href="pfp.webp" fetchpriority="high">
   <title>Khaerul Moenawar | Psychology, Writing &amp; Visual Communication</title>
-  <link rel="canonical" href="https://khaerulmoenawar.github.io/">
-  <script>document.documentElement.classList.add('js');try{const t=localStorage.getItem('theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme:dark)').matches))document.documentElement.dataset.theme='dark'}catch(e){}</script>
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Khaerul Moenawar","description":"Psychology graduate exploring people, writing, photography and visual communication.","image":"https://khaerulmoenawar.github.io/pfp.webp","knowsAbout":["Psychology","Human resources","Writing","Photography","Visual communication"],"address":{"@type":"PostalAddress","addressLocality":"Bogor / Jakarta","addressCountry":"ID"},"sameAs":["https://linkedin.com/in/khaerulmoenawar","https://github.com/khaerulmoenawar","https://medium.com/@khaerulmoenawar","https://instagram.com/khaerulmoenawar"]}</script>
+  <script>document.documentElement.classList.add('js');try{const t=localStorage.getItem('theme');const dark=t==='dark'||(!t&&matchMedia('(prefers-color-scheme:dark)').matches);if(dark){document.documentElement.dataset.theme='dark';const m=document.querySelector('meta[name="theme-color"]');if(m)m.content='#111814';}}catch(e){}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Khaerul Moenawar","url":"https://khaerulmoenawar.github.io/","description":"Psychology graduate exploring people, writing, photography and visual communication.","image":"https://khaerulmoenawar.github.io/pfp.webp","email":"mailto:khaerulramdanipsi@gmail.com","knowsAbout":["Psychology","Human resources","Writing","Photography","Visual communication"],"address":{"@type":"PostalAddress","addressLocality":"Bogor / Jakarta","addressCountry":"ID"},"sameAs":["https://linkedin.com/in/khaerulmoenawar","https://github.com/khaerulmoenawar","https://medium.com/@khaerulmoenawar","https://instagram.com/khaerulmoenawar"]}</script>
   <link rel="stylesheet" href="style.min.css">
   <script src="script.min.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
-  <div class="progress" aria-hidden="true"></div>
+  <div class="progress" id="reading-progress" aria-hidden="true"></div>
+
   <header class="header" id="top">
     <nav class="nav wrap" aria-label="Main navigation">
       <a class="brand" href="#top" aria-label="Khaerul Moenawar home">k<span>.</span>m</a>
-      <button class="menu-toggle" id="mobile-menu" aria-label="Open navigation" aria-expanded="false" aria-controls="nav-menu"><span></span><span></span></button>
+
       <div class="nav-links" id="nav-menu">
-        <a href="#about">About</a><a href="#interests">Interests</a><a href="#work">Selected work</a><a href="#contact" class="nav-cta">Let’s talk <span class="arrow-icon" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M5 15 15 5M6 5h9v9"/></svg></span></a>
+        <a href="#about">About</a>
+        <a href="#interests">Interests</a>
+        <a href="#work">Selected work</a>
+        <a href="#contact" class="nav-cta" data-magnetic>
+          Let’s talk
+          <span class="arrow-icon" aria-hidden="true">
+            <svg viewBox="0 0 20 20"><path d="M5 15 15 5M6 5h9v9"/></svg>
+          </span>
+        </a>
+        <div class="nav-mobile-meta">
+          <span>BOGOR / JAKARTA, ID</span>
+          <span class="js-local-clock" aria-label="Local time in Jakarta">WIB</span>
+        </div>
       </div>
-      <button class="theme-toggle" id="theme-toggle" aria-label="Toggle dark mode" aria-pressed="false"><span class="sun" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.5"/><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg></span><span class="moon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20.5 15.5A8.5 8.5 0 0 1 8.5 3.5 8.5 8.5 0 1 0 20.5 15.5Z"/></svg></span></button>
+
+      <div class="nav-controls">
+        <button class="cmd-trigger" id="cmd-trigger" type="button" aria-label="Open quick navigation index (Command K)" aria-haspopup="dialog" aria-controls="cmd-palette">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="5.5"/><path d="m13.5 13.5 3.5 3.5"/></svg>
+          <span class="cmd-label">Index</span>
+          <kbd id="cmd-kbd">⌘K</kbd>
+        </button>
+
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle dark mode" aria-pressed="false" data-magnetic>
+          <span class="sun" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.5"/><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
+          </span>
+          <span class="moon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M20.5 15.5A8.5 8.5 0 0 1 8.5 3.5 8.5 8.5 0 1 0 20.5 15.5Z"/></svg>
+          </span>
+        </button>
+
+        <button class="menu-toggle" id="mobile-menu" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="nav-menu">
+          <span></span>
+          <span></span>
+        </button>
+      </div>
     </nav>
   </header>
 
   <main id="main">
+    <!-- Section 00: Hero -->
     <section class="hero wrap" aria-labelledby="hero-title">
-      <div class="hero-topline"><span><i class="live-dot"></i> PERSONAL PORTFOLIO</span><span>BOGOR / JAKARTA, INDONESIA <b>↘</b></span></div>
+      <div class="hero-topline">
+        <span class="folio-tag">
+          <i class="folio-diamond" aria-hidden="true"></i>
+          PERSONAL PORTFOLIO · VOL. 26
+        </span>
+        <span class="folio-location">
+          <span>BOGOR / JAKARTA, INDONESIA</span>
+          <span class="folio-sep" aria-hidden="true">/</span>
+          <span class="live-clock js-local-clock" aria-label="Current local time in Bogor and Jakarta">WIB</span>
+        </span>
+      </div>
+
       <div class="hero-grid">
         <div class="hero-copy">
           <p class="eyebrow">PSYCHOLOGY GRADUATE <span>·</span> CREATIVE EXPLORER</p>
-          <h1 id="hero-title">Curiosity<br>is my <em>starting</em><br>point<span class="accent">.</span></h1>
+          <h1 id="hero-title">
+            <span class="line-mask"><span class="line-inner">Curiosity</span></span>
+            <span class="line-mask"><span class="line-inner">is my</span></span>
+            <span class="line-mask"><span class="line-inner"><em>starting</em></span></span>
+            <span class="line-mask"><span class="line-inner">point<span class="accent">.</span></span></span>
+          </h1>
           <div class="hero-lower">
             <p class="hero-intro">I’m Khaerul — interested in what makes people tick, how stories shape perspective, and how ideas find their visual form.</p>
-            <div class="hero-links"><a class="pill-link" href="#work">Explore selected work <span class="arrow-icon" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M5 15 15 5M6 5h9v9"/></svg></span></a><a class="quiet-link" href="#about">Get to know me <span class="arrow-icon arrow-down" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M10 3v13M5 11l5 5 5-5"/></svg></span></a></div>
+            <div class="hero-links">
+              <a class="pill-link" href="#work" id="hero-cta-work" data-magnetic>
+                Explore selected work
+                <span class="arrow-icon" aria-hidden="true">
+                  <svg viewBox="0 0 20 20"><path d="M5 15 15 5M6 5h9v9"/></svg>
+                </span>
+              </a>
+              <a class="quiet-link" href="#about" id="hero-cta-about">
+                Get to know me
+                <span class="arrow-icon soft" aria-hidden="true">
+                  <svg viewBox="0 0 20 20"><path d="M10 3v13M5 11l5 5 5-5"/></svg>
+                </span>
+              </a>
+            </div>
           </div>
         </div>
-        <div class="hero-art" role="group" aria-label="Portrait and visual collage">
-          <div class="art-backdrop"></div>
-          <div class="portrait-frame"><img src="pfp.webp" alt="Portrait of Khaerul Moenawar" width="800" height="800" fetchpriority="high"></div>
-          <div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div>
-          <div class="art-note note-top"><span>FIG. 01</span><strong>Observe<br>closely.</strong></div>
-          <div class="art-note note-bottom"><span>AN OPEN MIND</span><strong>Always<br>becoming.</strong></div>
-          <span class="art-cross cross-one" aria-hidden="true"></span><span class="art-cross cross-two" aria-hidden="true"></span>
+
+        <div class="hero-art" id="hero-art" role="group" aria-label="Portrait and editorial collage">
+          <div class="art-backdrop" aria-hidden="true"></div>
+          <div class="art-orbit orbit-one" aria-hidden="true"></div>
+          <div class="art-orbit orbit-two" aria-hidden="true"></div>
+          <div class="portrait-frame" id="portrait-frame">
+            <img src="pfp.webp" alt="Portrait of Khaerul Moenawar" width="800" height="800" fetchpriority="high">
+          </div>
+          <div class="art-note note-top">
+            <span>FIG. 01</span>
+            <strong>Observe<br>closely.</strong>
+          </div>
+          <div class="art-note note-bottom">
+            <span>AN OPEN MIND</span>
+            <strong>Always<br>becoming.</strong>
+          </div>
+          <span class="art-cross cross-one" aria-hidden="true"></span>
+          <span class="art-cross cross-two" aria-hidden="true"></span>
         </div>
       </div>
-      <div class="hero-footer"><span>PEOPLE</span><span class="footer-rule"></span><span>WORDS</span><span class="footer-rule"></span><span>IMAGES</span><span class="footer-rule"></span><span>IDEAS</span><a href="#about" aria-label="Scroll to about">SCROLL TO DISCOVER <b class="arrow-icon arrow-down" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M10 3v13M5 11l5 5 5-5"/></svg></b></a></div>
-    </section>
 
-    <div class="marquee" aria-hidden="true"><div class="marquee-track"><div class="marquee-group"><span>People</span><span>Words</span><span>Images</span><span>Ideas</span><span>Curiosity</span><span>Intention</span></div><div class="marquee-group"><span>People</span><span>Words</span><span>Images</span><span>Ideas</span><span>Curiosity</span><span>Intention</span></div></div></div>
-
-    <section class="manifesto" aria-label="Personal philosophy"><div class="wrap manifesto-inner"><span class="section-index">A NOTE TO SELF / 001</span><p>The world gets more interesting<br>when you <em>pay attention.</em></p><span class="manifesto-mark" aria-hidden="true"></span></div></section>
-
-    <section class="about section wrap" id="about" aria-labelledby="about-title">
-      <div class="section-head"><span class="section-index">01 / THE PERSON</span><span class="section-label">A LITTLE CONTEXT</span></div>
-      <div class="about-grid">
-        <div class="about-title"><p class="eyebrow">A mind for people. An eye for detail.</p><h2 id="about-title">Understanding<br>is a form of<br><em>curiosity.</em></h2><span class="title-aside">NOTICING MORE.<br>ASSUMING LESS.</span></div>
-        <div class="about-copy"><p class="big-copy">I’m a psychology graduate with a lasting curiosity about what shapes the way people think, feel, connect, and grow.</p><p>That curiosity draws me toward psychology and human resources. I’m interested in how understanding people can support healthier relationships, more thoughtful workplaces, and meaningful development.</p><p>Creativity gives me another way to observe and communicate. Through writing, photography, and visual design, I explore different ways to notice the world and give ideas a voice.</p><a class="under-link" href="#contact">Have something in mind? Let’s connect <span class="arrow-icon" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M5 15 15 5M6 5h9v9"/></svg></span></a></div>
+      <div class="hero-footer">
+        <span>PEOPLE</span>
+        <span class="footer-rule" aria-hidden="true"></span>
+        <span>WORDS</span>
+        <span class="footer-rule" aria-hidden="true"></span>
+        <span>IMAGES</span>
+        <span class="footer-rule" aria-hidden="true"></span>
+        <span>IDEAS</span>
+        <a href="#about" aria-label="Scroll to about section">
+          SCROLL TO DISCOVER
+          <span class="arrow-icon soft" aria-hidden="true">
+            <svg viewBox="0 0 20 20"><path d="M10 3v13M5 11l5 5 5-5"/></svg>
+          </span>
+        </a>
       </div>
-      <div class="about-photo"><img width="640" height="427" src="abouts.webp" alt="A personal moment from Khaerul's world" loading="lazy" decoding="async"><div class="photo-caption"><span>FIELD NOTES / 01</span><strong>Stay curious.<br>Keep looking.</strong></div></div>
     </section>
 
+    <!-- Editorial Marquee -->
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee-track" id="marquee-track">
+        <div class="marquee-group">
+          <span>People</span><span>Words</span><span>Images</span><span>Ideas</span><span>Curiosity</span><span>Intention</span>
+        </div>
+        <div class="marquee-group">
+          <span>People</span><span>Words</span><span>Images</span><span>Ideas</span><span>Curiosity</span><span>Intention</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Manifesto Band -->
+    <section class="manifesto" aria-label="Personal philosophy">
+      <div class="wrap manifesto-inner">
+        <span class="section-index">A NOTE TO SELF / 001</span>
+        <p>The world gets more interesting<br>when you <em>pay attention.</em></p>
+        <span class="manifesto-mark" id="manifesto-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32"><path d="M16 3v26M3 16h26M7 7l18 18M25 7 7 25"/><circle cx="16" cy="16" r="3"/></svg>
+        </span>
+      </div>
+    </section>
+
+    <!-- Section 01: About -->
+    <section class="about section wrap" id="about" aria-labelledby="about-title">
+      <div class="section-head">
+        <span class="section-index">01 / THE PERSON</span>
+        <span class="section-label">A LITTLE CONTEXT</span>
+      </div>
+
+      <div class="about-grid">
+        <div class="about-title">
+          <p class="eyebrow">A mind for people. An eye for detail.</p>
+          <h2 id="about-title">Understanding<br>is a form of<br><em>curiosity.</em></h2>
+          <span class="title-aside">NOTICING MORE.<br>ASSUMING LESS.</span>
+
+          <ul class="about-facts" aria-label="Quick context">
+            <li><span>Discipline</span><strong>Psychology &amp; Human Resources</strong></li>
+            <li><span>Practice</span><strong>Writing, Photography, Visual Form</strong></li>
+            <li><span>Base</span><strong>Bogor / Jakarta, Indonesia</strong></li>
+          </ul>
+        </div>
+
+        <div class="about-copy">
+          <p class="big-copy">I’m a psychology graduate with a lasting curiosity about what shapes the way people think, feel, connect, and grow.</p>
+          <p>That curiosity draws me toward psychology and human resources. I’m interested in how understanding people can support healthier relationships, more thoughtful workplaces, and meaningful development.</p>
+          <p>Creativity gives me another way to observe and communicate. Through writing, photography, and visual design, I explore different ways to notice the world and give ideas a voice.</p>
+          <div class="about-actions">
+            <a class="under-link" href="#contact">
+              Have something in mind? Let’s connect
+              <span class="arrow-icon soft" aria-hidden="true">
+                <svg viewBox="0 0 20 20"><path d="M5 15 15 5M6 5h9v9"/></svg>
+              </span>
+            </a>
+            <a class="text-link" href="https://drive.google.com/file/d/1iI91Kc-ivwHkX5Go4lwzOizNtzso19b7/view?usp=sharing" target="_blank" rel="noopener noreferrer">
+              View résumé ↗
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <figure class="about-photo">
+        <div class="about-photo-frame">
+          <img width="640" height="427" src="abouts.webp" alt="A candid moment of Khaerul looking out beside a bright window" loading="lazy" decoding="async" id="about-parallax-img">
+          <span class="photo-index" aria-hidden="true">FIELD FRAME · 01</span>
+        </div>
+        <figcaption class="photo-caption">
+          <span>FIELD NOTES / 01</span>
+          <strong>Stay curious.<br>Keep looking.</strong>
+        </figcaption>
+      </figure>
+    </section>
+
+    <!-- Section 02: Interactive Curiosities -->
     <section class="interests section" id="interests" aria-labelledby="interests-title">
       <div class="wrap">
-        <div class="section-head light"><span class="section-index">02 / THE CURIOSITIES</span><span class="section-label">THREE CONNECTED WORLDS</span></div>
-        <div class="interest-intro"><p class="eyebrow">Different lenses, shared curiosity</p><h2 id="interests-title">What I keep<br><em>coming back to.</em></h2><p>Not separate boxes, but different ways of understanding and expressing the things I notice.</p></div>
-        <div class="interest-list">
-          <article class="interest-item"><span class="interest-no">01</span><div class="interest-icon icon-people" aria-hidden="true"><svg viewBox="0 0 48 48"><circle cx="18" cy="16" r="7"/><path d="M5 39c1-8 6-12 13-12s12 4 13 12M33 10a6 6 0 0 1 0 12M35 28c5 1 8 5 9 11"/></svg></div><div class="interest-content"><h3>People<br>& psychology</h3><p>Human behavior, emotional experience, and the dynamics behind how people work, relate, and grow.</p><span>BEHAVIOR / RELATIONSHIPS / HR</span></div><span class="interest-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 18 18 6M7 6h11v11"/></svg></span></article>
-          <article class="interest-item"><span class="interest-no">02</span><div class="interest-icon icon-writing" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M12 8h24M18 8v32M18 18h13a8 8 0 0 1 0 16H18"/></svg></div><div class="interest-content"><h3>Writing<br>& storytelling</h3><p>Using words to explore ideas, capture observations, and tell stories through articles, poetry, and short-form writing.</p><span>ARTICLES / POETRY / STORIES</span></div><span class="interest-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 18 18 6M7 6h11v11"/></svg></span></article>
-          <article class="interest-item"><span class="interest-no">03</span><div class="interest-icon icon-visual" aria-hidden="true"><svg viewBox="0 0 48 48"><rect x="7" y="7" width="34" height="34" rx="2"/><circle cx="18" cy="18" r="4"/><path d="m9 35 10-10 7 7 5-5 8 8"/></svg></div><div class="interest-content"><h3>Visual<br>communication</h3><p>Where thought finds its form. Through image, composition, and visual rhythm, I shape ideas into a language that can be felt before it is fully explained.</p><span>IMAGE / FORM / MEANING</span></div><span class="interest-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 18 18 6M7 6h11v11"/></svg></span></article>
+        <div class="section-head light">
+          <span class="section-index">02 / THE CURIOSITIES</span>
+          <span class="section-label">THREE CONNECTED WORLDS</span>
+        </div>
+
+        <div class="interest-intro">
+          <p class="eyebrow">Different lenses, shared curiosity</p>
+          <h2 id="interests-title">What I keep<br><em>coming back to.</em></h2>
+          <div class="interest-intro-aside">
+            <p>Not separate boxes, but different ways of understanding and expressing the things I notice.</p>
+            <span class="interest-hint">SELECT ANY LENS TO OPEN FIELD NOTES ↓</span>
+          </div>
+        </div>
+
+        <div class="interest-list" id="interest-accordion">
+          <!-- Item 01 -->
+          <article class="interest-item is-open" data-interest="people">
+            <button class="interest-trigger" type="button" id="interest-btn-1" aria-expanded="true" aria-controls="interest-panel-1" data-cursor="NOTES">
+              <span class="interest-no">01</span>
+              <span class="interest-icon" aria-hidden="true">
+                <svg viewBox="0 0 48 48"><circle cx="18" cy="16" r="7"/><path d="M5 39c1-8 6-12 13-12s12 4 13 12M33 10a6 6 0 0 1 0 12M35 28c5 1 8 5 9 11"/></svg>
+              </span>
+              <span class="interest-content">
+                <h3>People<br>&amp; psychology</h3>
+                <p>Human behavior, emotional experience, and the dynamics behind how people work, relate, and grow.</p>
+                <span class="interest-tags">BEHAVIOR / RELATIONSHIPS / HR</span>
+              </span>
+              <span class="interest-toggle-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+              </span>
+            </button>
+            <div class="interest-panel" id="interest-panel-1" role="region" aria-labelledby="interest-btn-1">
+              <div class="interest-panel-inner">
+                <div class="interest-dossier">
+                  <span class="dossier-label">Field Note 01<br>Human Systems</span>
+                  <div class="dossier-body">
+                    <p>Good people work begins with listening closely before jumping to conclusions. I care deeply about psychological safety, fair assessment, and designing environments where individuals can learn honestly and do meaningful work.</p>
+                    <div class="dossier-chips">
+                      <span>People &amp; Culture</span>
+                      <span>Competency Assessment</span>
+                      <span>Organizational Empathy</span>
+                    </div>
+                  </div>
+                  <a class="dossier-action" href="https://drive.google.com/file/d/1iI91Kc-ivwHkX5Go4lwzOizNtzso19b7/view?usp=sharing" target="_blank" rel="noopener noreferrer">
+                    View résumé
+                    <span class="arrow-icon" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M5 15 15 5M6 5h9v9"/></svg></span>
+                  </a>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Item 02 -->
+          <article class="interest-item" data-interest="writing">
+            <button class="interest-trigger" type="button" id="interest-btn-2" aria-expanded="false" aria-controls="interest-panel-2" data-cursor="NOTES">
+              <span class="interest-no">02</span>
+              <span class="interest-icon" aria-hidden="true">
+                <svg viewBox="0 0 48 48"><path d="M12 8h24M18 8v32M18 18h13a8 8 0 0 1 0 16H18"/></svg>
+              </span>
+              <span class="interest-content">
+                <h3>Writing<br>&amp; storytelling</h3>
+                <p>Using words to explore ideas, capture observations, and tell stories through articles, poetry, and short-form writing.</p>
+                <span class="interest-tags">ARTICLES / POETRY / STORIES</span>
+              </span>
+              <span class="interest-toggle-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+              </span>
+            </button>
+            <div class="interest-panel" id="interest-panel-2" role="region" aria-labelledby="interest-btn-2">
+              <div class="interest-panel-inner">
+                <div class="interest-dossier">
+                  <span class="dossier-label">Field Note 02<br>Quiet Cadence</span>
+                  <div class="dossier-body">
+                    <p>Writing slows a thought down long enough to examine it honestly. Whether an essay, a piece of verse, or a short narrative, I write to give shape to fleeting observations and turn them into something worth returning to.</p>
+                    <div class="dossier-chips">
+                      <span>Reflective Essays</span>
+                      <span>Poetry</span>
+                      <span>Short Fiction</span>
+                    </div>
+                  </div>
+                  <a class="dossier-action" href="https://kmarchive.vercel.app/#eloquentia" target="_blank" rel="noopener noreferrer">
+                    Read Eloquentia
+                    <span class="arrow-icon" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M5 15 15 5M6 5h9v9"/></svg></span>
+                  </a>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Item 03 -->
+          <article class="interest-item" data-interest="visual">
+            <button class="interest-trigger" type="button" id="interest-btn-3" aria-expanded="false" aria-controls="interest-panel-3" data-cursor="NOTES">
+              <span class="interest-no">03</span>
+              <span class="interest-icon" aria-hidden="true">
+                <svg viewBox="0 0 48 48"><rect x="7" y="7" width="34" height="34" rx="2"/><circle cx="18" cy="18" r="4"/><path d="m9 35 10-10 7 7 5-5 8 8"/></svg>
+              </span>
+              <span class="interest-content">
+                <h3>Visual<br>communication</h3>
+                <p>Where thought finds its form. Through image, composition, and visual rhythm, I shape ideas into a language that can be felt before it is fully explained.</p>
+                <span class="interest-tags">IMAGE / FORM / MEANING</span>
+              </span>
+              <span class="interest-toggle-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+              </span>
+            </button>
+            <div class="interest-panel" id="interest-panel-3" role="region" aria-labelledby="interest-btn-3">
+              <div class="interest-panel-inner">
+                <div class="interest-dossier">
+                  <span class="dossier-label">Field Note 03<br>Light &amp; Form</span>
+                  <div class="dossier-body">
+                    <p>From unhurried street photography to editorial collage studies, visual work is how I test contrast, stillness, and tension — letting framing and light carry the emotional subtext of an idea.</p>
+                    <div class="dossier-chips">
+                      <span>Documentary Photography</span>
+                      <span>Editorial Collage</span>
+                      <span>Visual Rhythm</span>
+                    </div>
+                  </div>
+                  <button class="dossier-action js-open-evidentia" type="button">
+                    Inspect visual study
+                    <span class="arrow-icon" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M5 15 15 5M6 5h9v9"/></svg></span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </article>
         </div>
       </div>
     </section>
 
+    <!-- Section 03: Selected Work -->
     <section class="work section wrap" id="work" aria-labelledby="work-title">
-      <div class="section-head"><span class="section-index">03 / THE OUTPUT</span><span class="section-label">SELECTED WORK & COLLECTIONS</span></div>
-      <div class="work-intro"><div><p class="eyebrow">A growing archive</p><h2 id="work-title">Things I’ve<br><em>put into the world.</em></h2></div><p>A selection of writing, photographs, and visual experiments. Each one is a small record of an idea explored.</p></div>
-      <div class="projects">
-        <a class="project project-writing" href="https://kmarchive.vercel.app/#eloquentia" target="_blank" rel="noopener noreferrer" aria-label="Explore the writing collection: Eloquentia (opens in a new tab)">
-          <div class="project-visual writing-visual"><img width="640" height="640" src="write.webp" alt="Writing and editorial collection" loading="lazy" decoding="async"><span class="visual-overline">THE WRITTEN WORD / 01</span><span class="visual-bigtype">elo<br>quentia<span>.</span></span><span class="visual-open" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M5 15 15 5M6 5h9v9"/></svg></span></div>
-          <div class="project-info"><div><span class="project-type">01 — WRITING / EDITORIAL</span><h3>Words that stay with you.</h3><p>Articles, poetry, and short stories gathered in one place.</p></div><span class="project-link">EXPLORE COLLECTION <b class="arrow-icon" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M5 15 15 5M6 5h9v9"/></svg></b></span></div>
+      <div class="section-head">
+        <span class="section-index">03 / THE OUTPUT</span>
+        <span class="section-label">SELECTED WORK &amp; COLLECTIONS</span>
+      </div>
+
+      <div class="work-intro">
+        <div>
+          <p class="eyebrow">A growing archive</p>
+          <h2 id="work-title">Things I’ve<br><em>put into the world.</em></h2>
+        </div>
+        <p>A selection of writing, photographs, and visual experiments. Each one is a small record of an idea explored.</p>
+      </div>
+
+      <div class="work-filters" role="tablist" aria-label="Filter collections by discipline">
+        <button class="filter-btn is-active" type="button" role="tab" aria-selected="true" data-filter="all" id="filter-all">All <span>03</span></button>
+        <button class="filter-btn" type="button" role="tab" aria-selected="false" data-filter="writing" id="filter-writing">Writing <span>01</span></button>
+        <button class="filter-btn" type="button" role="tab" aria-selected="false" data-filter="photography" id="filter-photography">Photography <span>01</span></button>
+        <button class="filter-btn" type="button" role="tab" aria-selected="false" data-filter="visual" id="filter-visual">Visual Study <span>01</span></button>
+      </div>
+
+      <div class="projects" id="projects-grid">
+        <!-- Project 01: Eloquentia -->
+        <a class="project project-writing" data-category="writing" data-cursor="READ ↗" href="https://kmarchive.vercel.app/#eloquentia" target="_blank" rel="noopener noreferrer" aria-label="Explore the writing collection: Eloquentia (opens in a new tab)">
+          <div class="project-visual writing-visual">
+            <img width="640" height="640" src="write.webp" alt="Silhouette before a presentation screen representing Eloquentia writing collection" loading="lazy" decoding="async">
+            <span class="visual-overline">THE WRITTEN WORD / 01</span>
+            <span class="visual-bigtype">elo<br>quentia<span>.</span></span>
+            <span class="visual-open" aria-hidden="true">
+              <svg viewBox="0 0 20 20"><path d="M5 15 15 5M6 5h9v9"/></svg>
+            </span>
+          </div>
+          <div class="project-info">
+            <div>
+              <span class="project-type">01 — WRITING / EDITORIAL</span>
+              <h3>Words that stay with you.</h3>
+              <p>Articles, poetry, and short stories gathered in one place.</p>
+            </div>
+            <span class="project-link">
+              EXPLORE COLLECTION
+              <span class="arrow-icon" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M5 15 15 5M6 5h9v9"/></svg></span>
+            </span>
+          </div>
         </a>
-        <a class="project project-photo" href="https://kmarchive.vercel.app/#lucentia" target="_blank" rel="noopener noreferrer" aria-label="View the photography gallery: Lucentia (opens in a new tab)">
-          <div class="project-visual photo-visual"><img width="720" height="720" src="poto.webp" alt="Photography gallery" loading="lazy" decoding="async"><span class="visual-overline">A STUDY OF LIGHT / 02</span><span class="visual-bigtype">lū<br>centia<span>.</span></span><span class="visual-open" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M5 15 15 5M6 5h9v9"/></svg></span></div>
-          <div class="project-info"><div><span class="project-type">02 — PHOTOGRAPHY / DOCUMENTATION</span><h3>Small moments, seen differently.</h3><p>A visual collection of travel, portraits, and street scenes.</p></div><span class="project-link">VIEW GALLERY <b class="arrow-icon" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M5 15 15 5M6 5h9v9"/></svg></b></span></div>
+
+        <!-- Project 02: Lucentia -->
+        <a class="project project-photo" data-category="photography" data-cursor="VIEW ↗" href="https://kmarchive.vercel.app/#lucentia" target="_blank" rel="noopener noreferrer" aria-label="View the photography gallery: Lucentia (opens in a new tab)">
+          <div class="project-visual photo-visual">
+            <img width="720" height="720" src="poto.webp" alt="High-contrast shadow study representing Lucentia photography gallery" loading="lazy" decoding="async">
+            <span class="visual-overline">A STUDY OF LIGHT / 02</span>
+            <span class="visual-bigtype">lū<br>centia<span>.</span></span>
+            <span class="visual-open" aria-hidden="true">
+              <svg viewBox="0 0 20 20"><path d="M5 15 15 5M6 5h9v9"/></svg>
+            </span>
+          </div>
+          <div class="project-info">
+            <div>
+              <span class="project-type">02 — PHOTOGRAPHY / DOCUMENTATION</span>
+              <h3>Small moments, seen differently.</h3>
+              <p>A visual collection of travel, portraits, and street scenes.</p>
+            </div>
+            <span class="project-link">
+              VIEW GALLERY
+              <span class="arrow-icon" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M5 15 15 5M6 5h9v9"/></svg></span>
+            </span>
+          </div>
         </a>
-        <article class="project project-design">
-          <div class="project-visual design-visual"><img width="669" height="946" src="design.webp" alt="Visual design explorations" loading="lazy" decoding="async"><span class="visual-overline">VISUAL EXPERIMENTS / 03</span><span class="design-overlay">evi<br>dentia<span>.</span></span><span class="visual-open visual-open-mark" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M20 3v34M3 20h34M8 8l24 24M32 8 8 32"/><circle cx="20" cy="20" r="5"/></svg></span></div>
-          <div class="project-info"><div><span class="project-type">03 — VISUAL COMMUNICATION</span><h3>When ideas become visible.</h3><p>A continuing study of image, form, and feeling — shaping visual language with the same care given to words and light.</p></div><span class="project-link muted">IN PROGRESS</span></div>
+
+        <!-- Project 03: Evidentia (Full uncropped gallery mat showcase + interactive lightbox) -->
+        <article class="project project-design" data-category="visual">
+          <div class="design-showcase">
+            <div class="design-stage js-open-evidentia" role="button" tabindex="0" aria-label="Inspect full visual study artwork: Evidentia — Critical Thinking poster" data-cursor="INSPECT">
+              <span class="design-stage-overline">VISUAL EXPERIMENTS / 03</span>
+              <div class="design-poster-mat">
+                <img width="669" height="946" src="design.webp" alt="Editorial collage poster titled Critical Thinking: Watch Your Mouth showing a figure balancing two books while holding a megaphone" loading="lazy" decoding="async">
+              </div>
+              <span class="design-inspect-pill" aria-hidden="true">
+                <svg viewBox="0 0 20 20"><path d="M12 3h5v5M8 17H3v-5M17 3l-6 6M3 17l6-6"/></svg>
+                FULL STUDY
+              </span>
+            </div>
+
+            <div class="design-editorial">
+              <div>
+                <div class="design-editorial-head">
+                  <span class="project-type">03 — VISUAL COMMUNICATION</span>
+                  <span class="status-badge">ONGOING STUDY</span>
+                </div>
+                <p class="design-title-display" aria-hidden="true">evidentia<span>.</span></p>
+                <h3>When ideas become visible.</h3>
+                <p>A continuing study of image, form, and feeling — shaping visual language with the same care given to words and light.</p>
+              </div>
+
+              <div class="design-meta-row">
+                <div class="design-tags">
+                  <span>EDITORIAL COLLAGE</span>
+                  <span>POSTER DESIGN</span>
+                  <span>IN PROGRESS</span>
+                </div>
+                <button class="inspect-btn js-open-evidentia" id="open-evidentia-btn" type="button" data-magnetic>
+                  INSPECT STUDY
+                  <span class="arrow-icon" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M5 15 15 5M6 5h9v9"/></svg></span>
+                </button>
+              </div>
+            </div>
+          </div>
         </article>
       </div>
-      <div class="work-endnote"><span aria-hidden="true" class="endnote-mark"></span><p>An evolving archive.<br><strong>More to come, in good time.</strong></p><span class="endnote-code">KM / 2026</span></div>
+
+      <div class="work-endnote">
+        <span aria-hidden="true" class="endnote-mark"></span>
+        <p>An evolving archive.<br><strong>More to come, in good time.</strong></p>
+        <span class="endnote-code">KM / 2026</span>
+      </div>
     </section>
 
+    <!-- Section 04: Contact -->
     <section class="contact" id="contact" aria-labelledby="contact-title">
       <div class="wrap contact-wrap">
-        <div class="section-head light"><span class="section-index">04 / THE NEXT CHAPTER</span><span class="section-label">CONTACT & CONNECTION</span></div>
-        <div class="contact-top"><div><p class="eyebrow">Good conversations begin somewhere</p><h2 id="contact-title">Let’s make<br><em>something</em><br>meaningful<span>.</span></h2></div><div class="contact-aside"><span class="contact-star" aria-hidden="true"></span><p>For opportunities, collaborations, or a thoughtful conversation — my inbox is open.</p><a class="email-link" href="mailto:khaerulramdanipsi@gmail.com">khaerulramdanipsi@gmail.com <b class="arrow-icon" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M5 15 15 5M6 5h9v9"/></svg></b></a></div></div>
+        <div class="section-head light">
+          <span class="section-index">04 / THE NEXT CHAPTER</span>
+          <span class="section-label">CONTACT &amp; CONNECTION</span>
+        </div>
+
+        <div class="contact-top">
+          <div>
+            <p class="eyebrow">Good conversations begin somewhere</p>
+            <h2 id="contact-title">Let’s make<br><em>something</em><br>meaningful<span class="accent">.</span></h2>
+          </div>
+
+          <div class="contact-aside">
+            <span class="contact-star" aria-hidden="true"></span>
+            <p>For opportunities, collaborations, or a thoughtful conversation — my inbox is open.</p>
+            <div class="email-actions">
+              <a class="email-link" href="mailto:khaerulramdanipsi@gmail.com">
+                khaerulramdanipsi@gmail.com
+                <span class="arrow-icon" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M5 15 15 5M6 5h9v9"/></svg></span>
+              </a>
+              <button class="copy-email-btn" id="copy-email-btn" type="button" data-email="khaerulramdanipsi@gmail.com" data-cursor="COPY">
+                <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="1.5"/><path d="M4 13H3.5A1.5 1.5 0 0 1 2 11.5v-8A1.5 1.5 0 0 1 3.5 2h8A1.5 1.5 0 0 1 13 3.5V4"/></svg>
+                <span>Copy</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
         <div class="contact-bottom">
           <form class="contact-form" id="contact-form" action="https://formsubmit.co/khaerulramdanipsi@gmail.com" method="POST">
             <input type="text" name="_honey" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
-            <input type="hidden" name="_subject" value="New message from khaerulmoenawar portfolio">
+            <input type="hidden" name="_subject" id="form-subject" value="New message from khaerulmoenawar portfolio">
             <input type="hidden" name="_template" value="table">
             <input type="hidden" name="_captcha" value="false">
-            <div class="form-heading"><span>OR SEND A MESSAGE</span><span>ALL FIELDS REQUIRED</span></div>
-            <div class="form-row"><label>Your name<input name="name" type="text" placeholder="Name" autocomplete="name" required></label><label>Your email<input name="email" type="email" placeholder="you@example.com" autocomplete="email" required></label></div>
-            <label>Your message<textarea name="message" rows="3" placeholder="What would you like to talk about?" required></textarea></label>
-            <div class="form-submit"><button class="send-button" type="submit">Send message <span class="arrow-icon" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M5 15 15 5M6 5h9v9"/></svg></span></button><p class="form-status" id="form-status" role="status" aria-live="polite"></p></div>
+
+            <div class="form-heading">
+              <span>OR SEND A MESSAGE</span>
+              <span>ALL FIELDS REQUIRED</span>
+            </div>
+
+            <div class="topic-pills" role="group" aria-label="Optional conversation topic">
+              <button class="topic-pill" type="button" data-topic="Role / HR opportunity">Role / HR opportunity</button>
+              <button class="topic-pill" type="button" data-topic="Creative collaboration">Creative collaboration</button>
+              <button class="topic-pill" type="button" data-topic="Writing or photography inquiry">Writing &amp; photography</button>
+              <button class="topic-pill" type="button" data-topic="Thoughtful conversation">Just saying hello</button>
+            </div>
+
+            <div class="form-row">
+              <label class="field">
+                <span class="field-label">Your name</span>
+                <input name="name" id="contact-name" type="text" placeholder="Name" autocomplete="name" required>
+                <span class="field-line" aria-hidden="true"></span>
+              </label>
+
+              <label class="field">
+                <span class="field-label">Your email</span>
+                <input name="email" id="contact-email" type="email" placeholder="you@example.com" autocomplete="email" required>
+                <span class="field-line" aria-hidden="true"></span>
+              </label>
+            </div>
+
+            <label class="field">
+              <span class="field-label">
+                <span>Your message</span>
+                <span class="char-count" id="message-count">0 / 1000</span>
+              </span>
+              <textarea name="message" id="contact-message" rows="3" maxlength="1000" placeholder="What would you like to talk about?" required></textarea>
+              <span class="field-line" aria-hidden="true"></span>
+            </label>
+
+            <div class="form-submit">
+              <button class="send-button" id="send-button" type="submit" data-magnetic>
+                Send message
+                <span class="arrow-icon" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M5 15 15 5M6 5h9v9"/></svg></span>
+              </button>
+              <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
+            </div>
           </form>
-          <aside class="contact-details"><div class="detail-block"><span>BASED IN</span><strong>Bogor / Jakarta<br>Indonesia</strong></div><div class="detail-block"><span>ELSEWHERE ON THE INTERNET</span><a href="https://linkedin.com/in/khaerulmoenawar" target="_blank" rel="noopener noreferrer">LinkedIn <b class="arrow-icon" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M5 15 15 5M6 5h9v9"/></svg></b></a><a href="https://github.com/khaerulmoenawar" target="_blank" rel="noopener noreferrer">GitHub <b class="arrow-icon" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M5 15 15 5M6 5h9v9"/></svg></b></a><a href="https://medium.com/@khaerulmoenawar" target="_blank" rel="noopener noreferrer">Medium <b class="arrow-icon" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M5 15 15 5M6 5h9v9"/></svg></b></a><a href="https://instagram.com/khaerulmoenawar" target="_blank" rel="noopener noreferrer">Instagram <b class="arrow-icon" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M5 15 15 5M6 5h9v9"/></svg></b></a></div><a class="resume" href="https://drive.google.com/file/d/1iI91Kc-ivwHkX5Go4lwzOizNtzso19b7/view?usp=sharing" target="_blank" rel="noopener noreferrer">VIEW MY RÉSUMÉ <span class="arrow-icon" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M5 15 15 5M6 5h9v9"/></svg></span></a></aside>
+
+          <aside class="contact-details">
+            <div class="detail-block">
+              <span>BASED IN</span>
+              <strong>Bogor / Jakarta<br>Indonesia</strong>
+              <p class="detail-time">Local time · <span class="js-local-clock">WIB</span></p>
+            </div>
+
+            <div class="detail-block">
+              <span>ELSEWHERE ON THE INTERNET</span>
+              <a class="social-link" href="https://linkedin.com/in/khaerulmoenawar" target="_blank" rel="noopener noreferrer">
+                LinkedIn
+                <span class="arrow-icon" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M5 15 15 5M6 5h9v9"/></svg></span>
+              </a>
+              <a class="social-link" href="https://github.com/khaerulmoenawar" target="_blank" rel="noopener noreferrer">
+                GitHub
+                <span class="arrow-icon" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M5 15 15 5M6 5h9v9"/></svg></span>
+              </a>
+              <a class="social-link" href="https://medium.com/@khaerulmoenawar" target="_blank" rel="noopener noreferrer">
+                Medium
+                <span class="arrow-icon" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M5 15 15 5M6 5h9v9"/></svg></span>
+              </a>
+              <a class="social-link" href="https://instagram.com/khaerulmoenawar" target="_blank" rel="noopener noreferrer">
+                Instagram
+                <span class="arrow-icon" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M5 15 15 5M6 5h9v9"/></svg></span>
+              </a>
+            </div>
+
+            <a class="resume" href="https://drive.google.com/file/d/1iI91Kc-ivwHkX5Go4lwzOizNtzso19b7/view?usp=sharing" target="_blank" rel="noopener noreferrer">
+              VIEW MY RÉSUMÉ
+              <span class="arrow-icon" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M5 15 15 5M6 5h9v9"/></svg></span>
+            </a>
+          </aside>
         </div>
       </div>
     </section>
   </main>
 
-  <footer class="footer"><div class="wrap footer-inner"><a class="brand" href="#top">k<span>.</span>m</a><p>Curious by nature.<br>Creating with intention.</p><span class="copyright">© <span id="year">2026</span> Khaerul Moenawar</span><a class="back-top" href="#top">BACK TO TOP ↑</a></div></footer>
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <a class="brand" href="#top" aria-label="Back to top">k<span>.</span>m</a>
+      <p>Curious by nature.<br>Creating with intention.</p>
+      <button class="footer-shortcut" type="button" id="footer-cmd-trigger">Press ⌘K for quick index</button>
+      <span class="copyright">© <span id="year">2026</span> Khaerul Moenawar</span>
+      <a class="back-top" href="#top">BACK TO TOP ↑</a>
+    </div>
+  </footer>
+
+  <!-- Floating Scroll-Progress Back-to-Top Ring -->
+  <button class="scroll-top-fab" id="scroll-top-fab" type="button" aria-label="Scroll back to top">
+    <svg class="scroll-top-ring" viewBox="0 0 48 48" aria-hidden="true">
+      <circle class="ring-track" cx="24" cy="24" r="21"/>
+      <circle class="ring-fill" id="scroll-ring-fill" cx="24" cy="24" r="21" stroke-dasharray="131.95" stroke-dashoffset="131.95"/>
+    </svg>
+    <svg class="scroll-top-arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 16V4M4.5 9.5 10 4l5.5 5.5"/></svg>
+  </button>
+
+  <!-- Quick-Access Command Palette Modal (⌘K / Ctrl+K) -->
+  <div class="cmd-backdrop" id="cmd-palette" role="dialog" aria-modal="true" aria-labelledby="cmd-title" hidden>
+    <div class="cmd-dialog">
+      <div class="cmd-head">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="5.5"/><path d="m13.5 13.5 3.5 3.5"/></svg>
+        <input class="cmd-input" id="cmd-input" type="search" placeholder="Jump to section, open archive, copy email, toggle theme…" autocomplete="off" aria-label="Search quick index">
+        <button class="cmd-esc" id="cmd-close" type="button" aria-label="Close index">ESC</button>
+      </div>
+      <h2 id="cmd-title" class="hp">Quick Navigation Index</h2>
+      <div class="cmd-list" id="cmd-list" role="listbox" aria-label="Index results"></div>
+      <div class="cmd-foot">
+        <span>↑↓ Navigate · ↵ Select</span>
+        <span>KHAERUL MOENAWAR · INDEX</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Editorial Lightbox Modal (Evidentia Study Viewer) -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-labelledby="lightbox-title" hidden>
+    <div class="lightbox-dialog">
+      <div class="lightbox-media">
+        <img src="design.webp" alt="Editorial collage poster: Critical Thinking — Watch Your Mouth" width="669" height="946">
+      </div>
+      <div class="lightbox-body">
+        <button class="lightbox-close" id="lightbox-close" type="button" aria-label="Close visual study">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5 15 15M15 5 5 15"/></svg>
+        </button>
+        <div>
+          <p class="lightbox-kicker">VISUAL EXPERIMENTS / 03</p>
+          <h2 class="lightbox-title" id="lightbox-title">evidentia.</h2>
+          <p class="lightbox-subtitle">Critical Thinking: Watch Your Mouth!</p>
+          <p class="lightbox-copy">An editorial mixed-media collage examining the tension between knowledge and expression — balancing quiet study against the urge to amplify every thought.</p>
+          <p class="lightbox-copy">Part of an ongoing visual communication archive exploring image, rhythm, and conceptual restraint.</p>
+          <ul class="lightbox-specs">
+            <li><span>SERIES</span><strong>Evidentia — Visual Studies</strong></li>
+            <li><span>MEDIUM</span><strong>Digital Collage &amp; Editorial Poster</strong></li>
+            <li><span>STATUS</span><strong>In Progress · Archive 2026</strong></li>
+          </ul>
+        </div>
+        <div class="lightbox-footer">
+          <a class="pill-link" href="#contact" id="lightbox-contact-link">
+            Discuss a collaboration
+            <span class="arrow-icon" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M5 15 15 5M6 5h9v9"/></svg></span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Accessible Live Toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
 </body>
 </html>

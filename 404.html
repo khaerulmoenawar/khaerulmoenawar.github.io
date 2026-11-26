@@ -1,8 +1,48 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><meta name="color-scheme" content="light dark"><title>Page not found | Khaerul Moenawar</title><link rel="icon" href="favicon.svg" type="image/svg+xml">
-<style>:root{--bg:#f7f5ef;--ink:#17231d;--acc:#b94e32;--g:#173b30;--l:#e1efad}@media(prefers-color-scheme:dark){:root{--bg:#141c18;--ink:#f4f2e9;--acc:#d87856;--g:#1b4033}}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:var(--bg);color:var(--ink);font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;text-align:center}
-h1{margin:0;font-size:clamp(80px,22vw,200px);font-weight:650;letter-spacing:-.08em;line-height:.9}h1 span{color:var(--acc)}
-p{margin:18px auto 28px;max-width:420px;line-height:1.7;opacity:.8}
-a{display:inline-block;padding:13px 20px;background:var(--g);color:#fff;text-decoration:none;font-size:13px;font-weight:600;transition:transform .2s}a:hover{transform:translateY(-2px)}a:focus-visible{outline:2px solid var(--acc);outline-offset:3px}</style></head>
-<body><main><h1>404<span>.</span></h1><p>This page wandered off. Curiosity brought you here — let’s head back to somewhere that exists.</p><a href="/">Back to home</a></main></body></html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f7f4ec">
+  <title>Page not found | Khaerul Moenawar</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Newsreader:ital,opsz,wght@1,6..72,400&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap">
+  <script>try{const t=localStorage.getItem('theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme:dark)').matches)){document.documentElement.dataset.theme='dark';const m=document.querySelector('meta[name="theme-color"]');if(m)m.content='#111814';}}catch(e){}</script>
+  <style>
+    :root{--bg:#f7f4ec;--ink:#14211b;--muted:#536158;--line:rgba(20,33,27,.14);--acc:#b84a2d;--g:#15382d;--g2:#215141;--acid:#dfee9e}
+    html[data-theme="dark"]{--bg:#111814;--ink:#f3f0e6;--muted:#9aa69c;--line:rgba(243,240,230,.15);--acc:#d97654;--g:#173a2e;--g2:#245242}
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;display:grid;place-items:center;padding:28px;background:var(--bg);color:var(--ink);font-family:"Plus Jakarta Sans",ui-sans-serif,system-ui,-apple-system,sans-serif;text-align:center;-webkit-font-smoothing:antialiased}
+    body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.035;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E")}
+    main{max-width:480px;position:relative}
+    .kicker{font:600 11px/1 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.14em;color:var(--muted);margin:0 0 18px;text-transform:uppercase}
+    h1{margin:0;font-size:clamp(88px,22vw,186px);font-weight:700;letter-spacing:-.06em;line-height:.9}
+    h1 span{color:var(--acc)}
+    p{margin:22px auto 32px;max-width:410px;font-size:15.5px;line-height:1.78;color:var(--muted)}
+    p em{font-family:"Newsreader",Georgia,serif;font-style:italic;color:var(--ink);font-size:1.08em}
+    .actions{display:flex;justify-content:center;gap:14px;flex-wrap:wrap}
+    a.btn{display:inline-flex;align-items:center;gap:14px;padding:11px 12px 11px 22px;border-radius:999px;background:var(--g);color:#f7f4ec;text-decoration:none;font-size:13px;font-weight:600;transition:transform .28s cubic-bezier(.16,1,.3,1),background-color .25s ease}
+    a.btn:hover{transform:translateY(-2px);background:var(--g2)}
+    .dot{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--acid);color:#15382d}
+    .dot svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+    a:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+  </style>
+</head>
+<body>
+  <main>
+    <p class="kicker">FOLIO 404 · UNCHARTED PAGE</p>
+    <h1>404<span>.</span></h1>
+    <p>This page wandered off. <em>Curiosity</em> brought you here — let’s head back to somewhere that exists.</p>
+    <div class="actions">
+      <a class="btn" href="/">
+        Return to portfolio
+        <span class="dot" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M5 15 15 5M6 5h9v9"/></svg></span>
+      </a>
+    </div>
+  </main>
+</body>
+</html>
