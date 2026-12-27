@@ -27,7 +27,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Averia+Serif+Libre:wght@400;700&family=DM+Mono:wght@400;500&family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600;700&display=swap">
-  <link rel="preload" as="image" href="pfp.webp" fetchpriority="high">
+  <link rel="preload" as="image" href="abouts.webp" fetchpriority="high">
   <title>Khaerul Moenawar</title>
   <script>document.documentElement.classList.add('js');</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Muhammad Khoerul Umam Ramdani","alternateName":"Khaerul Moenawar","url":"https://khaerulmoenawar.github.io/","jobTitle":"Human Resources Generalist","description":"Human Resources Generalist with an Industrial & Organizational Psychology degree (GPA 3.81/4.00) and practical experience in HR operations, payroll administration, HRIS, and high-volume recruitment.","image":"https://khaerulmoenawar.github.io/pfp.webp","email":"mailto:khaerulramdanipsi@gmail.com","telephone":"+6285128050512","alumniOf":{"@type":"CollegeOrUniversity","name":"Universitas Negeri Jakarta"},"knowsAbout":["Human Resources Operations","Payroll Administration","BPJS Reconciliation","HRIS Administration","Industrial & Organizational Psychology","High-Volume Recruitment","Writing","Photography","Visual Communication"],"address":{"@type":"PostalAddress","addressLocality":"Bogor / Jakarta","addressCountry":"ID"},"sameAs":["https://linkedin.com/in/khaerulmoenawar","https://github.com/khaerulmoenawar","https://medium.com/@khaerulmoenawar","https://instagram.com/khaerulmoenawar","https://kmarchive.vercel.app/"]}</script>
@@ -39,35 +39,39 @@
   <a class="skip-link" href="#main">Skip to content</a>
   <div class="grain-overlay" aria-hidden="true"></div>
 
-  <!-- Fixed Difference-Blend Navigation -->
-  <header class="site-header" id="site-header">
+  <!-- Fixed Difference-Blend Navigation (Zone-Aware Alignment) -->
+  <header class="site-header" id="site-header" data-zone="hero">
     <nav class="nav-grid" aria-label="Main navigation">
       <div class="nav-left">
         <a class="nav-brand" href="#top" aria-label="Khaerul Moenawar home">
           <span class="wordmark" aria-hidden="true">
-            <span class="wordmark-row"><span class="wordmark-text" id="brand-top">Khaerul</span><span class="wordmark-bar"></span></span>
+            <span class="wordmark-row"><span class="wordmark-text">Khaerul</span><span class="wordmark-bar"></span></span>
             <span class="wordmark-bar-full"></span>
-            <span class="wordmark-row"><span class="wordmark-text" id="brand-bottom">Moenawar</span><span class="wordmark-bar"></span></span>
+            <span class="wordmark-row"><span class="wordmark-text">Moenawar</span><span class="wordmark-bar"></span></span>
           </span>
         </a>
       </div>
 
+      <div class="nav-role-slot">
+        <span class="nav-role-default">(HR Generalist &amp;<br>IO Psychology)</span>
+        <span class="nav-role-scroll"><i class="nav-status-dot" aria-hidden="true"></i>Open to HR &amp; creative roles</span>
+      </div>
+
       <div class="nav-right">
-        <div class="nav-role-slot">
-          <span class="nav-role-default" id="nav-role-default">(HR Generalist &amp;<br>IO Psychology)</span>
-          <span class="nav-role-scroll" id="nav-role-scroll"><i class="nav-status-dot" aria-hidden="true"></i>Open to HR &amp; creative roles</span>
-        </div>
-        <span class="nav-menu-label" aria-hidden="true">Menu</span>
-        <div class="nav-links" id="desktop-nav-links">
-          <a href="#top" aria-current="true">Home</a>
-          <a href="#experience">Experience</a>
-          <a href="#work">Selected Work</a>
-          <a href="#process">How I Work</a>
-          <a href="#faq">FAQ</a>
+        <div class="nav-menu-col">
+          <span class="nav-menu-label" aria-hidden="true">Menu</span>
+          <div class="nav-links" id="desktop-nav-links">
+            <a href="#top" aria-current="true">Home</a>
+            <a href="#experience">Experience</a>
+            <a href="#work">Selected Work</a>
+            <a href="#process">How I Work</a>
+            <a href="#faq">FAQ</a>
+          </div>
         </div>
         <div class="nav-right-actions">
           <button class="nav-talk-btn js-open-drawer" id="nav-talk-btn" type="button">
-            Let’s Talk <span class="arrow-diag" aria-hidden="true">↗</span>
+            Let’s Talk
+            <svg class="btn-arrow" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 8.5 8.5 1.5M2.5 1.5h6v6"/></svg>
           </button>
           <a class="nav-icon-btn" id="nav-cv-quick" href="assets/cv.pdf" target="_blank" rel="noopener noreferrer" aria-label="Open full CV PDF in new tab" title="Open full CV (PDF)">
             <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3h7l4 4v10H5z"/><path d="M12 3v4h4M8 11h5M8 14h3"/></svg>
@@ -75,10 +79,10 @@
         </div>
       </div>
 
-      <!-- Mobile Header Controls (390px matches reference 1:1) -->
       <div class="nav-mobile-actions">
         <button class="mobile-talk-btn js-open-drawer" id="mobile-talk-btn" type="button">
-          Let’s Talk <span aria-hidden="true">↗</span>
+          Let’s Talk
+          <svg class="btn-arrow" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 8.5 8.5 1.5M2.5 1.5h6v6"/></svg>
         </button>
         <button class="mobile-grid-btn" id="mobile-menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu-overlay">
           <span></span><span></span><span></span>
@@ -94,8 +98,8 @@
     <nav class="mobile-menu-links" id="mobile-menu-links" aria-label="Mobile navigation"></nav>
     <div class="mobile-menu-foot">
       <div class="mobile-menu-btns">
-        <a class="btn btn-white" href="assets/cv.pdf" target="_blank" rel="noopener noreferrer">View full CV <span class="arrow-diag" aria-hidden="true">↗</span></a>
-        <button class="btn btn-dark-ghost js-open-drawer" type="button">Send a message <span class="arrow-diag" aria-hidden="true">↗</span></button>
+        <a class="btn btn-white" href="assets/cv.pdf" target="_blank" rel="noopener noreferrer" data-btn-label="View full CV" data-btn-icon="diag">View full CV</a>
+        <button class="btn btn-dark-ghost js-open-drawer" type="button" data-btn-label="Send a message" data-btn-icon="diag">Send a message</button>
       </div>
       <div class="mobile-menu-meta">
         <span>Bogor / Jakarta, Indonesia · </span><span class="js-live-clock">WIB</span>
@@ -105,57 +109,54 @@
 
   <main id="main">
     <!-- Section 01: Concrete Crosshair Hero (#CDCDCD) -->
-    <section class="hero" id="top" aria-labelledby="hero-headline">
-      <div class="hero-top-left">
-        <div class="hero-cta-row">
-          <a class="btn btn-dark" id="hero-cv-btn" href="assets/cv.pdf" target="_blank" rel="noopener noreferrer">
-            View full CV <span class="arrow-diag" aria-hidden="true">↗</span>
-          </a>
-          <button class="btn btn-muted js-open-drawer" id="hero-msg-btn" type="button">
-            Send a message <span class="arrow-diag" aria-hidden="true">↗</span>
-          </button>
-        </div>
-        <div class="hero-intro" id="hero-intro">
-          <p>Industrial &amp; Organizational Psychology graduate (GPA 3.81) with hands-on experience in HR operations, multi-entity payroll, BPJS reconciliation, and high-volume assessment.</p>
-          <p><strong>Accurate records keep operations on schedule.</strong> Outside HR, I explore writing, photography, and visual communication — turning careful observation into structured, human work.</p>
-        </div>
-      </div>
-
-      <div class="hero-top-right">
-        <h1 class="hero-headline" id="hero-headline">
-          <span class="hl-muted">Organizations move fast. Their people systems rarely keep up.</span>
-          <span class="hl-strong"> I build the clarity between them.</span>
-        </h1>
+    <div class="hero-shell">
+      <section class="hero hero-play" id="top" aria-labelledby="hero-headline">
+        <span class="hero-vline" aria-hidden="true"></span>
+        <span class="hero-hline" aria-hidden="true"></span>
         <span class="hero-crosshair" aria-hidden="true"></span>
-      </div>
 
-      <div class="hero-bottom-left">
-        <div class="hero-kpis" id="hero-kpis"></div>
-      </div>
+        <div class="hero-top-left">
+          <div class="hero-cta-row hero-rise" style="--rise:1">
+            <a class="btn btn-dark" id="hero-cv-btn" href="assets/cv.pdf" target="_blank" rel="noopener noreferrer" data-btn-label="View full CV" data-btn-icon="diag">View full CV</a>
+            <button class="btn btn-muted js-open-drawer" id="hero-msg-btn" type="button" data-btn-label="Send a message" data-btn-icon="diag">Send a message</button>
+          </div>
+          <div class="hero-intro hero-rise" id="hero-intro" style="--rise:2">
+            <p>Industrial &amp; Organizational Psychology graduate (GPA 3.81) with hands-on experience in HR operations, multi-entity payroll, BPJS reconciliation, and high-volume assessment.</p>
+            <p><strong>Accurate records keep operations on schedule.</strong> Outside HR, I explore writing, photography, and visual communication — turning careful observation into structured, human work.</p>
+          </div>
+        </div>
 
-      <div class="hero-bottom-right">
-        <div class="hero-reel" id="hero-reel" aria-label="Curated portfolio showcase"></div>
-      </div>
-    </section>
+        <div class="hero-top-right">
+          <h1 class="hero-headline hero-rise" id="hero-headline" style="--rise:0">
+            <span class="hl-muted">Organizations move fast. Their people systems rarely keep up.</span>
+            <span class="hl-strong"> I build the clarity between them.</span>
+          </h1>
+        </div>
+
+        <div class="hero-bottom-left">
+          <div class="hero-kpis hero-rise" id="hero-kpis" style="--rise:3"></div>
+        </div>
+
+        <div class="hero-bottom-right">
+          <div class="hero-reel" id="hero-reel" aria-label="Curated portfolio showcase"></div>
+        </div>
+      </section>
+    </div>
 
     <!-- Section 02: Dark Obsidian Split Stage (#131313) -->
     <section class="dark-stage" id="experience" aria-label="Experience and selected work">
       <!-- Persistent Sticky Left Rail -->
       <aside class="dark-rail" aria-label="Context and metrics sidebar">
         <div class="rail-top-bar">
-          <a class="btn btn-white btn-sm" href="assets/cv.pdf" target="_blank" rel="noopener noreferrer">
-            View full CV <span class="arrow-diag" aria-hidden="true">↗</span>
-          </a>
-          <button class="btn btn-dark-ghost btn-sm js-open-drawer" type="button">
-            Send a message <span class="arrow-diag" aria-hidden="true">↗</span>
-          </button>
+          <a class="btn btn-white btn-sm" href="assets/cv.pdf" target="_blank" rel="noopener noreferrer" data-btn-label="View full CV" data-btn-icon="diag">View full CV</a>
+          <button class="btn btn-dark-ghost btn-sm js-open-drawer" type="button" data-btn-label="Send a message" data-btn-icon="diag">Send a message</button>
           <span class="rail-crosshair" aria-hidden="true"></span>
         </div>
 
         <div class="rail-middle" id="rail-middle"></div>
 
         <div class="rail-bottom">
-          <!-- KPI Switcher State -->
+          <!-- KPI Auto-Playing Carousel (6s linear bar, pauses on hover) -->
           <div class="rail-kpi-panel" id="rail-kpi-panel">
             <div class="rail-controls">
               <div class="rail-arrows">
@@ -169,7 +170,7 @@
               <p class="rail-kpi-desc" id="rail-kpi-desc"></p>
             </div>
             <div class="rail-progress-track">
-              <div class="rail-progress-fill" id="rail-kpi-progress"></div>
+              <div class="rail-progress-fill stat-auto-bar" id="rail-kpi-progress"></div>
             </div>
           </div>
 
@@ -177,9 +178,7 @@
           <div class="rail-case-panel is-hidden" id="rail-case-panel">
             <div class="rail-case-head">
               <h3 class="rail-case-title" id="rail-case-title"></h3>
-              <a class="btn btn-dark-ghost btn-sm" id="rail-case-btn" href="assets/cv.pdf" target="_blank" rel="noopener noreferrer">
-                <span>View</span> <span class="arrow-diag" aria-hidden="true">↗</span>
-              </a>
+              <a class="btn btn-dark-ghost btn-sm" id="rail-case-btn" href="assets/cv.pdf" target="_blank" rel="noopener noreferrer" data-btn-label="Full CV" data-btn-icon="diag">Full CV</a>
             </div>
             <p class="rail-case-summary" id="rail-case-summary"></p>
             <div class="rail-progress-track">
@@ -189,14 +188,14 @@
         </div>
       </aside>
 
-      <!-- Right Editorial Stream -->
+      <!-- Right Editorial Stream with Solid Sticky Top Mask (Zero Nav Collision) -->
       <div class="dark-stream">
-        <div class="dark-top-rule" aria-hidden="true"></div>
+        <div class="dark-sticky-mask" aria-hidden="true"></div>
 
         <div class="dark-lead" id="dark-lead"></div>
 
         <div class="exp-block">
-          <h2 class="exp-heading" id="exp-heading">Track record across HR, government &amp; independent work</h2>
+          <h2 class="exp-heading reveal" id="exp-heading">Track record across HR, government &amp; independent work</h2>
           <div class="exp-list" id="exp-list"></div>
         </div>
 
@@ -217,7 +216,7 @@
 
         <div class="spotlight-grid">
           <div class="spotlight-copy" id="spotlight-copy"></div>
-          <div class="spotlight-card">
+          <div class="spotlight-card" id="spotlight-card">
             <div class="spotlight-controls">
               <div class="spotlight-arrows">
                 <button class="spotlight-arrow-btn" id="spotlight-prev" type="button" aria-label="Previous highlight">←</button>
@@ -227,7 +226,7 @@
             </div>
             <div class="spotlight-person">
               <div class="spotlight-avatar">
-                <img id="spotlight-img" src="pfp.webp" alt="Khaerul Moenawar highlight" width="224" height="224" loading="lazy">
+                <img id="spotlight-img" src="pfp.webp" alt="Khaerul Moenawar highlight" width="224" height="224" decoding="async">
               </div>
               <div class="spotlight-meta">
                 <strong id="spotlight-name"></strong>
@@ -235,7 +234,7 @@
               </div>
             </div>
             <div class="spotlight-progress-track">
-              <div class="spotlight-progress-fill" id="spotlight-progress"></div>
+              <div class="spotlight-progress-fill stat-auto-bar" id="spotlight-progress"></div>
             </div>
           </div>
         </div>
@@ -244,64 +243,65 @@
 
     <!-- Section 04: Three Pillars / How I Work (#FFFFFF) -->
     <section class="process-section" id="process" aria-labelledby="process-heading">
-      <h2 class="process-main-heading" id="process-heading">Three pillars.
+      <h2 class="process-main-heading reveal" id="process-heading">Three pillars.
 One clear baseline.</h2>
       <div id="process-steps"></div>
     </section>
 
-    <!-- Section 05: FAQ & Quick Full CV Access (#FFFFFF) -->
+    <!-- Section 05: FAQ & Quick Full CV Access (Unified 31% / 1fr Grid Spine) -->
     <section class="faq-section" id="faq" aria-labelledby="faq-heading">
-      <div class="faq-header">
-        <h2 class="faq-heading" id="faq-heading">The things worth asking before we work together.</h2>
-        <div class="faq-tabs" id="faq-tabs" role="tablist" aria-label="FAQ categories"></div>
-        <div class="faq-quick-access">
-          <span class="faq-quick-label">Access CV &amp; links</span>
-          <div class="faq-icon-tiles">
-            <a class="quick-tile" href="assets/cv.pdf" target="_blank" rel="noopener noreferrer" aria-label="View CV PDF" title="View full CV (PDF)">
-              <svg viewBox="0 0 20 20"><path d="M5 3h7l4 4v10H5z"/><path d="M12 3v4h4M8 11h4M8 14h3"/></svg>
-            </a>
-            <a class="quick-tile" href="assets/cv.pdf" download="Curriculum_Vitae_Muhammad_Khoerul_Umam_Ramdani.pdf" aria-label="Download CV PDF" title="Download CV (PDF)">
-              <svg viewBox="0 0 20 20"><path d="M10 3v10m0 0-3.5-3.5M10 13l3.5-3.5M4 16h12"/></svg>
-            </a>
-            <a class="quick-tile" href="https://linkedin.com/in/khaerulmoenawar" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn profile" title="LinkedIn">
-              <svg viewBox="0 0 20 20"><rect x="3" y="3" width="14" height="14" rx="2"/><path d="M7 9v5M7 6.5v.1M10 14v-5m0 1.8c.5-1 1.3-1.8 2.4-1.8 1.3 0 1.9.9 1.9 2.3V14"/></svg>
-            </a>
-            <a class="quick-tile" href="https://github.com/khaerulmoenawar" target="_blank" rel="noopener noreferrer" aria-label="GitHub profile" title="GitHub">
-              <svg viewBox="0 0 20 20"><path d="M7.5 15.5c-3 .9-3-1.5-4.2-1.8m8.4 3.6v-2.4c0-.7.1-1.1-.4-1.6 2-.2 4.1-1 4.1-4.5 0-1-.3-1.8-.9-2.4.1-.3.4-1.2-.1-2.4 0 0-.8-.3-2.5.9a8.5 8.5 0 0 0-4.6 0C5.5 3.7 4.7 4 4.7 4c-.5 1.2-.2 2.1-.1 2.4-.6.6-.9 1.4-.9 2.4 0 3.5 2.1 4.3 4.1 4.5-.5.4-.5 1-.4 1.6v2.4"/></svg>
-            </a>
-            <button class="quick-tile js-copy-email" type="button" aria-label="Copy email address" title="Copy email">
-              <svg viewBox="0 0 20 20"><rect x="7" y="7" width="9" height="9" rx="1"/><path d="M4 13V4.5A1.5 1.5 0 0 1 5.5 3H13"/></svg>
-            </button>
-          </div>
-        </div>
-      </div>
+      <div class="faq-shell">
+        <div class="faq-left-col">
+          <h2 class="faq-heading" id="faq-heading">The things worth asking before we work together.</h2>
 
-      <div class="faq-body">
-        <aside class="faq-sidebar">
-          <div class="faq-card-nav">
-            <div class="spotlight-arrows">
-              <button class="spotlight-arrow-btn" id="faq-card-prev" type="button" aria-label="Previous note">←</button>
-              <button class="spotlight-arrow-btn" id="faq-card-next" type="button" aria-label="Next note">→</button>
+          <aside class="faq-sidebar">
+            <div class="faq-card-nav">
+              <div class="spotlight-arrows">
+                <button class="spotlight-arrow-btn" id="faq-card-prev" type="button" aria-label="Previous note">←</button>
+                <button class="spotlight-arrow-btn" id="faq-card-next" type="button" aria-label="Next note">→</button>
+              </div>
+              <span id="faq-card-count">1/4</span>
             </div>
-            <span id="faq-card-count">1/4</span>
-          </div>
-          <div class="faq-card-photo">
-            <img src="pfp.webp" alt="Portrait of Khaerul Moenawar" width="296" height="296" loading="lazy">
-          </div>
-          <p class="faq-card-caption" id="faq-card-caption"></p>
-          <p class="faq-card-prompt" id="faq-card-prompt">Still have a question?
+            <div class="faq-card-photo">
+              <img src="pfp.webp" alt="Portrait of Khaerul Moenawar" width="296" height="296" decoding="async">
+            </div>
+            <p class="faq-card-caption" id="faq-card-caption"></p>
+            <p class="faq-card-prompt" id="faq-card-prompt">Still have a question?
 Let’s get it cleared up.</p>
-          <div class="faq-sidebar-btns">
-            <a class="btn btn-dark" href="assets/cv.pdf" download="Curriculum_Vitae_Muhammad_Khoerul_Umam_Ramdani.pdf">
-              Download CV (PDF) <span class="arrow-diag" aria-hidden="true">↓</span>
-            </a>
-            <button class="btn btn-muted js-open-drawer" type="button">
-              Send a message <span class="arrow-diag" aria-hidden="true">↗</span>
-            </button>
-          </div>
-        </aside>
+            <div class="faq-sidebar-btns">
+              <a class="btn btn-dark" href="assets/cv.pdf" download="Curriculum_Vitae_Muhammad_Khoerul_Umam_Ramdani.pdf" data-btn-label="Download CV (PDF)" data-btn-icon="down">Download CV (PDF)</a>
+              <button class="btn btn-muted js-open-drawer" type="button" data-btn-label="Send a message" data-btn-icon="diag">Send a message</button>
+            </div>
+          </aside>
+        </div>
 
-        <div class="faq-list" id="faq-list"></div>
+        <div class="faq-right-col">
+          <div class="faq-right-top">
+            <div class="faq-tabs" id="faq-tabs" role="tablist" aria-label="FAQ categories"></div>
+            <div class="faq-quick-access">
+              <span class="faq-quick-label">Access CV &amp; links</span>
+              <div class="faq-icon-tiles">
+                <a class="quick-tile" href="assets/cv.pdf" target="_blank" rel="noopener noreferrer" aria-label="View CV PDF" title="View full CV (PDF)">
+                  <svg viewBox="0 0 20 20"><path d="M5 3h7l4 4v10H5z"/><path d="M12 3v4h4M8 11h4M8 14h3"/></svg>
+                </a>
+                <a class="quick-tile" href="assets/cv.pdf" download="Curriculum_Vitae_Muhammad_Khoerul_Umam_Ramdani.pdf" aria-label="Download CV PDF" title="Download CV (PDF)">
+                  <svg viewBox="0 0 20 20"><path d="M10 3v10m0 0-3.5-3.5M10 13l3.5-3.5M4 16h12"/></svg>
+                </a>
+                <a class="quick-tile" href="https://linkedin.com/in/khaerulmoenawar" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn profile" title="LinkedIn">
+                  <svg viewBox="0 0 20 20"><rect x="3" y="3" width="14" height="14" rx="2"/><path d="M7 9v5M7 6.5v.1M10 14v-5m0 1.8c.5-1 1.3-1.8 2.4-1.8 1.3 0 1.9.9 1.9 2.3V14"/></svg>
+                </a>
+                <a class="quick-tile" href="https://github.com/khaerulmoenawar" target="_blank" rel="noopener noreferrer" aria-label="GitHub profile" title="GitHub">
+                  <svg viewBox="0 0 20 20"><path d="M7.5 15.5c-3 .9-3-1.5-4.2-1.8m8.4 3.6v-2.4c0-.7.1-1.1-.4-1.6 2-.2 4.1-1 4.1-4.5 0-1-.3-1.8-.9-2.4.1-.3.4-1.2-.1-2.4 0 0-.8-.3-2.5.9a8.5 8.5 0 0 0-4.6 0C5.5 3.7 4.7 4 4.7 4c-.5 1.2-.2 2.1-.1 2.4-.6.6-.9 1.4-.9 2.4 0 3.5 2.1 4.3 4.1 4.5-.5.4-.5 1-.4 1.6v2.4"/></svg>
+                </a>
+                <button class="quick-tile js-copy-email" type="button" aria-label="Copy email address" title="Copy email">
+                  <svg viewBox="0 0 20 20"><rect x="7" y="7" width="9" height="9" rx="1"/><path d="M4 13V4.5A1.5 1.5 0 0 1 5.5 3H13"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="faq-list" id="faq-list"></div>
+        </div>
       </div>
     </section>
 
@@ -329,12 +329,8 @@ Let’s get it cleared up.</p>
         <h2 class="closing-headline" id="closing-headline">Let’s find where I can
 add value to your team</h2>
         <div class="closing-actions">
-          <a class="btn btn-white" href="assets/cv.pdf" target="_blank" rel="noopener noreferrer">
-            View full CV (PDF) <span class="arrow-diag" aria-hidden="true">↗</span>
-          </a>
-          <button class="btn btn-dark-ghost js-open-drawer" type="button">
-            Send a message <span class="arrow-diag" aria-hidden="true">↗</span>
-          </button>
+          <a class="btn btn-white btn-cta" href="assets/cv.pdf" target="_blank" rel="noopener noreferrer" data-btn-label="View full CV (PDF)" data-btn-icon="diag">View full CV (PDF)</a>
+          <button class="btn btn-dark-ghost btn-cta js-open-drawer" type="button" data-btn-label="Send a message" data-btn-icon="diag">Send a message</button>
         </div>
       </div>
 
@@ -370,10 +366,10 @@ add value to your team</h2>
       <div class="footer-col">
         <h3>resume &amp; contact</h3>
         <div class="footer-col-links">
-          <a href="assets/cv.pdf" target="_blank" rel="noopener noreferrer">View CV (PDF) ↗</a>
-          <a href="assets/cv.pdf" download="Curriculum_Vitae_Muhammad_Khoerul_Umam_Ramdani.pdf">Download CV ↓</a>
-          <a href="mailto:khaerulramdanipsi@gmail.com">khaerulramdanipsi@gmail.com</a>
-          <a href="tel:+6285128050512">+62 851-2805-0512</a>
+          <a class="link-sweep" href="assets/cv.pdf" target="_blank" rel="noopener noreferrer">View CV (PDF) ↗</a>
+          <a class="link-sweep" href="assets/cv.pdf" download="Curriculum_Vitae_Muhammad_Khoerul_Umam_Ramdani.pdf">Download CV ↓</a>
+          <a class="link-sweep" href="mailto:khaerulramdanipsi@gmail.com">khaerulramdanipsi@gmail.com</a>
+          <a class="link-sweep" href="tel:+6285128050512">+62 851-2805-0512</a>
         </div>
       </div>
     </div>
@@ -402,7 +398,7 @@ add value to your team</h2>
 
   <!-- Right Slide-Over Contact & Full CV Drawer (Matches Baseline 520px Sheet) -->
   <div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
-  <aside class="contact-drawer" id="contact-drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title" hidden>
+  <aside class="contact-drawer" id="contact-drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title" data-lenis-prevent hidden>
     <div class="drawer-head">
       <h2 class="drawer-title" id="drawer-title">Let’s talk</h2>
       <button class="drawer-close" id="drawer-close" type="button" aria-label="Close contact drawer">×</button>
@@ -412,16 +408,16 @@ add value to your team</h2>
         <span class="drawer-cv-kicker">CURRICULUM VITAE · PDF</span>
         <strong>Muhammad Khoerul Umam Ramdani</strong>
         <div class="drawer-cv-actions">
-          <a class="btn btn-dark btn-sm" href="assets/cv.pdf" target="_blank" rel="noopener noreferrer">View CV in browser <span class="arrow-diag" aria-hidden="true">↗</span></a>
-          <a class="btn btn-muted btn-sm" href="assets/cv.pdf" download="Curriculum_Vitae_Muhammad_Khoerul_Umam_Ramdani.pdf">Download PDF <span class="arrow-diag" aria-hidden="true">↓</span></a>
+          <a class="btn btn-dark btn-sm" href="assets/cv.pdf" target="_blank" rel="noopener noreferrer" data-btn-label="View CV in browser" data-btn-icon="diag">View CV in browser</a>
+          <a class="btn btn-muted btn-sm" href="assets/cv.pdf" download="Curriculum_Vitae_Muhammad_Khoerul_Umam_Ramdani.pdf" data-btn-label="Download PDF" data-btn-icon="down">Download PDF</a>
         </div>
       </div>
 
       <div class="drawer-direct">
-        <a href="mailto:khaerulramdanipsi@gmail.com">khaerulramdanipsi@gmail.com</a>
-        <button class="js-copy-email" type="button">Copy email</button>
-        <a href="tel:+6285128050512">+62 851-2805-0512</a>
-        <a href="https://linkedin.com/in/khaerulmoenawar" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+        <a class="link-sweep" href="mailto:khaerulramdanipsi@gmail.com">khaerulramdanipsi@gmail.com</a>
+        <button class="link-sweep js-copy-email" type="button">Copy email</button>
+        <a class="link-sweep" href="tel:+6285128050512">+62 851-2805-0512</a>
+        <a class="link-sweep" href="https://linkedin.com/in/khaerulmoenawar" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
       </div>
 
       <form class="drawer-form" id="contact-form" action="https://formsubmit.co/khaerulramdanipsi@gmail.com" method="POST">
@@ -453,7 +449,7 @@ add value to your team</h2>
         </label>
 
         <div class="drawer-form-foot">
-          <button class="btn btn-dark" id="send-button" type="submit">Send message <span class="arrow-diag" aria-hidden="true">↗</span></button>
+          <button class="btn btn-dark" id="send-button" type="submit" data-btn-label="Send message" data-btn-icon="diag">Send message</button>
           <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
         </div>
       </form>
@@ -461,7 +457,7 @@ add value to your team</h2>
   </aside>
 
   <!-- Evidentia Lightbox Modal -->
-  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-labelledby="lightbox-title" hidden>
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-labelledby="lightbox-title" data-lenis-prevent hidden>
     <div class="lightbox-card">
       <div class="lightbox-media">
         <img src="design.webp" alt="Editorial collage poster: Critical Thinking — Watch Your Mouth" width="669" height="946">
@@ -480,7 +476,7 @@ add value to your team</h2>
           </ul>
         </div>
         <div>
-          <button class="btn btn-dark js-open-drawer" id="lightbox-contact-btn" type="button">Discuss a project <span class="arrow-diag" aria-hidden="true">↗</span></button>
+          <button class="btn btn-dark js-open-drawer" id="lightbox-contact-btn" type="button" data-btn-label="Discuss a project" data-btn-icon="diag">Discuss a project</button>
         </div>
       </div>
     </div>
