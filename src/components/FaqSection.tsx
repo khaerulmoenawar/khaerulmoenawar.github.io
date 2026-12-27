@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import { motion } from "motion/react";
+import { motion } from "framer-motion";
 import {
   FAQ_CATEGORIES,
   FAQ_ITEMS,
@@ -33,7 +33,6 @@ export function FaqSection() {
       className="relative z-[2] w-full scroll-mt-24 bg-white px-[17px] pt-[64px] pb-[96px] text-[#131313] md:px-[26px] md:pt-[150px] md:pb-[140px]"
     >
       <div className="grid grid-cols-1 gap-12 border-t border-black/10 pt-10 md:grid-cols-12 md:gap-8">
-        {/* LEFT RAIL — Exact Baseline FAQ Side Column (Portrait + "Still not sure?") */}
         <div className="flex flex-col justify-between gap-10 md:col-span-4 md:pr-6">
           <div>
             <span className="font-mono text-[11px] tracking-[0.06em] text-black/45 uppercase">
@@ -101,7 +100,6 @@ export function FaqSection() {
           </div>
         </div>
 
-        {/* RIGHT RAIL — Averia Serif Slash Tabs + 0fr -> 1fr Accordion */}
         <div className="md:col-span-8">
           <div
             role="tablist"

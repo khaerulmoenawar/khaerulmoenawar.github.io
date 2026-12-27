@@ -59,9 +59,6 @@ export function ClosingFooter() {
 
   return (
     <div id="contact" className="relative z-[2] w-full bg-[#101010] text-white">
-      {/* =====================================================================
-          CLOSING CTA BANNER — Exact Baseline Architectural Gridlines + -0.08em Display
-         ===================================================================== */}
       <section
         aria-labelledby="closing-cta-heading"
         className="relative flex min-h-[70vh] w-full flex-col items-center justify-center overflow-hidden px-[17px] py-[96px] text-center md:px-[26px]"
@@ -69,7 +66,7 @@ export function ClosingFooter() {
         <div aria-hidden="true" className="absolute inset-0 overflow-hidden">
           <div className="kb-drift-alt relative h-full w-full">
             <Image
-              src="/assets/km/ARCH3.webp"
+              src="/images/km/ARCH3.webp"
               alt="Monochrome twilight architectural backdrop"
               fill
               sizes="100vw"
@@ -151,11 +148,7 @@ export function ClosingFooter() {
         </div>
       </section>
 
-      {/* =====================================================================
-          OBSIDIAN BASELINE FOOTER (#101010 — matching ref-desktop-100.png 1:1)
-         ===================================================================== */}
       <footer className="border-t border-white/12 px-[17px] pt-10 pb-8 md:px-[26px] md:pt-12 md:pb-10">
-        {/* Live Jakarta WIB Timestamp */}
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-7">
           <div
             data-testid="jakarta-clock"
@@ -173,9 +166,7 @@ export function ClosingFooter() {
           </a>
         </div>
 
-        {/* Exact Baseline Inline Label-Value Directory Grid */}
         <div className="grid grid-cols-1 gap-x-10 gap-y-10 py-11 sm:grid-cols-2 lg:grid-cols-4">
-          {/* Navigation */}
           <div className="grid grid-cols-[96px_1fr] gap-4">
             <h3 className="font-serif-editorial text-[15px] text-white">navigation</h3>
             <ul className="flex flex-col gap-1.5 text-[14px] text-white/55">
@@ -198,7 +189,6 @@ export function ClosingFooter() {
             </ul>
           </div>
 
-          {/* Socials */}
           <div className="grid grid-cols-[96px_1fr] gap-4">
             <h3 className="font-serif-editorial text-[15px] text-white">socials</h3>
             <ul className="flex flex-col gap-1.5 text-[14px] text-white/55">
@@ -218,7 +208,6 @@ export function ClosingFooter() {
             </ul>
           </div>
 
-          {/* Location */}
           <div className="grid grid-cols-[96px_1fr] gap-4">
             <h3 className="font-serif-editorial text-[15px] text-white">location</h3>
             <div className="flex flex-col gap-1 text-[14px] text-white/55">
@@ -228,7 +217,6 @@ export function ClosingFooter() {
             </div>
           </div>
 
-          {/* Documents & Contact */}
           <div className="flex flex-col gap-6">
             <div className="grid grid-cols-[96px_1fr] gap-4">
               <h3 className="font-serif-editorial text-[15px] text-white">documents</h3>
@@ -294,7 +282,6 @@ export function ClosingFooter() {
           </div>
         </div>
 
-        {/* Bottom Split: Philosophy (Left) + Monumental BrandMark Lockup (Right / Full) */}
         <div className="grid grid-cols-1 items-end gap-10 border-t border-white/10 pt-10 pb-8 lg:grid-cols-12">
           <div className="lg:col-span-4">
             <h3 className="font-serif-editorial text-[16px] text-white">
@@ -310,7 +297,6 @@ export function ClosingFooter() {
           </div>
         </div>
 
-        {/* Legal Line */}
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-5 font-mono text-[11px] text-white/45">
           <span>{FOOTER.legalLine}</span>
           <span>IO Psychology · Human Resources · Creative Archive</span>

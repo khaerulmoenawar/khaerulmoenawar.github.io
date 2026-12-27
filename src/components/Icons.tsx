@@ -21,25 +21,6 @@ export function ArrowUpRightIcon({ className = "h-3 w-3", ...props }: IconProps)
   );
 }
 
-export function ArrowDownIcon({ className = "h-3.5 w-3.5", ...props }: IconProps) {
-  return (
-    <svg
-      viewBox="0 0 16 16"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={1.5}
-      strokeLinecap="square"
-      strokeLinejoin="miter"
-      aria-hidden="true"
-      className={className}
-      {...props}
-    >
-      <path d="M8 3V12.5" />
-      <path d="M4 9L8 13L12 9" />
-    </svg>
-  );
-}
-
 export function ArrowUpIcon({ className = "h-3.5 w-3.5", ...props }: IconProps) {
   return (
     <svg

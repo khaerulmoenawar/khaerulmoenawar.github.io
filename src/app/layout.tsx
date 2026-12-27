@@ -91,14 +91,14 @@ export const metadata: Metadata = {
     description:
       "Organizations move fast. Their people systems rarely keep up. I build the clarity between them.",
     siteName: PERSON.brandFull,
-    images: [{ url: "/abouts.webp", alt: `${PERSON.brandFull} portrait` }],
+    images: [{ url: "/images/abouts.webp", alt: `${PERSON.brandFull} portrait` }],
   },
   twitter: {
     card: "summary_large_image",
     title: `${PERSON.brandFull} — HR Generalist & IO Psychology`,
     description:
       "Human Resources Generalist, IO Psychology graduate, writer & photographer based in Bogor / Jakarta.",
-    images: ["/abouts.webp"],
+    images: ["/images/abouts.webp"],
   },
 };
 

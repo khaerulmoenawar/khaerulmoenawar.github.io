@@ -2,22 +2,17 @@
 
 import { useEffect, useRef } from "react";
 
-const IDLE_SCALE = 8 / 42; // 0.19047619 -> exact Baseline 8px dot inside 42px circle
+const IDLE_SCALE = 8 / 42; // 0.19047619 -> crisp 8px dot inside 42x42px circle
 
 type CursorMode = "idle" | "action" | "chevron" | "drag" | "label";
 
 /**
- * Exact 1:1 Baseline.agency Custom Cursor (reverse-engineered from live DOM & bundle):
- * - Direct zero-lag position tracking via translate3d(x, y, 0) (no sluggish spring drag),
- *   with subtle 0.28 magnetic pull on [data-cursor-magnetic] controls.
- * - Mounted directly under <body> with mix-blend-mode: difference & pointer-events: none.
- * - 42x42px white circle transitioning at 400ms cubic-bezier(0.165, 0.84, 0.44, 1):
- *   1. Idle: scale(0.190476) (8px crisp dot)
- *   2. Action (buttons/links): 42x42px scale(1) + black arrow-right-up clip-path polygon wipe
- *   3. Accordion chevron: 42x42px scale(0.7) + down/up chevron rotating 180deg
- *   4. Gallery / drag: 56x42px scale(1) + dual < > chevrons
- *   5. Contextual label ("details" / "open" / "view"): 68x42px scale(1) + 12px black label
- * - Zero React state updates on mousemove; disabled automatically on coarse/touch pointers.
+ * 1:1 Baseline.agency 42x42px mix-blend-mode: difference Custom Cursor:
+ * - Frame-rate-independent smooth lerp (auto-pauses rAF at rest -> 0% idle CPU/iGPU burn).
+ * - Subtle 0.28 magnetic pull on [data-cursor-magnetic] controls.
+ * - 5 exact states: idle (8px), action (42px + polygon arrow wipe), accordion chevron (29px / 0.7),
+ *   gallery drag (56x42px dual < >), and contextual labels ("details" / "open" / "view" 68x42px).
+ * - Zero React state on mousemove; disabled automatically on touch/coarse pointers.
  */
 export function CustomCursor() {
   const outerRef = useRef<HTMLDivElement>(null);
@@ -36,6 +31,13 @@ export function CustomCursor() {
     let mode: CursorMode = "idle";
     let labelText = "";
     let chevronOpen = false;
+
+    let curX = -120;
+    let curY = -120;
+    let targetX = -120;
+    let targetY = -120;
+    let rafId = 0;
+    let lastTs = 0;
 
     const applyVisual = (
       nextMode: CursorMode,
@@ -61,7 +63,6 @@ export function CustomCursor() {
         circle.style.height = "42px";
         circle.style.transform = `translate(-50%, -50%) scale(${pressMul})`;
       } else if (nextMode === "chevron") {
-        // Baseline exact accordion scale(0.7)
         circle.style.width = "42px";
         circle.style.height = "42px";
         circle.style.transform = `translate(-50%, -50%) scale(${0.7 * pressMul})`;
@@ -75,20 +76,16 @@ export function CustomCursor() {
         circle.style.transform = `translate(-50%, -50%) scale(${IDLE_SCALE * pressMul})`;
       }
 
-      // 1. Arrow-right-up clip-path polygon wipe (exact Baseline formula)
       arrow.style.clipPath =
         nextMode === "action"
           ? "polygon(-1px -1px, calc(100% + 1px) -1px, calc(100% + 1px) calc(100% + 1px), -1px calc(100% + 1px))"
           : "polygon(-1px 50%, calc(100% + 1px) 50%, calc(100% + 1px) 50%, -1px 50%)";
 
-      // 2. Dual < > gallery/drag chevrons
       drag.style.opacity = nextMode === "drag" ? "1" : "0";
 
-      // 3. Accordion down/up chevron
       chevron.style.opacity = nextMode === "chevron" ? "1" : "0";
       chevron.style.transform = nextChevronOpen ? "rotate(180deg)" : "rotate(0deg)";
 
-      // 4. Contextual text label ("details" / "open" / "view")
       if (nextLabel && labelEl.textContent !== nextLabel) {
         labelEl.textContent = nextLabel;
       }
@@ -143,12 +140,47 @@ export function CustomCursor() {
       return { mode: "idle" as CursorMode, label: "", chevronOpen: false, magneticEl };
     };
 
+    const tickLerp = (ts: number) => {
+      const outer = outerRef.current;
+      if (!outer || !active) {
+        rafId = 0;
+        return;
+      }
+
+      const dt = lastTs ? Math.min(0.05, (ts - lastTs) / 1000) : 1 / 60;
+      lastTs = ts;
+
+      // Snappy frame-rate-independent lerp (~200Hz buttery glide, zero sluggish drag)
+      const alpha = 1 - Math.exp(-28 * dt);
+      curX += (targetX - curX) * alpha;
+      curY += (targetY - curY) * alpha;
+
+      const dx = targetX - curX;
+      const dy = targetY - curY;
+
+      if (Math.hypot(dx, dy) < 0.15) {
+        curX = targetX;
+        curY = targetY;
+        outer.style.transform = `translate3d(${curX.toFixed(2)}px, ${curY.toFixed(2)}px, 0)`;
+        rafId = 0;
+        lastTs = 0;
+        return;
+      }
+
+      outer.style.transform = `translate3d(${curX.toFixed(2)}px, ${curY.toFixed(2)}px, 0)`;
+      rafId = window.requestAnimationFrame(tickLerp);
+    };
+
     const syncEnabled = () => {
       active = finePointer.matches && !reducedMotion.matches;
       document.documentElement.classList.toggle("has-custom-cursor", active);
       if (!active && outerRef.current) {
         outerRef.current.style.opacity = "0";
         visible = false;
+        if (rafId) {
+          window.cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
       }
     };
 
@@ -162,7 +194,6 @@ export function CustomCursor() {
 
       const next = resolveTarget(event.target);
 
-      // Exact Baseline zero-lag direct tracking + subtle 0.28 magnetic offset on magnetic buttons
       let px = event.clientX;
       let py = event.clientY;
       if (next.magneticEl) {
@@ -173,11 +204,18 @@ export function CustomCursor() {
         py = cy + (event.clientY - cy) * 0.28;
       }
 
-      outer.style.transform = `translate(${px}px, ${py}px)`;
+      targetX = px;
+      targetY = py;
 
       if (!visible) {
         visible = true;
+        curX = px;
+        curY = py;
+        outer.style.transform = `translate3d(${curX}px, ${curY}px, 0)`;
         outer.style.opacity = "1";
+      } else if (!rafId) {
+        lastTs = 0;
+        rafId = window.requestAnimationFrame(tickLerp);
       }
 
       if (
@@ -211,6 +249,10 @@ export function CustomCursor() {
       mode = "idle";
       if (outerRef.current) outerRef.current.style.opacity = "0";
       applyVisual("idle", "", false);
+      if (rafId) {
+        window.cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
     };
 
     window.addEventListener("pointermove", onPointerMove, { passive: true });
@@ -230,6 +272,7 @@ export function CustomCursor() {
       window.removeEventListener("blur", onLeave);
       finePointer.removeEventListener("change", syncEnabled);
       reducedMotion.removeEventListener("change", syncEnabled);
+      if (rafId) window.cancelAnimationFrame(rafId);
     };
   }, []);
 
@@ -242,7 +285,7 @@ export function CustomCursor() {
         mixBlendMode: "difference",
         opacity: 0,
         willChange: "transform",
-        transform: "translate(-120px, -120px)",
+        transform: "translate3d(-120px, -120px, 0)",
       }}
       className="pointer-events-none fixed top-0 left-0 z-[99999] hidden transition-opacity duration-200 md:block"
     >
@@ -264,7 +307,6 @@ export function CustomCursor() {
           justifyContent: "center",
         }}
       >
-        {/* 1. Action Arrow-Right-Up (Exact Baseline Clip-Path Wipe) */}
         <div
           ref={arrowRef}
           data-testid="custom-cursor-arrow"
@@ -289,7 +331,6 @@ export function CustomCursor() {
           </svg>
         </div>
 
-        {/* 2. Dual < > Drag / Gallery Chevrons */}
         <div
           ref={dragRef}
           style={{
@@ -321,7 +362,6 @@ export function CustomCursor() {
           </svg>
         </div>
 
-        {/* 3. Accordion Down/Up Chevron (Baseline scale 0.7) */}
         <div
           ref={chevronRef}
           data-testid="custom-cursor-chevron"
@@ -344,7 +384,6 @@ export function CustomCursor() {
           </svg>
         </div>
 
-        {/* 4. Contextual Text Label ("details" / "open" / "view") */}
         <div
           ref={labelRef}
           data-testid="custom-cursor-label"

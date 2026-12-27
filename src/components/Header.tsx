@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion } from "framer-motion";
 import { NAV_ITEMS, PERSON } from "@/data/portfolio";
 import { BrandMark } from "./BrandMark";
 import { ArrowUpRightIcon, CloseIcon, GridMenuIcon } from "./Icons";
@@ -14,7 +14,6 @@ export function Header() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [showStatusPill, setShowStatusPill] = useState(false);
 
-  // Swap role tagline to Baseline's centered availability indicator once user enters White Sheet
   useEffect(() => {
     const aboutEl = document.getElementById("about");
     if (!aboutEl) return;
@@ -36,7 +35,6 @@ export function Header() {
         className="pointer-events-none fixed top-0 left-0 z-[100] w-full bg-transparent pt-[16px] pr-[16px] pb-4 pl-[17px] text-white mix-blend-difference md:pt-[30px] md:pr-[28px] md:pl-[26px]"
       >
         <div className="relative flex w-full items-start justify-between">
-          {/* Far Left: Architectural Brand Lockup */}
           <div className="pointer-events-auto">
             <a
               href="#top"
@@ -48,9 +46,7 @@ export function Header() {
             </a>
           </div>
 
-          {/* Center-Left Dynamic Slot: Role Tagline (Hero/Dark) <-> Baseline Status Indicator (White Sheet -> Footer) */}
           <div className="hidden md:block">
-            {/* Baseline centered availability line (visible after dark stage, matching ref-desktop-50/70/85/100) */}
             <div
               data-testid="header-status-line"
               className={`fixed top-[32px] left-[40.5vw] flex items-center gap-[9px] text-[15.3px] font-bold tracking-[-0.04em] text-white transition-opacity duration-500 ease-[cubic-bezier(0.19,1,0.22,1)] ${
@@ -62,9 +58,7 @@ export function Header() {
             </div>
           </div>
 
-          {/* Desktop Right Cluster matching Baseline's 15.28px / -0.04em / font-bold Header Grid */}
           <div className="hidden items-start gap-[clamp(24px,4.8vw,86px)] text-[15.5px] leading-[1.18] tracking-[-0.04em] md:flex">
-            {/* Role Tag aligned cleanly over right column during Hero & Dark Stage */}
             <div
               className={`w-[185px] font-bold text-white transition-opacity duration-400 ${
                 showStatusPill ? "opacity-0" : "opacity-100"
@@ -75,7 +69,6 @@ export function Header() {
               IO Psychology)
             </div>
 
-            {/* Menu label + 4-Line Vertical Nav Links with '>' Hover Prefix */}
             <div className="flex items-start gap-[clamp(22px,3.2vw,54px)]">
               <span className="font-bold text-white/45 select-none">Menu</span>
               <nav aria-label="Primary navigation">
@@ -98,7 +91,6 @@ export function Header() {
               </nav>
             </div>
 
-            {/* Far Right: Quick CV PDF Shortcut + Let's Talk Drawer Trigger */}
             <div className="flex flex-col items-end gap-2.5">
               <a
                 href={PERSON.cvPath}
@@ -126,7 +118,6 @@ export function Header() {
             </div>
           </div>
 
-          {/* Mobile Right Controls (matching Baseline ref-mobile-0.png 1:1) */}
           <div className="pointer-events-auto flex items-center gap-3 md:hidden">
             <a
               href={PERSON.cvPath}
@@ -155,7 +146,6 @@ export function Header() {
         </div>
       </header>
 
-      {/* Solid Monochrome Mobile Navigation Sheet */}
       <AnimatePresence>
         {mobileOpen ? (
           <motion.div

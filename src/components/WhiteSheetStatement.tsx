@@ -56,8 +56,6 @@ export function WhiteSheetStatement() {
     );
     const mm = gsap.matchMedia();
 
-    // Desktop: Expanding White Sheet (margin-top: -100vh, scale 0.5 -> 1, origin-top, scrub: 0.5)
-    // + Horizontal Word Convergence (x -> 0, power4.inOut, stagger: 0.02)
     mm.add("(min-width: 768px) and (prefers-reduced-motion: no-preference)", () => {
       gsap.set(sheet, {
         scale: 0.5,
@@ -106,7 +104,6 @@ export function WhiteSheetStatement() {
       };
     });
 
-    // Mobile: Smooth Word Opacity Scrub (0.14 -> 1, stagger: 0.04)
     mm.add("(max-width: 767px) and (prefers-reduced-motion: no-preference)", () => {
       gsap.set(sheet, { scale: 1 });
       gsap.set(wordEls, { x: 0, opacity: 0.14 });
@@ -136,15 +133,12 @@ export function WhiteSheetStatement() {
   }, []);
 
   return (
-    <div id="about" className="relative w-full bg-[#131313]">
-      {/* 100vh dark runway so the White Sheet overlays cleanly at margin-top: -100vh */}
-      <div aria-hidden="true" className="hidden h-screen w-full bg-[#131313] md:block" />
-
+    <div id="about" className="relative z-[10] w-full">
       <section
         ref={sheetRef}
         data-testid="white-sheet"
         aria-label="Statement"
-        className="relative z-[2] w-full origin-top bg-white text-[#131313] will-change-transform md:-mt-[100vh]"
+        className="relative z-[10] w-full origin-top bg-white text-[#131313] will-change-transform md:-mt-[100vh]"
       >
         <div className="mx-auto flex min-h-[82vh] w-full flex-col justify-between px-[17px] pt-[84px] pb-[64px] md:min-h-screen md:px-[26px] md:pt-[165px] md:pb-[96px]">
           <div className="flex items-center justify-between border-b border-black/10 pb-4 font-mono text-[11px] tracking-[0.06em] text-black/45 uppercase">
@@ -152,7 +146,6 @@ export function WhiteSheetStatement() {
             <span>IO Psychology · HR Operations · Archive</span>
           </div>
 
-          {/* Horizontal Word Convergence Block */}
           <div className="my-auto overflow-x-clip py-[56px] md:py-[96px]">
             <div
               ref={wordsWrapRef}
@@ -177,7 +170,6 @@ export function WhiteSheetStatement() {
             </div>
           </div>
 
-          {/* Monochrome Institution Index Bar */}
           <div className="grid grid-cols-2 border-t border-l border-black/10 sm:grid-cols-4">
             {STATEMENT.orgs.map((org) => (
               <div

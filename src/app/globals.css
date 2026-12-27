@@ -225,7 +225,7 @@ body {
   animation: kbDriftB 26s ease-in-out infinite;
 }
 
-/* Baseline 1:1 10-step Film Grain Jump Keyframe (Zero per-frame canvas redraw) */
+/* Baseline 1:1 10-step Film Grain Jump Keyframe (Static 1024x1024 buffer, zero per-frame redraw) */
 @keyframes baselineGrainJump {
   0% { transform: translate(0, 0); }
   10% { transform: translate(-5%, 3%) scaleX(-1); }
@@ -264,7 +264,6 @@ body {
   );
 }
 
-/* Font utility helpers */
 .font-tight {
   font-family: var(--font-tight);
 }
@@ -277,7 +276,6 @@ body {
   font-family: var(--font-geist);
 }
 
-/* Reduced Motion Guardrail */
 @media (prefers-reduced-motion: reduce) {
   .kb-drift,
   .kb-drift-alt,

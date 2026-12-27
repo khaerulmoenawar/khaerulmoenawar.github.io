@@ -1,12 +1,8 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { MotionConfig } from "motion/react";
+import { MotionConfig } from "framer-motion";
 
-interface MotionProviderProps {
-  children: ReactNode;
-}
-
-export function MotionProvider({ children }: MotionProviderProps) {
+export function MotionProvider({ children }: { children: ReactNode }) {
   return <MotionConfig reducedMotion="user">{children}</MotionConfig>;
 }

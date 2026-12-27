@@ -46,7 +46,6 @@ export function SiteOverlayProvider({ children }: { children: ReactNode }) {
     setLightboxOpen(false);
   }, []);
 
-  // Pause Lenis & lock scroll cleanly while any overlay is open
   useEffect(() => {
     const anyOpen = drawerOpen || lightboxOpen;
     if (!anyOpen) return;

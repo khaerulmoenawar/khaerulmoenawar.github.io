@@ -3,15 +3,15 @@ import { CAPABILITIES, CAPABILITIES_HEADING, DISCIPLINES } from "@/data/portfoli
 
 const STEP_2_TRIPTYCH = [
   {
-    src: "/assets/km/NATURE2.webp",
+    src: "/images/km/NATURE2.webp",
     alt: "Misty forest road study representing structured operational pathways",
   },
   {
-    src: "/assets/km/ARCH4.webp",
+    src: "/images/km/ARCH4.webp",
     alt: "Architectural elevation representing policy structure and consistency",
   },
   {
-    src: "/assets/km/NATURE3.webp",
+    src: "/images/km/NATURE3.webp",
     alt: "Twilight atmosphere study representing deliberate pacing",
   },
 ] as const;
@@ -27,7 +27,6 @@ export function ProcessCapabilities() {
       aria-labelledby="capabilities-heading"
       className="relative z-[2] w-full scroll-mt-24 bg-white px-[17px] pt-[72px] pb-[72px] text-[#131313] md:px-[26px] md:pt-[150px] md:pb-[120px]"
     >
-      {/* Baseline Inter Tight Heading (53.5px / 56px) */}
       <div className="border-t border-black/10 pt-8">
         <span className="font-mono text-[11px] tracking-[0.06em] text-black/45 uppercase">
           04 / Core Capabilities
@@ -40,8 +39,7 @@ export function ProcessCapabilities() {
         </h2>
       </div>
 
-      {/* STEP 01 — Exact Baseline ref-desktop-50.png Layout:
-          Left 8-col full media frame; Right 4-col with Title+Copy TOP & Pills+Ghost 01 BOTTOM */}
+      {/* STEP 01 */}
       <div className="mt-10 border-t border-black/10 pt-7 md:mt-14">
         <div className="grid grid-cols-1 gap-6 md:grid-cols-12 md:items-stretch">
           <div className="md:col-span-8">
@@ -90,8 +88,7 @@ export function ProcessCapabilities() {
         </div>
       </div>
 
-      {/* STEP 02 — Exact Baseline ref-desktop-50.png Layout:
-          Left Title+Description above 3-Up Horizontal Photo Triptych */}
+      {/* STEP 02 */}
       <div className="mt-14 border-t border-black/10 pt-8 md:mt-20">
         <div className="flex flex-wrap items-end justify-between gap-6">
           <div className="max-w-[46ch]">
@@ -146,7 +143,7 @@ export function ProcessCapabilities() {
         </div>
       </div>
 
-      {/* STEP 03 — Exact Baseline Asymmetric Media Left + Copy Top-Right / Pills+03 Bottom-Right */}
+      {/* STEP 03 */}
       <div className="mt-14 border-t border-black/10 pt-8 md:mt-20">
         <div className="grid grid-cols-1 gap-6 md:grid-cols-12 md:items-stretch">
           <div className="md:col-span-8">
@@ -195,7 +192,6 @@ export function ProcessCapabilities() {
         </div>
       </div>
 
-      {/* 3-Column Discipline Sub-Ledger */}
       <div className="mt-16 grid grid-cols-1 border-y border-black/10 md:grid-cols-3">
         {DISCIPLINES.map((item, idx) => (
           <div

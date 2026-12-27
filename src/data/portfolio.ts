@@ -85,12 +85,12 @@ export const PERSON = {
   email: "khaerulramdanipsi@gmail.com",
   phone: "+62 851-2805-0512",
   phoneHref: "tel:+6285128050512",
-  cvPath: "/assets/cv.pdf",
+  cvPath: "/cv.pdf",
   cvDownloadName: "Curriculum_Vitae_Muhammad_Khoerul_Umam_Ramdani.pdf",
   formAction: "https://formsubmit.co/khaerulramdanipsi@gmail.com",
   formAjaxAction: "https://formsubmit.co/ajax/khaerulramdanipsi@gmail.com",
-  portrait: "/pfp.webp",
-  candidPortrait: "/abouts.webp",
+  portrait: "/images/pfp.webp",
+  candidPortrait: "/images/abouts.webp",
 } as const;
 
 export const NAV_ITEMS: NavItem[] = [
@@ -123,10 +123,10 @@ export const HERO = {
     { value: "15+", label: "Published works & plates" },
   ] satisfies MetricItem[],
   photo: {
-    src: "/abouts.webp",
+    src: "/images/abouts.webp",
     alt: "Candid monochrome portrait of Muhammad Khoerul Umam Ramdani (Khaerul Moenawar) in window light",
     caption: "01 / KHAERUL MOENAWAR · BOGOR & JAKARTA",
-    objectPosition: "center 24%",
+    objectPosition: "68% 22%",
   },
 } as const;
 
@@ -147,10 +147,6 @@ export const STATEMENT = {
   ],
 } as const;
 
-/**
- * STRICT CONTENT RULE:
- * Only the 3 existing projects present in the original portfolio codebase.
- */
 export const PROJECTS: ProjectItem[] = [
   {
     index: "01",
@@ -168,17 +164,17 @@ export const PROJECTS: ProjectItem[] = [
       "behavioral assessment",
     ],
     preview: {
-      src: "/write.webp",
+      src: "/images/write.webp",
       alt: "Management Assessment Center session backdrop at Badan Kepegawaian Negara",
       objectPosition: "center 38%",
     },
     gallery: [
       {
-        src: "/assets/km/ARCH4.webp",
+        src: "/images/km/ARCH4.webp",
         alt: "Institutional architecture photograph representing structured organizational environments",
       },
       {
-        src: "/assets/km/ARCH5.webp",
+        src: "/images/km/ARCH5.webp",
         alt: "Monochrome architectural skyline study",
       },
     ],
@@ -194,7 +190,7 @@ export const PROJECTS: ProjectItem[] = [
       { value: "3.81", label: "Cumulative GPA in Industrial & Organizational Psychology" },
     ],
     actionLabel: "Full CV (PDF)",
-    actionHref: "/assets/cv.pdf",
+    actionHref: "/cv.pdf",
     actionExternal: true,
   },
   {
@@ -207,16 +203,16 @@ export const PROJECTS: ProjectItem[] = [
       "A live personal publication combining Eloquentia (essays, reflections, and poetry) and Lucentia (documentary photography series exploring architecture, nature, and urban stillness).",
     tags: ["eloquentia · writing", "lucentia · photography", "editorial curation", "web build"],
     preview: {
-      src: "/assets/km/ARCH.webp",
+      src: "/images/km/ARCH.webp",
       alt: "Architectural Obscura featured night skyline plate from Lucentia",
     },
     gallery: [
       {
-        src: "/assets/km/HUMAN.webp",
+        src: "/images/km/HUMAN.webp",
         alt: "Human Void concrete corridor portrait study",
       },
       {
-        src: "/poto.webp",
+        src: "/images/poto.webp",
         alt: "High-contrast shadow study from Lucentia photography collection",
       },
     ],
@@ -251,17 +247,17 @@ export const PROJECTS: ProjectItem[] = [
       "web builds",
     ],
     preview: {
-      src: "/design.webp",
+      src: "/images/design.webp",
       alt: "Editorial collage poster titled Critical Thinking: Watch Your Mouth by Khaerul Moenawar",
       contain: true,
     },
     gallery: [
       {
-        src: "/assets/km/NATURE2.webp",
+        src: "/images/km/NATURE2.webp",
         alt: "Misty forest road atmosphere study by Khaerul Moenawar",
       },
       {
-        src: "/assets/km/NATURE3.webp",
+        src: "/images/km/NATURE3.webp",
         alt: "Twilight horizon atmosphere study by Khaerul Moenawar",
       },
     ],
@@ -291,7 +287,7 @@ export const CAPABILITIES: CapabilityStep[] = [
     description:
       "Every strong workplace system begins with careful observation. Rooted in Industrial & Organizational Psychology, I evaluate behavior fairly, listen closely to team needs, and spot friction before it turns into turnover or error.",
     pills: ["IO Psychology", "Competency Assessment"],
-    image: "/assets/km/HUMAN.webp",
+    image: "/images/km/HUMAN.webp",
     imageAlt: "Atmospheric monochrome silhouette representing human observation",
     imagePos: "center center",
   },
@@ -301,7 +297,7 @@ export const CAPABILITIES: CapabilityStep[] = [
     description:
       "Accuracy comes from structure. I pair verified HRIS attendance logs, Excel calculation trackers, and compliant documentation with clear written and visual communication so every stakeholder stays aligned.",
     pills: ["HRIS & Payroll", "Policy Compliance", "Excel & Sheets"],
-    image: "/assets/km/NATURE2.webp",
+    image: "/images/km/NATURE2.webp",
     imageAlt: "Misty forest road study representing structured operational pathways",
     imagePos: "center center",
   },
@@ -311,7 +307,7 @@ export const CAPABILITIES: CapabilityStep[] = [
     description:
       "Payroll dates, hiring batches, and client deadlines do not wait. Bilingual in Bahasa Indonesia and English, I keep files audit-ready, communicate clearly across departments, and follow through from kickoff to handover.",
     pills: ["Bogor / Jakarta", "On-site & Remote", "ID / EN Fluent"],
-    image: "/assets/km/ARCH3.webp",
+    image: "/images/km/ARCH3.webp",
     imageAlt: "Moonlit architectural silhouette representing calm reliable execution",
     imagePos: "center center",
   },
@@ -335,10 +331,6 @@ export const DISCIPLINES: CapabilitySubItem[] = [
   },
 ];
 
-/**
- * STRICT CONTENT RULE:
- * All 6 existing experience & education entries preserved verbatim.
- */
 export const EXPERIENCES: ExperienceItem[] = [
   {
     id: "rpg",
@@ -468,7 +460,7 @@ export const FAQ_ITEMS: Record<FaqCategory, FaqEntry[]> = {
     },
     {
       q: "Where can I view or download your complete CV?",
-      a: "My full, original two-page CV PDF is hosted directly on this site. You can view it in your browser or download it immediately from the top bar, hero actions, experience header, or contact footer — no forms or sign-ups required.",
+      a: "My full, original two-page CV PDF is hosted directly on this site at /cv.pdf. You can view it in your browser or download it immediately from the top bar, hero actions, experience header, or contact drawer — no forms or sign-ups required.",
     },
     {
       q: "How does your psychology degree shape your HR work?",
@@ -522,13 +514,13 @@ export const FAQ_ITEMS: Record<FaqCategory, FaqEntry[]> = {
     },
     {
       q: "What is the fastest way to reach you?",
-      a: "Email khaerulramdanipsi@gmail.com, send a message via the contact form below, call or WhatsApp +62 851-2805-0512, or connect on LinkedIn at linkedin.com/in/khaerulmoenawar.",
+      a: "Email khaerulramdanipsi@gmail.com, send a message via the contact drawer, call or WhatsApp +62 851-2805-0512, or connect on LinkedIn at linkedin.com/in/khaerulmoenawar.",
     },
   ],
 };
 
 export const FOOTER = {
-  ctaHeading: "Let’s talk.",
+  ctaHeading: "Let’s build clarity that holds up.",
   availableTitle: "Available now.",
   availableText:
     "Open to Human Resources Generalist, HR Operations, Payroll & HRIS, Talent Acquisition roles in Bogor / Jakarta or remote — plus thoughtful creative collaborations.",

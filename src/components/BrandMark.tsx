@@ -2,9 +2,6 @@ interface BrandMarkProps {
   variant?: "header" | "footer";
 }
 
-/**
- * Architectural Baseline-style three-bar typographic lockup for Khaerul Moenawar.
- */
 export function BrandMark({ variant = "header" }: BrandMarkProps) {
   if (variant === "footer") {
     return (

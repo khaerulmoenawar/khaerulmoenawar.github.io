@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion } from "framer-motion";
 import { EXPERIENCES, PERSON, SOCIALS } from "@/data/portfolio";
 import {
   ArrowUpRightIcon,
@@ -89,7 +89,6 @@ export function ContactDrawer() {
           data-testid="contact-drawer"
           className="fixed inset-0 z-[200] flex justify-end"
         >
-          {/* Dim Scrim (Zero backdrop-blur) */}
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -99,7 +98,6 @@ export function ContactDrawer() {
             className="fixed inset-0 bg-black/60"
           />
 
-          {/* Slide-Over Sheet — Baseline exact min(774px, 100vw) */}
           <motion.aside
             initial={{ x: "100%" }}
             animate={{ x: "0%" }}
@@ -107,7 +105,6 @@ export function ContactDrawer() {
             transition={{ duration: 0.55, ease: EASE }}
             className="relative z-10 flex h-full w-[min(774px,100vw)] flex-col overflow-y-auto bg-[#f4f4f4] text-[#131313]"
           >
-            {/* Top Bar */}
             <div className="sticky top-0 z-10 flex items-center justify-between border-b border-black/12 bg-[#f4f4f4] px-6 py-5 md:px-9">
               <div className="flex items-center gap-6">
                 <button
@@ -141,6 +138,7 @@ export function ContactDrawer() {
                 type="button"
                 onClick={closeDrawer}
                 data-cursor="grow"
+                data-cursor-magnetic="true"
                 data-testid="contact-drawer-close"
                 aria-label="Close drawer"
                 className="inline-flex h-9 w-9 items-center justify-center border border-black/15 text-black transition-colors hover:bg-black hover:text-white"
@@ -159,7 +157,6 @@ export function ContactDrawer() {
                     Direct inbox for HR Generalist, HR Operations, Payroll &amp; HRIS, Assessment, and freelance operations or editorial collaborations.
                   </p>
 
-                  {/* Direct Email Copy Strip */}
                   <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-y border-black/12 py-4">
                     <div>
                       <div className="font-mono text-[11px] tracking-[0.04em] text-black/45 uppercase">
@@ -193,7 +190,6 @@ export function ContactDrawer() {
                     </button>
                   </div>
 
-                  {/* FormSubmit AJAX Form */}
                   <form
                     onSubmit={handleSubmit}
                     action={PERSON.formAction}
@@ -329,6 +325,22 @@ export function ContactDrawer() {
                           <ArrowUpRightIcon className="h-3 w-3" />
                         </span>
                       </a>
+
+                      <a
+                        href={PERSON.cvPath}
+                        download={PERSON.cvDownloadName}
+                        data-cursor="grow"
+                        className="bl-btn bl-btn-ghost-light"
+                      >
+                        <span className="bl-btn-layer bl-btn-base">
+                          <span>Download</span>
+                          <DownloadIcon className="h-3.5 w-3.5" />
+                        </span>
+                        <span aria-hidden="true" className="bl-btn-layer bl-btn-hover">
+                          <span>Download</span>
+                          <DownloadIcon className="h-3.5 w-3.5" />
+                        </span>
+                      </a>
                     </div>
 
                     {feedback ? (
@@ -339,7 +351,6 @@ export function ContactDrawer() {
                   </form>
                 </div>
 
-                {/* Drawer Footer Links */}
                 <div className="flex flex-wrap items-center justify-between gap-4 border-t border-black/12 pt-5 font-mono text-[11px] text-black/55">
                   <div className="flex flex-wrap gap-4">
                     {SOCIALS.map((s) => (
@@ -359,7 +370,6 @@ export function ContactDrawer() {
                 </div>
               </div>
             ) : (
-              /* Full CV Quick View & PDF Download Tab */
               <div className="flex flex-1 flex-col justify-between gap-8 px-6 py-8 md:px-9 md:py-10">
                 <div>
                   <div className="flex flex-wrap items-start justify-between gap-4 border-b border-black/12 pb-6">
@@ -410,7 +420,6 @@ export function ContactDrawer() {
                     </div>
                   </div>
 
-                  {/* Structured Experience Snapshot */}
                   <div className="mt-6 flex flex-col divide-y divide-black/10">
                     {EXPERIENCES.map((exp) => (
                       <div key={exp.id} className="py-4">

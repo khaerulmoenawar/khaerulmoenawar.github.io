@@ -3,9 +3,8 @@
 import { useEffect, useRef } from "react";
 
 /**
- * Matches Baseline.agency's exact 1024x1024 Canvas 2D film grain buffer (alpha = 5),
- * deferred via requestIdleCallback so initial paint is untouched, then cached into a
- * static dataURL background with CSS step-end jump (zero per-frame canvas redraws).
+ * Generates a static 1024x1024 Canvas 2D film grain buffer (alpha = 5) once via
+ * requestIdleCallback and animates it via GPU-cheap CSS steps(1, end) jump.
  */
 export function FilmGrain() {
   const layerRef = useRef<HTMLDivElement>(null);

@@ -10,8 +10,8 @@ const VERT_SRC = `#version 300 es
 precision highp float;
 
 layout(location = 0) in vec2 aQuad;
-layout(location = 1) in vec4 aCell;     // col, row, maskVal, phase
-layout(location = 2) in vec2 aGlyph;    // glyphIndex, alpha
+layout(location = 1) in vec4 aCell;
+layout(location = 2) in vec2 aGlyph;
 
 uniform vec2 uGrid;
 uniform float uAtlasCount;
@@ -44,7 +44,6 @@ void main() {
   vMask = aCell.z;
   vAlpha = aGlyph.y;
 
-  // Diagonal electric blue #1358e1 wave sweeping across wall into KM lock
   float diag = (aCell.x / uGrid.x) * 0.65 + (aCell.y / uGrid.y) * 0.35;
   vBlue = smoothstep(diag * 0.38 + 0.38, diag * 0.38 + 0.72, uProgress);
 }
@@ -67,8 +66,8 @@ void main() {
   float finalAlpha = glyphAlpha * vAlpha;
   if (finalAlpha < 0.02) discard;
 
-  vec3 inkDark = vec3(0.075, 0.075, 0.075);   // #131313
-  vec3 electric = vec3(0.0745, 0.345, 0.882); // #1358e1
+  vec3 inkDark = vec3(0.075, 0.075, 0.075);
+  vec3 electric = vec3(0.0745, 0.345, 0.882);
 
   vec3 col = mix(inkDark, electric, clamp(vBlue + vMask * 0.22 * vBlue, 0.0, 1.0));
   outColor = vec4(col * finalAlpha, finalAlpha);
@@ -90,7 +89,6 @@ function buildKmMask(cols: number, rows: number): Float32Array {
   ctx.translate(48, 22);
   ctx.scale(6.5, 4.15);
 
-  // Bold Swiss K
   ctx.beginPath();
   ctx.moveTo(6, 8);
   ctx.lineTo(13, 8);
@@ -106,7 +104,6 @@ function buildKmMask(cols: number, rows: number): Float32Array {
   ctx.closePath();
   ctx.fill();
 
-  // Bold Swiss M
   ctx.beginPath();
   ctx.moveTo(35.5, 8);
   ctx.lineTo(43.2, 8);
@@ -124,7 +121,6 @@ function buildKmMask(cols: number, rows: number): Float32Array {
   ctx.closePath();
   ctx.fill();
 
-  // Signature architectural baseline underline bar
   ctx.fillRect(6, 51, 56, 4.5);
   ctx.restore();
 
@@ -183,12 +179,6 @@ function compileShader(
   return shader;
 }
 
-/**
- * 1:1 Baseline Standout Scramble Sequence adapted to KM:
- * Act 1 (0.00-0.22): Pure white stage with Baseline's centered electric-blue typographic prelude ("So let's build clarity.")
- * Act 2 (0.18-0.64): High-density WebGL2 instanced ASCII scramble wall + 160px soft white top-fade protecting Header legibility
- * Act 3 (0.60-1.00): #1358e1 electric blue sweep dissolving non-monogram cells into a crisp bold "KM" monogram
- */
 export function ScrambleWallKM() {
   const sectionRef = useRef<HTMLElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -374,13 +364,11 @@ export function ScrambleWallKM() {
       const tStep = Math.floor(nowMs / 75);
       const len = CHARSET.length;
 
-      // Act 1: Centered Baseline blue prelude fades smoothly as glyph field activates
       if (preludeRef.current) {
         const preludeOpacity = Math.max(0, 1 - Math.max(0, (progress - 0.14) / 0.14));
         preludeRef.current.style.opacity = preludeOpacity.toFixed(3);
       }
 
-      // Glyph field enters gently after Act 1 prelude (0.14 -> 0.30)
       const wallFadeIn = Math.min(1, Math.max(0, (progress - 0.12) / 0.16));
 
       for (let i = 0; i < cellCount; i++) {
@@ -516,7 +504,6 @@ export function ScrambleWallKM() {
       className="relative z-[2] h-[270vh] w-full bg-white md:h-[360vh]"
     >
       <div className="sticky top-0 flex h-screen w-full flex-col justify-end overflow-hidden bg-white px-[17px] pb-[28px] md:px-[26px]">
-        {/* Full-bleed WebGL2 / Canvas 2D Glyph Atlas Wall */}
         <canvas
           ref={canvasRef}
           aria-hidden="true"
@@ -524,13 +511,11 @@ export function ScrambleWallKM() {
           className="absolute inset-0 h-full w-full"
         />
 
-        {/* Baseline Exact 160px Soft White Top-Fade Protecting Fixed mix-blend-difference Header */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute top-0 right-0 left-0 z-[5] h-[160px] bg-gradient-to-b from-white via-white/85 to-transparent"
         />
 
-        {/* Act 1: Baseline's Iconic Centered Electric-Blue Prelude (ref-desktop-70.png) */}
         <div
           ref={preludeRef}
           className="pointer-events-none absolute inset-0 z-[6] flex items-center justify-center px-6 text-center"
@@ -545,7 +530,6 @@ export function ScrambleWallKM() {
           and Visual Communication — Khaerul Moenawar (KM).
         </div>
 
-        {/* Clean Bottom Architectural Caption */}
         <div className="relative z-10 flex flex-wrap items-end justify-between gap-4 border-t border-black/10 bg-white/92 pt-4">
           <div className="flex flex-col gap-1">
             <span className="font-mono text-[10px] tracking-[0.06em] text-[#1358e1] uppercase">

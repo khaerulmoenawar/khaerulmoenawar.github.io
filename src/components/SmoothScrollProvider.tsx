@@ -58,7 +58,6 @@ export function SmoothScrollProvider({ children }: { children: ReactNode }) {
     };
     window.addEventListener("resize", handleResize, { passive: true });
 
-    // Smooth anchor links through Lenis
     const handleAnchorClick = (event: MouseEvent) => {
       const target = event.target instanceof Element ? event.target : null;
       const link = target?.closest('a[href^="#"]') as HTMLAnchorElement | null;
@@ -77,7 +76,6 @@ export function SmoothScrollProvider({ children }: { children: ReactNode }) {
     };
 
     document.addEventListener("click", handleAnchorClick);
-
     const initRefresh = window.setTimeout(handleRefresh, 300);
 
     return () => {
@@ -86,9 +84,7 @@ export function SmoothScrollProvider({ children }: { children: ReactNode }) {
       window.removeEventListener("load", handleRefresh);
       window.removeEventListener("resize", handleResize);
       document.removeEventListener("click", handleAnchorClick);
-      if (tick) {
-        gsap.ticker.remove(tick);
-      }
+      if (tick) gsap.ticker.remove(tick);
       if (lenis) {
         lenis.destroy();
         delete window.__kmLenis;

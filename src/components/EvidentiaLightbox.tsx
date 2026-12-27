@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion } from "framer-motion";
 import { CloseIcon } from "./Icons";
 import { useSiteOverlay } from "./SiteOverlayContext";
 
@@ -42,6 +42,7 @@ export function EvidentiaLightbox() {
               type="button"
               onClick={closeLightbox}
               data-cursor="grow"
+              data-cursor-magnetic="true"
               data-testid="evidentia-lightbox-close"
               aria-label="Close plate viewer"
               className="inline-flex items-center gap-2 border border-white/25 px-3 py-1.5 font-mono text-[11px] tracking-[0.05em] text-white uppercase transition-colors hover:bg-white hover:text-black"
@@ -56,7 +57,7 @@ export function EvidentiaLightbox() {
             className="relative mx-auto my-5 flex h-[72vh] w-full max-w-4xl items-center justify-center border border-white/12 bg-[#e2e2e2]"
           >
             <Image
-              src="/design.webp"
+              src="/images/design.webp"
               alt="Editorial collage poster titled Critical Thinking: Watch Your Mouth by Khaerul Moenawar"
               fill
               loading="eager"
