@@ -64,17 +64,21 @@ export function WhiteSheetStatement() {
         transformOrigin: "top center",
       });
 
-      const sheetTween = gsap.to(sheet, {
-        scale: 1,
-        ease: "none",
-        scrollTrigger: {
-          trigger: sheet,
-          start: "top 95%",
-          end: "top 12%",
-          scrub: 0.5,
-          invalidateOnRefresh: true,
-        },
-      });
+      const sheetTween = gsap.fromTo(
+        sheet,
+        { scale: 0.5 },
+        {
+          scale: 1,
+          ease: "none",
+          scrollTrigger: {
+            trigger: sheet,
+            start: "top bottom",
+            end: "top 20%",
+            scrub: 0.5,
+            invalidateOnRefresh: true,
+          },
+        }
+      );
 
       wordEls.forEach((el, idx) => {
         const offset = FLAT_WORDS[idx]?.offsetX ?? 0;
@@ -87,9 +91,9 @@ export function WhiteSheetStatement() {
         stagger: 0.02,
         scrollTrigger: {
           trigger: wordsWrap,
-          start: "top 88%",
-          end: "center 42%",
-          scrub: 0.5,
+          start: "top bottom",
+          end: () => `+=${Math.round(0.9 * window.innerHeight)}px`,
+          scrub: true,
           invalidateOnRefresh: true,
         },
       });

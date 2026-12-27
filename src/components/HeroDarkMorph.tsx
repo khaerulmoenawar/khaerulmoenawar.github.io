@@ -47,8 +47,8 @@ export function HeroDarkMorph() {
 
     mm.add("(min-width: 768px) and (prefers-reduced-motion: no-preference)", () => {
       const state = {
-        colR: 44.5, // starts at 44.5vw right -> 55.5vw left
-        rowT: 50, // starts at 50vh top -> rises to ~16.2vh (~146px at 900px)
+        colR: 44.5, // exact Baseline 44.5vw right -> 55.5vw left
+        rowT: 59.76, // exact Baseline 59.76vh top -> 40.24vh bottom letterbox
         wipe: 100, // clip-path top inset 100% -> 0%
       };
 
@@ -76,7 +76,7 @@ export function HeroDarkMorph() {
         scrollTrigger: {
           trigger: stage,
           start: "top top",
-          end: "+=150%",
+          end: "+=155%",
           pin: true,
           scrub: 0.5,
           anticipatePin: 1,
@@ -97,12 +97,12 @@ export function HeroDarkMorph() {
         0
       );
 
-      // Phase 1+2 (0.05 -> 0.9): Crosshair morphs 55.5% -> 29.2% left rail & rises to 16.2vh (~146px)
+      // Phase 1+2 (0.05 -> 0.9): Crosshair morphs 55.5% -> 29.18% left rail & rises 59.76vh -> 16.23vh (~146px)
       tl.to(
         state,
         {
-          colR: 70.8,
-          rowT: 16.2,
+          colR: 70.82,
+          rowT: 16.23,
           duration: 0.85,
           ease: "power2.inOut",
           onUpdate: applyGrid,
@@ -207,7 +207,7 @@ export function HeroDarkMorph() {
           style={
             {
               "--col-r": "44.5",
-              "--row-t": "50",
+              "--row-t": "59.76",
               gridTemplateColumns: "1fr 1px calc(var(--col-r) * 1vw)",
               gridTemplateRows: "calc(var(--row-t) * 1vh) 1px 1fr",
             } as React.CSSProperties
@@ -219,7 +219,7 @@ export function HeroDarkMorph() {
             className="relative min-h-0 min-w-0"
             style={{ gridArea: "1 / 1" }}
           >
-            <div className="absolute bottom-[26px] left-[26px] flex max-w-[500px] flex-col gap-5 pr-6">
+            <div className="absolute bottom-[26px] left-[26px] flex max-w-[497px] flex-col gap-5 pr-6">
               <div className="flex flex-wrap items-center gap-3">
                 <a
                   href={PERSON.cvPath}
@@ -277,12 +277,12 @@ export function HeroDarkMorph() {
             </div>
           </div>
 
-          {/* Top-Right Quadrant: Iconic 3-Line Editorial Display H1 */}
+          {/* Top-Right Quadrant: Iconic 3-Line Editorial Display H1 (~46px at 1440px) */}
           <div className="relative min-h-0 min-w-0" style={{ gridArea: "1 / 3" }}>
             <h1
-              className="absolute right-[26px] bottom-[24px] left-[24px] font-bold tracking-[-0.035em] text-[#131313]/52"
+              className="absolute right-[26px] bottom-[24px] left-[23px] font-bold tracking-[-0.03em] text-[#131313]/52"
               style={{
-                fontSize: "calc(var(--u) * 51)",
+                fontSize: "calc(var(--u) * 53.5)",
                 lineHeight: 0.95,
               }}
             >
@@ -348,7 +348,7 @@ export function HeroDarkMorph() {
           style={
             {
               "--col-r": "44.5",
-              "--row-t": "50",
+              "--row-t": "59.76",
               clipPath: "inset(100% 0% 0% 0%)",
               gridTemplateColumns: "1fr 1px calc(var(--col-r) * 1vw)",
               gridTemplateRows: "calc(var(--row-t) * 1vh) 1px 1fr",
@@ -735,7 +735,7 @@ export function HeroDarkMorph() {
                           {project.gallery.map((plate) => (
                             <div
                               key={plate.src}
-                              data-cursor-label={cursorLabel}
+                              data-cursor="drag"
                               className="relative aspect-[16/10] w-full overflow-hidden border border-white/12 bg-black"
                             >
                               <Image
@@ -773,11 +773,11 @@ export function HeroDarkMorph() {
                           </dl>
                         </div>
 
-                        <div className="flex flex-wrap gap-2">
+                        <div className="flex flex-wrap gap-1.5">
                           {project.tags.map((tag) => (
                             <span
                               key={tag}
-                              className="border border-white/14 px-2 py-0.5 font-mono text-[10px] tracking-[0.04em] text-white/60 uppercase"
+                              className="rounded-[3px] border border-white/24 px-2 py-0.5 text-[11.5px] font-medium tracking-[-0.02em] text-white/80"
                             >
                               {tag}
                             </span>
@@ -850,7 +850,7 @@ export function HeroDarkMorph() {
                 EXPERIENCE & EDUCATION DARK LEDGER (STRICTLY ALL 6 ENTRIES)
                 Mirrors Baseline's "Clients who've raised $100M+ between them"
                =============================================================== */}
-            <div id="experience" className="mt-[120px] border-t border-white/16 pt-12">
+            <div id="experience" className="mt-[120px] scroll-mt-[136px] border-t border-white/16 pt-12">
               <div className="flex flex-wrap items-end justify-between gap-6">
                 <div>
                   <span className="font-mono text-[11px] tracking-[0.06em] text-white/45 uppercase">

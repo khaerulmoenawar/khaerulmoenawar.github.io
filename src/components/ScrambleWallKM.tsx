@@ -15,13 +15,12 @@ layout(location = 2) in vec2 aGlyph;    // glyphIndex, alpha
 
 uniform vec2 uGrid;
 uniform float uAtlasCount;
+uniform float uProgress;
 
 out vec2 vUv;
 out float vMask;
 out float vAlpha;
 out float vBlue;
-
-uniform float uProgress;
 
 void main() {
   vec2 cellSize = 2.0 / uGrid;
@@ -30,8 +29,7 @@ void main() {
      1.0 - (aCell.y + 0.5) * cellSize.y
   );
 
-  // Subtle scale swell on monogram cells as they lock
-  float lockWave = smoothstep(0.45, 0.92, uProgress);
+  float lockWave = smoothstep(0.55, 0.92, uProgress);
   float scale = mix(0.84, 0.98, aCell.z * lockWave);
   vec2 pos = center + aQuad * cellSize * 0.5 * scale;
 
@@ -46,9 +44,9 @@ void main() {
   vMask = aCell.z;
   vAlpha = aGlyph.y;
 
-  // Diagonal blue wave transitioning wall into #1358e1 electric blue
+  // Diagonal electric blue #1358e1 wave sweeping across wall into KM lock
   float diag = (aCell.x / uGrid.x) * 0.65 + (aCell.y / uGrid.y) * 0.35;
-  vBlue = smoothstep(diag * 0.45 + 0.18, diag * 0.45 + 0.52, uProgress);
+  vBlue = smoothstep(diag * 0.38 + 0.38, diag * 0.38 + 0.72, uProgress);
 }
 `;
 
@@ -72,15 +70,11 @@ void main() {
   vec3 inkDark = vec3(0.075, 0.075, 0.075);   // #131313
   vec3 electric = vec3(0.0745, 0.345, 0.882); // #1358e1
 
-  vec3 col = mix(inkDark, electric, clamp(vBlue + vMask * 0.25, 0.0, 1.0));
+  vec3 col = mix(inkDark, electric, clamp(vBlue + vMask * 0.22 * vBlue, 0.0, 1.0));
   outColor = vec4(col * finalAlpha, finalAlpha);
 }
 `;
 
-/**
- * Generates an offscreen high-contrast binary mask of the bold architectural
- * "KM" monogram + Baseline underline bar.
- */
 function buildKmMask(cols: number, rows: number): Float32Array {
   const maskCanvas = document.createElement("canvas");
   maskCanvas.width = 512;
@@ -92,12 +86,11 @@ function buildKmMask(cols: number, rows: number): Float32Array {
   ctx.clearRect(0, 0, 512, 288);
   ctx.fillStyle = "#ffffff";
 
-  // Centered Swiss architectural "KM" matching favicon.svg proportions
   ctx.save();
   ctx.translate(48, 22);
   ctx.scale(6.5, 4.15);
 
-  // Bold K
+  // Bold Swiss K
   ctx.beginPath();
   ctx.moveTo(6, 8);
   ctx.lineTo(13, 8);
@@ -113,7 +106,7 @@ function buildKmMask(cols: number, rows: number): Float32Array {
   ctx.closePath();
   ctx.fill();
 
-  // Bold M
+  // Bold Swiss M
   ctx.beginPath();
   ctx.moveTo(35.5, 8);
   ctx.lineTo(43.2, 8);
@@ -131,7 +124,7 @@ function buildKmMask(cols: number, rows: number): Float32Array {
   ctx.closePath();
   ctx.fill();
 
-  // Signature architectural baseline bar
+  // Signature architectural baseline underline bar
   ctx.fillRect(6, 51, 56, 4.5);
   ctx.restore();
 
@@ -139,18 +132,11 @@ function buildKmMask(cols: number, rows: number): Float32Array {
 
   for (let r = 0; r < rows; r++) {
     for (let c = 0; c < cols; c++) {
-      // Sample 2x2 subgrid per cell for crisp anti-aliased halftone edges
       let acc = 0;
       for (let sy = 0; sy < 2; sy++) {
         for (let sx = 0; sx < 2; sx++) {
-          const px = Math.min(
-            511,
-            Math.floor(((c + (sx + 0.5) * 0.5) / cols) * 512)
-          );
-          const py = Math.min(
-            287,
-            Math.floor(((r + (sy + 0.5) * 0.5) / rows) * 288)
-          );
+          const px = Math.min(511, Math.floor(((c + (sx + 0.5) * 0.5) / cols) * 512));
+          const py = Math.min(287, Math.floor(((r + (sy + 0.5) * 0.5) / rows) * 288));
           acc += pixels[(py * 512 + px) * 4 + 3] / 255;
         }
       }
@@ -197,9 +183,16 @@ function compileShader(
   return shader;
 }
 
+/**
+ * 1:1 Baseline Standout Scramble Sequence adapted to KM:
+ * Act 1 (0.00-0.22): Pure white stage with Baseline's centered electric-blue typographic prelude ("So let's build clarity.")
+ * Act 2 (0.18-0.64): High-density WebGL2 instanced ASCII scramble wall + 160px soft white top-fade protecting Header legibility
+ * Act 3 (0.60-1.00): #1358e1 electric blue sweep dissolving non-monogram cells into a crisp bold "KM" monogram
+ */
 export function ScrambleWallKM() {
   const sectionRef = useRef<HTMLElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const preludeRef = useRef<HTMLDivElement>(null);
   const [rendererMode, setRendererMode] = useState<"webgl2" | "canvas2d">("webgl2");
 
   useEffect(() => {
@@ -213,8 +206,8 @@ export function ScrambleWallKM() {
 
     let isVisible = false;
     let rafId = 0;
-    let cols = window.innerWidth < 768 ? 34 : 68;
-    let rows = window.innerWidth < 768 ? 38 : 34;
+    let cols = window.innerWidth < 768 ? 34 : 70;
+    let rows = window.innerWidth < 768 ? 38 : 35;
 
     let mask = buildKmMask(cols, rows);
     let cellCount = cols * rows;
@@ -223,8 +216,8 @@ export function ScrambleWallKM() {
     let glyphData = new Float32Array(cellCount * 2);
 
     const initCellArrays = () => {
-      cols = window.innerWidth < 768 ? 34 : 68;
-      rows = window.innerWidth < 768 ? 38 : 34;
+      cols = window.innerWidth < 768 ? 34 : 70;
+      rows = window.innerWidth < 768 ? 38 : 35;
       mask = buildKmMask(cols, rows);
       cellCount = cols * rows;
       phases = new Float32Array(cellCount);
@@ -232,8 +225,7 @@ export function ScrambleWallKM() {
       glyphData = new Float32Array(cellCount * 2);
 
       for (let i = 0; i < cellCount; i++) {
-        // Deterministic pseudo-random phase per cell
-        phases[i] = ((Math.sin(i * 12.9898) * 43758.5453) % 1 + 1) % 1;
+        phases[i] = (((Math.sin(i * 12.9898) * 43758.5453) % 1) + 1) % 1;
         const ch = LEXICON[i % LEXICON.length];
         const idx = CHARSET.indexOf(ch);
         baseChars[i] = idx >= 0 ? idx : 1;
@@ -246,11 +238,9 @@ export function ScrambleWallKM() {
       if (prefersReduced) return 0.92;
       const rect = section.getBoundingClientRect();
       const total = Math.max(1, section.offsetHeight - window.innerHeight);
-      const scrolled = -rect.top;
-      return Math.max(0, Math.min(1, scrolled / total));
+      return Math.max(0, Math.min(1, -rect.top / total));
     };
 
-    // Attempt WebGL2 instanced renderer first, fallback cleanly to Canvas 2D
     const gl = canvas.getContext("webgl2", {
       alpha: true,
       antialias: false,
@@ -296,7 +286,6 @@ export function ScrambleWallKM() {
       vao = gl.createVertexArray();
       gl.bindVertexArray(vao);
 
-      // Quad vertices (2 triangles)
       const quadBuf = gl.createBuffer();
       gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
       gl.bufferData(
@@ -307,7 +296,6 @@ export function ScrambleWallKM() {
       gl.enableVertexAttribArray(0);
       gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
 
-      // Per-instance static cell data (col, row, maskVal, phase)
       const staticCells = new Float32Array(cellCount * 4);
       for (let r = 0; r < rows; r++) {
         for (let c = 0; c < cols; c++) {
@@ -326,7 +314,6 @@ export function ScrambleWallKM() {
       gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 0, 0);
       gl.vertexAttribDivisor(1, 1);
 
-      // Per-instance dynamic glyph data (glyphIndex, alpha)
       glyphBuf = gl.createBuffer();
       gl.bindBuffer(gl.ARRAY_BUFFER, glyphBuf);
       gl.bufferData(gl.ARRAY_BUFFER, glyphData, gl.DYNAMIC_DRAW);
@@ -346,14 +333,7 @@ export function ScrambleWallKM() {
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-      gl.texImage2D(
-        gl.TEXTURE_2D,
-        0,
-        gl.RGBA,
-        gl.RGBA,
-        gl.UNSIGNED_BYTE,
-        atlasCanvas
-      );
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, atlasCanvas);
 
       uGridLoc = gl.getUniformLocation(program, "uGrid");
       uAtlasCountLoc = gl.getUniformLocation(program, "uAtlasCount");
@@ -370,14 +350,13 @@ export function ScrambleWallKM() {
     const ctx2d = useWebGL ? null : canvas.getContext("2d");
 
     const resizeCanvas = () => {
-      // Cap DPR at 1.5 for rock-solid 60fps on integrated GPUs
       const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       const w = canvas.clientWidth || window.innerWidth;
       const h = canvas.clientHeight || window.innerHeight;
       canvas.width = Math.max(1, Math.floor(w * dpr));
       canvas.height = Math.max(1, Math.floor(h * dpr));
 
-      const nextCols = window.innerWidth < 768 ? 34 : 68;
+      const nextCols = window.innerWidth < 768 ? 34 : 70;
       if (nextCols !== cols) {
         initCellArrays();
         if (useWebGL) setupWebGLBuffers();
@@ -395,37 +374,39 @@ export function ScrambleWallKM() {
       const tStep = Math.floor(nowMs / 75);
       const len = CHARSET.length;
 
-      // Compute per-cell glyph & opacity for both WebGL2 and Canvas 2D paths
+      // Act 1: Centered Baseline blue prelude fades smoothly as glyph field activates
+      if (preludeRef.current) {
+        const preludeOpacity = Math.max(0, 1 - Math.max(0, (progress - 0.14) / 0.14));
+        preludeRef.current.style.opacity = preludeOpacity.toFixed(3);
+      }
+
+      // Glyph field enters gently after Act 1 prelude (0.14 -> 0.30)
+      const wallFadeIn = Math.min(1, Math.max(0, (progress - 0.12) / 0.16));
+
       for (let i = 0; i < cellCount; i++) {
         const m = mask[i];
         const ph = phases[i];
-
-        // Act 1 (0..0.32): full editorial scramble wall
-        // Act 2 (0.32..0.72): non-monogram cells dissolve while electric blue wave sweeps
-        // Act 3 (0.72..1.0): crisp bold KM monogram locked in solid glyphs (#/@/K/M)
-        const dissolveThreshold = 0.28 + ph * 0.44;
+        const dissolveThreshold = 0.44 + ph * 0.32;
         let alpha: number;
         let glyphIdx: number;
 
         if (m > 0.25) {
-          // Inside KM monogram silhouette
-          alpha = 0.38 + progress * 0.62;
-          if (progress > 0.72) {
+          alpha = wallFadeIn * (0.45 + progress * 0.55);
+          if (progress > 0.74) {
             const lockedChars = m > 0.75 ? [8, 9, 30, 32] : [5, 6, 7, 10];
             glyphIdx = lockedChars[(i + Math.floor(nowMs / 420)) % lockedChars.length];
-          } else if (progress > 0.22) {
+          } else if (progress > 0.24) {
             glyphIdx = ((baseChars[i] + tStep + Math.floor(ph * 29)) % (len - 1)) + 1;
           } else {
             glyphIdx = baseChars[i];
           }
         } else {
-          // Background field dissolves cleanly as KM emerges
           const fadeOut = Math.max(
             0,
-            1 - Math.max(0, (progress - dissolveThreshold) / 0.24)
+            1 - Math.max(0, (progress - dissolveThreshold) / 0.22)
           );
-          alpha = fadeOut * 0.42;
-          if (progress > 0.16 && fadeOut > 0.02) {
+          alpha = wallFadeIn * fadeOut * 0.45;
+          if (progress > 0.2 && fadeOut > 0.02) {
             glyphIdx = ((baseChars[i] + tStep + Math.floor(ph * 17)) % (len - 1)) + 1;
           } else {
             glyphIdx = baseChars[i];
@@ -467,16 +448,12 @@ export function ScrambleWallKM() {
             if (alpha < 0.02) continue;
             const gIdx = glyphData[i * 2 + 0];
             const m = mask[i];
-            const blueMix = Math.min(1, Math.max(0, progress * 1.45 + m * 0.25));
-            const red = Math.round(19);
+            const blueMix = Math.min(1, Math.max(0, (progress - 0.35) * 1.9 + m * 0.2));
+            const red = 19;
             const green = Math.round(19 + (88 - 19) * blueMix);
             const blue = Math.round(19 + (225 - 19) * blueMix);
             ctx2d.fillStyle = `rgba(${red},${green},${blue},${alpha.toFixed(3)})`;
-            ctx2d.fillText(
-              CHARSET[gIdx] || "#",
-              (c + 0.5) * cw,
-              (r + 0.5) * ch
-            );
+            ctx2d.fillText(CHARSET[gIdx] || "#", (c + 0.5) * cw, (r + 0.5) * ch);
           }
         }
       }
@@ -536,7 +513,7 @@ export function ScrambleWallKM() {
       data-testid="scramble-wall"
       data-renderer={rendererMode}
       aria-label="KM monogram scramble wall"
-      className="relative z-[2] h-[240vh] w-full bg-white md:h-[320vh]"
+      className="relative z-[2] h-[270vh] w-full bg-white md:h-[360vh]"
     >
       <div className="sticky top-0 flex h-screen w-full flex-col justify-end overflow-hidden bg-white px-[17px] pb-[28px] md:px-[26px]">
         {/* Full-bleed WebGL2 / Canvas 2D Glyph Atlas Wall */}
@@ -547,12 +524,28 @@ export function ScrambleWallKM() {
           className="absolute inset-0 h-full w-full"
         />
 
-        {/* Accessible screen-reader summary + clean bottom architectural caption */}
+        {/* Baseline Exact 160px Soft White Top-Fade Protecting Fixed mix-blend-difference Header */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute top-0 right-0 left-0 z-[5] h-[160px] bg-gradient-to-b from-white via-white/85 to-transparent"
+        />
+
+        {/* Act 1: Baseline's Iconic Centered Electric-Blue Prelude (ref-desktop-70.png) */}
+        <div
+          ref={preludeRef}
+          className="pointer-events-none absolute inset-0 z-[6] flex items-center justify-center px-6 text-center"
+        >
+          <p className="text-[clamp(1.65rem,2.6vw,2.5rem)] leading-[1.1] font-semibold tracking-[-0.04em] text-[#131313]">
+            <span className="text-[#1358e1]">So let’s build</span> lasting clarity.
+          </p>
+        </div>
+
         <div className="sr-only">
           Coherence across Industrial &amp; Organizational Psychology, HR Operations,
           and Visual Communication — Khaerul Moenawar (KM).
         </div>
 
+        {/* Clean Bottom Architectural Caption */}
         <div className="relative z-10 flex flex-wrap items-end justify-between gap-4 border-t border-black/10 bg-white/92 pt-4">
           <div className="flex flex-col gap-1">
             <span className="font-mono text-[10px] tracking-[0.06em] text-[#1358e1] uppercase">

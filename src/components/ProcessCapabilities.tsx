@@ -25,34 +25,27 @@ export function ProcessCapabilities() {
     <section
       id="capabilities"
       aria-labelledby="capabilities-heading"
-      className="relative z-[2] w-full bg-white px-[17px] pt-[72px] pb-[72px] text-[#131313] md:px-[26px] md:pt-[140px] md:pb-[120px]"
+      className="relative z-[2] w-full scroll-mt-24 bg-white px-[17px] pt-[72px] pb-[72px] text-[#131313] md:px-[26px] md:pt-[150px] md:pb-[120px]"
     >
-      {/* Baseline Inter Tight Heading */}
+      {/* Baseline Inter Tight Heading (53.5px / 56px) */}
       <div className="border-t border-black/10 pt-8">
         <span className="font-mono text-[11px] tracking-[0.06em] text-black/45 uppercase">
           04 / Core Capabilities
         </span>
         <h2
           id="capabilities-heading"
-          className="mt-4 font-tight text-[34px] leading-[0.98] font-semibold tracking-[-0.035em] text-black md:text-[56px]"
+          className="mt-4 font-tight text-[33px] leading-none font-semibold tracking-[-0.03em] text-black md:text-[56px]"
         >
           {CAPABILITIES_HEADING}
         </h2>
       </div>
 
-      {/* STEP 01 — Baseline Asymmetric Wide Visual + Right Meta & Giant Ghost 01 */}
-      <div className="mt-12 border-t border-black/10 pt-8 md:mt-16">
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-12 md:items-end">
+      {/* STEP 01 — Exact Baseline ref-desktop-50.png Layout:
+          Left 8-col full media frame; Right 4-col with Title+Copy TOP & Pills+Ghost 01 BOTTOM */}
+      <div className="mt-10 border-t border-black/10 pt-7 md:mt-14">
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-12 md:items-stretch">
           <div className="md:col-span-8">
-            <div className="mb-5 max-w-[54ch]">
-              <h3 className="font-tight text-[24px] leading-[1.08] font-semibold tracking-[-0.03em] text-black md:text-[32px]">
-                {step1.title}
-              </h3>
-              <p className="mt-2.5 text-[15px] leading-[1.52] tracking-[-0.015em] text-black/52">
-                {step1.description}
-              </p>
-            </div>
-            <div className="relative aspect-[16/9] w-full overflow-hidden bg-[#131313]">
+            <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#131313]">
               <div className="kb-drift relative h-full w-full">
                 <Image
                   src={step1.image}
@@ -65,45 +58,57 @@ export function ProcessCapabilities() {
             </div>
           </div>
 
-          <div className="flex items-end justify-between gap-4 md:col-span-4">
-            <div className="flex flex-wrap gap-2">
-              {step1.pills.map((pill) => (
-                <span
-                  key={pill}
-                  className="border border-black/15 px-2.5 py-1 text-[12px] font-medium tracking-[-0.02em] text-black"
-                >
-                  {pill}
-                </span>
-              ))}
+          <div className="flex flex-col justify-between gap-8 md:col-span-4 md:pl-2">
+            <div>
+              <h3 className="font-tight text-[24px] leading-[1.06] font-semibold tracking-[-0.03em] text-black md:text-[30px]">
+                {step1.title}
+              </h3>
+              <p className="mt-3 text-[15px] leading-[1.48] tracking-[-0.015em] text-black/48">
+                {step1.description}
+              </p>
             </div>
-            <span
-              aria-hidden="true"
-              className="font-tight text-[clamp(4.5rem,10vw,9.5rem)] leading-[0.78] font-medium tracking-[-0.05em] text-black/[0.08] select-none"
-            >
-              {step1.number}
-            </span>
+
+            <div className="flex items-end justify-between gap-3">
+              <div className="flex flex-wrap gap-1.5">
+                {step1.pills.map((pill) => (
+                  <span
+                    key={pill}
+                    className="rounded-[3px] border border-black/18 px-2.5 py-1 text-[12px] font-medium tracking-[-0.02em] text-black"
+                  >
+                    {pill}
+                  </span>
+                ))}
+              </div>
+              <span
+                aria-hidden="true"
+                className="font-tight text-[clamp(4.5rem,9.5vw,9rem)] leading-[0.76] font-medium tracking-[-0.05em] text-black/[0.08] select-none"
+              >
+                {step1.number}
+              </span>
+            </div>
           </div>
         </div>
       </div>
 
-      {/* STEP 02 — Baseline Signature 3-Up Horizontal Photo Triptych */}
+      {/* STEP 02 — Exact Baseline ref-desktop-50.png Layout:
+          Left Title+Description above 3-Up Horizontal Photo Triptych */}
       <div className="mt-14 border-t border-black/10 pt-8 md:mt-20">
         <div className="flex flex-wrap items-end justify-between gap-6">
-          <div className="max-w-[54ch]">
-            <h3 className="font-tight text-[24px] leading-[1.08] font-semibold tracking-[-0.03em] text-black md:text-[32px]">
+          <div className="max-w-[46ch]">
+            <h3 className="font-tight text-[24px] leading-[1.06] font-semibold tracking-[-0.03em] text-black md:text-[30px]">
               {step2.title}
             </h3>
-            <p className="mt-2.5 text-[15px] leading-[1.52] tracking-[-0.015em] text-black/52">
+            <p className="mt-2.5 text-[15px] leading-[1.48] tracking-[-0.015em] text-black/48">
               {step2.description}
             </p>
           </div>
 
-          <div className="flex items-end gap-5">
-            <div className="flex flex-wrap gap-2">
+          <div className="flex items-end gap-4">
+            <div className="flex flex-wrap gap-1.5">
               {step2.pills.map((pill) => (
                 <span
                   key={pill}
-                  className="border border-black/15 px-2.5 py-1 text-[12px] font-medium tracking-[-0.02em] text-black"
+                  className="rounded-[3px] border border-black/18 px-2.5 py-1 text-[12px] font-medium tracking-[-0.02em] text-black"
                 >
                   {pill}
                 </span>
@@ -111,7 +116,7 @@ export function ProcessCapabilities() {
             </div>
             <span
               aria-hidden="true"
-              className="font-tight text-[clamp(4.5rem,10vw,9.5rem)] leading-[0.78] font-medium tracking-[-0.05em] text-black/[0.08] select-none"
+              className="font-tight text-[clamp(4.5rem,9.5vw,9rem)] leading-[0.76] font-medium tracking-[-0.05em] text-black/[0.08] select-none"
             >
               {step2.number}
             </span>
@@ -122,6 +127,7 @@ export function ProcessCapabilities() {
           {STEP_2_TRIPTYCH.map((frame, i) => (
             <div
               key={frame.src}
+              data-cursor="drag"
               className="relative aspect-[4/3] w-full overflow-hidden bg-[#131313]"
             >
               <div
@@ -140,19 +146,11 @@ export function ProcessCapabilities() {
         </div>
       </div>
 
-      {/* STEP 03 — Wide Frame + Right Meta & Ghost 03 */}
+      {/* STEP 03 — Exact Baseline Asymmetric Media Left + Copy Top-Right / Pills+03 Bottom-Right */}
       <div className="mt-14 border-t border-black/10 pt-8 md:mt-20">
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-12 md:items-end">
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-12 md:items-stretch">
           <div className="md:col-span-8">
-            <div className="mb-5 max-w-[54ch]">
-              <h3 className="font-tight text-[24px] leading-[1.08] font-semibold tracking-[-0.03em] text-black md:text-[32px]">
-                {step3.title}
-              </h3>
-              <p className="mt-2.5 text-[15px] leading-[1.52] tracking-[-0.015em] text-black/52">
-                {step3.description}
-              </p>
-            </div>
-            <div className="relative aspect-[16/9] w-full overflow-hidden bg-[#131313]">
+            <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#131313]">
               <div className="kb-drift-alt relative h-full w-full">
                 <Image
                   src={step3.image}
@@ -165,23 +163,34 @@ export function ProcessCapabilities() {
             </div>
           </div>
 
-          <div className="flex items-end justify-between gap-4 md:col-span-4">
-            <div className="flex flex-wrap gap-2">
-              {step3.pills.map((pill) => (
-                <span
-                  key={pill}
-                  className="border border-black/15 px-2.5 py-1 text-[12px] font-medium tracking-[-0.02em] text-black"
-                >
-                  {pill}
-                </span>
-              ))}
+          <div className="flex flex-col justify-between gap-8 md:col-span-4 md:pl-2">
+            <div>
+              <h3 className="font-tight text-[24px] leading-[1.06] font-semibold tracking-[-0.03em] text-black md:text-[30px]">
+                {step3.title}
+              </h3>
+              <p className="mt-3 text-[15px] leading-[1.48] tracking-[-0.015em] text-black/48">
+                {step3.description}
+              </p>
             </div>
-            <span
-              aria-hidden="true"
-              className="font-tight text-[clamp(4.5rem,10vw,9.5rem)] leading-[0.78] font-medium tracking-[-0.05em] text-black/[0.08] select-none"
-            >
-              {step3.number}
-            </span>
+
+            <div className="flex items-end justify-between gap-3">
+              <div className="flex flex-wrap gap-1.5">
+                {step3.pills.map((pill) => (
+                  <span
+                    key={pill}
+                    className="rounded-[3px] border border-black/18 px-2.5 py-1 text-[12px] font-medium tracking-[-0.02em] text-black"
+                  >
+                    {pill}
+                  </span>
+                ))}
+              </div>
+              <span
+                aria-hidden="true"
+                className="font-tight text-[clamp(4.5rem,9.5vw,9rem)] leading-[0.76] font-medium tracking-[-0.05em] text-black/[0.08] select-none"
+              >
+                {step3.number}
+              </span>
+            </div>
           </div>
         </div>
       </div>

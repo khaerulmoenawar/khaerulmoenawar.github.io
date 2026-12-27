@@ -1,67 +1,71 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { motion, useMotionValue, useSpring } from "motion/react";
 
-const POSITION_SPRING = {
-  stiffness: 520,
-  damping: 42,
-  mass: 0.2,
-} as const;
+const IDLE_SCALE = 8 / 42; // 0.19047619 -> exact Baseline 8px dot inside 42px circle
 
-const IDLE_SCALE = 8 / 42; // 0.19047619 -> crisp 8px dot scaled down from 42px circle
-
-type CursorMode = "idle" | "grow" | "arrow" | "chevron" | "label";
+type CursorMode = "idle" | "action" | "chevron" | "drag" | "label";
 
 /**
- * 1:1 Baseline.agency Custom Cursor:
+ * Exact 1:1 Baseline.agency Custom Cursor (reverse-engineered from live DOM & bundle):
+ * - Direct zero-lag position tracking via translate3d(x, y, 0) (no sluggish spring drag),
+ *   with subtle 0.28 magnetic pull on [data-cursor-magnetic] controls.
  * - Mounted directly under <body> with mix-blend-mode: difference & pointer-events: none.
- * - 42x42px white circle scaling from 0.190476 (8px idle dot) to 1.0 (42px) or 68x42px label pill.
- * - Contextual modes: "details" / "open" / "view" label, clip-path external arrow, rotating chevron.
- * - Zero React state updates on mousemove (uses useMotionValue + useSpring + direct DOM refs).
- * - Automatically disabled on coarse/touch pointers.
+ * - 42x42px white circle transitioning at 400ms cubic-bezier(0.165, 0.84, 0.44, 1):
+ *   1. Idle: scale(0.190476) (8px crisp dot)
+ *   2. Action (buttons/links): 42x42px scale(1) + black arrow-right-up clip-path polygon wipe
+ *   3. Accordion chevron: 42x42px scale(0.7) + down/up chevron rotating 180deg
+ *   4. Gallery / drag: 56x42px scale(1) + dual < > chevrons
+ *   5. Contextual label ("details" / "open" / "view"): 68x42px scale(1) + 12px black label
+ * - Zero React state updates on mousemove; disabled automatically on coarse/touch pointers.
  */
 export function CustomCursor() {
-  const activeRef = useRef(false);
-  const visibleRef = useRef(false);
-  const modeRef = useRef<CursorMode>("idle");
-  const labelTextRef = useRef("");
-  const chevronOpenRef = useRef(false);
-
   const outerRef = useRef<HTMLDivElement>(null);
   const circleRef = useRef<HTMLDivElement>(null);
   const arrowRef = useRef<HTMLDivElement>(null);
+  const dragRef = useRef<HTMLDivElement>(null);
   const chevronRef = useRef<HTMLDivElement>(null);
   const labelRef = useRef<HTMLDivElement>(null);
-
-  const rawX = useMotionValue(-120);
-  const rawY = useMotionValue(-120);
-  const x = useSpring(rawX, POSITION_SPRING);
-  const y = useSpring(rawY, POSITION_SPRING);
 
   useEffect(() => {
     const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
-    const applyVisualState = (
-      mode: CursorMode,
-      label: string,
-      chevronOpen: boolean,
+    let active = false;
+    let visible = false;
+    let mode: CursorMode = "idle";
+    let labelText = "";
+    let chevronOpen = false;
+
+    const applyVisual = (
+      nextMode: CursorMode,
+      nextLabel: string,
+      nextChevronOpen: boolean,
       pressed = false
     ) => {
       const circle = circleRef.current;
       const arrow = arrowRef.current;
+      const drag = dragRef.current;
       const chevron = chevronRef.current;
       const labelEl = labelRef.current;
-      if (!circle || !arrow || !chevron || !labelEl) return;
+      if (!circle || !arrow || !drag || !chevron || !labelEl) return;
 
-      const pressMul = pressed ? 0.88 : 1;
+      const pressMul = pressed ? 0.86 : 1;
 
-      if (mode === "label") {
+      if (nextMode === "label") {
         circle.style.width = "68px";
         circle.style.height = "42px";
         circle.style.transform = `translate(-50%, -50%) scale(${pressMul})`;
-      } else if (mode === "grow" || mode === "arrow" || mode === "chevron") {
+      } else if (nextMode === "drag") {
+        circle.style.width = "56px";
+        circle.style.height = "42px";
+        circle.style.transform = `translate(-50%, -50%) scale(${pressMul})`;
+      } else if (nextMode === "chevron") {
+        // Baseline exact accordion scale(0.7)
+        circle.style.width = "42px";
+        circle.style.height = "42px";
+        circle.style.transform = `translate(-50%, -50%) scale(${0.7 * pressMul})`;
+      } else if (nextMode === "action") {
         circle.style.width = "42px";
         circle.style.height = "42px";
         circle.style.transform = `translate(-50%, -50%) scale(${pressMul})`;
@@ -71,114 +75,142 @@ export function CustomCursor() {
         circle.style.transform = `translate(-50%, -50%) scale(${IDLE_SCALE * pressMul})`;
       }
 
-      // External arrow clip-path reveal (exact Baseline polygon wipe)
+      // 1. Arrow-right-up clip-path polygon wipe (exact Baseline formula)
       arrow.style.clipPath =
-        mode === "arrow"
+        nextMode === "action"
           ? "polygon(-1px -1px, calc(100% + 1px) -1px, calc(100% + 1px) calc(100% + 1px), -1px calc(100% + 1px))"
           : "polygon(-1px 50%, calc(100% + 1px) 50%, calc(100% + 1px) 50%, -1px 50%)";
 
-      // Chevron indicator
-      chevron.style.opacity = mode === "chevron" ? "1" : "0";
-      chevron.style.transform = chevronOpen ? "rotate(180deg)" : "rotate(0deg)";
+      // 2. Dual < > gallery/drag chevrons
+      drag.style.opacity = nextMode === "drag" ? "1" : "0";
 
-      // Contextual text label ("details" / "open" / "view")
-      if (label && labelEl.textContent !== label) {
-        labelEl.textContent = label;
+      // 3. Accordion down/up chevron
+      chevron.style.opacity = nextMode === "chevron" ? "1" : "0";
+      chevron.style.transform = nextChevronOpen ? "rotate(180deg)" : "rotate(0deg)";
+
+      // 4. Contextual text label ("details" / "open" / "view")
+      if (nextLabel && labelEl.textContent !== nextLabel) {
+        labelEl.textContent = nextLabel;
       }
-      labelEl.style.opacity = mode === "label" ? "1" : "0";
+      labelEl.style.opacity = nextMode === "label" ? "1" : "0";
     };
 
-    const resolveTargetState = (target: EventTarget | null) => {
+    const resolveTarget = (target: EventTarget | null) => {
       const el = target instanceof Element ? target : null;
-      if (!el) return { mode: "idle" as CursorMode, label: "", chevronOpen: false };
+      if (!el) {
+        return {
+          mode: "idle" as CursorMode,
+          label: "",
+          chevronOpen: false,
+          magneticEl: null as HTMLElement | null,
+        };
+      }
+
+      const magneticEl = el.closest("[data-cursor-magnetic]") as HTMLElement | null;
 
       const labelHost = el.closest("[data-cursor-label]") as HTMLElement | null;
       if (labelHost) {
-        const text = labelHost.getAttribute("data-cursor-label") || "details";
-        return { mode: "label" as CursorMode, label: text, chevronOpen: false };
+        return {
+          mode: "label" as CursorMode,
+          label: labelHost.getAttribute("data-cursor-label") || "details",
+          chevronOpen: false,
+          magneticEl,
+        };
+      }
+
+      const dragHost = el.closest('[data-cursor="drag"]') as HTMLElement | null;
+      if (dragHost) {
+        return { mode: "drag" as CursorMode, label: "", chevronOpen: false, magneticEl };
       }
 
       const chevronHost = el.closest('[data-cursor="chevron"]') as HTMLElement | null;
       if (chevronHost) {
-        const open = chevronHost.getAttribute("aria-expanded") === "true";
-        return { mode: "chevron" as CursorMode, label: "", chevronOpen: open };
+        return {
+          mode: "chevron" as CursorMode,
+          label: "",
+          chevronOpen: chevronHost.getAttribute("aria-expanded") === "true",
+          magneticEl,
+        };
       }
 
-      const arrowHost = el.closest(
-        '[data-cursor="arrow"], a[target="_blank"]'
-      ) as HTMLElement | null;
-      if (arrowHost) {
-        return { mode: "arrow" as CursorMode, label: "", chevronOpen: false };
-      }
-
-      const growHost = el.closest(
-        '[data-cursor="grow"], [data-cursor="expand"], a, button, [role="button"], input, textarea'
+      const actionHost = el.closest(
+        '[data-cursor="arrow"], [data-cursor="grow"], a, button, [role="button"]'
       );
-      if (growHost) {
-        return { mode: "grow" as CursorMode, label: "", chevronOpen: false };
+      if (actionHost) {
+        return { mode: "action" as CursorMode, label: "", chevronOpen: false, magneticEl };
       }
 
-      return { mode: "idle" as CursorMode, label: "", chevronOpen: false };
+      return { mode: "idle" as CursorMode, label: "", chevronOpen: false, magneticEl };
     };
 
     const syncEnabled = () => {
-      const eligible = finePointer.matches && !reducedMotion.matches;
-      activeRef.current = eligible;
-      document.documentElement.classList.toggle("has-custom-cursor", eligible);
-      if (!eligible && outerRef.current) {
+      active = finePointer.matches && !reducedMotion.matches;
+      document.documentElement.classList.toggle("has-custom-cursor", active);
+      if (!active && outerRef.current) {
         outerRef.current.style.opacity = "0";
-        visibleRef.current = false;
+        visible = false;
       }
     };
 
     syncEnabled();
-    applyVisualState("idle", "", false);
+    applyVisual("idle", "", false);
 
     const onPointerMove = (event: PointerEvent) => {
-      if (!activeRef.current || event.pointerType === "touch") return;
+      if (!active || event.pointerType === "touch") return;
+      const outer = outerRef.current;
+      if (!outer) return;
 
-      rawX.set(event.clientX);
-      rawY.set(event.clientY);
+      const next = resolveTarget(event.target);
 
-      if (!visibleRef.current && outerRef.current) {
-        visibleRef.current = true;
-        outerRef.current.style.opacity = "1";
+      // Exact Baseline zero-lag direct tracking + subtle 0.28 magnetic offset on magnetic buttons
+      let px = event.clientX;
+      let py = event.clientY;
+      if (next.magneticEl) {
+        const rect = next.magneticEl.getBoundingClientRect();
+        const cx = rect.left + rect.width * 0.5;
+        const cy = rect.top + rect.height * 0.5;
+        px = cx + (event.clientX - cx) * 0.28;
+        py = cy + (event.clientY - cy) * 0.28;
       }
 
-      const next = resolveTargetState(event.target);
+      outer.style.transform = `translate(${px}px, ${py}px)`;
+
+      if (!visible) {
+        visible = true;
+        outer.style.opacity = "1";
+      }
+
       if (
-        next.mode !== modeRef.current ||
-        next.label !== labelTextRef.current ||
-        next.chevronOpen !== chevronOpenRef.current
+        next.mode !== mode ||
+        next.label !== labelText ||
+        next.chevronOpen !== chevronOpen
       ) {
-        modeRef.current = next.mode;
-        labelTextRef.current = next.label;
-        chevronOpenRef.current = next.chevronOpen;
-        applyVisualState(next.mode, next.label, next.chevronOpen);
+        mode = next.mode;
+        labelText = next.label;
+        chevronOpen = next.chevronOpen;
+        applyVisual(mode, labelText, chevronOpen);
       }
     };
 
     const onPointerDown = (event: PointerEvent) => {
-      if (!activeRef.current || event.pointerType === "touch") return;
-      applyVisualState(modeRef.current, labelTextRef.current, chevronOpenRef.current, true);
+      if (!active || event.pointerType === "touch") return;
+      applyVisual(mode, labelText, chevronOpen, true);
     };
 
     const onPointerUp = (event: PointerEvent) => {
-      if (!activeRef.current || event.pointerType === "touch") return;
-      const next = resolveTargetState(event.target);
-      modeRef.current = next.mode;
-      labelTextRef.current = next.label;
-      chevronOpenRef.current = next.chevronOpen;
-      applyVisualState(next.mode, next.label, next.chevronOpen, false);
+      if (!active || event.pointerType === "touch") return;
+      const next = resolveTarget(event.target);
+      mode = next.mode;
+      labelText = next.label;
+      chevronOpen = next.chevronOpen;
+      applyVisual(mode, labelText, chevronOpen, false);
     };
 
     const onLeave = () => {
-      visibleRef.current = false;
-      modeRef.current = "idle";
-      if (outerRef.current) {
-        outerRef.current.style.opacity = "0";
-      }
-      applyVisualState("idle", "", false);
+      visible = false;
+      mode = "idle";
+      if (outerRef.current) outerRef.current.style.opacity = "0";
+      applyVisual("idle", "", false);
     };
 
     window.addEventListener("pointermove", onPointerMove, { passive: true });
@@ -199,20 +231,20 @@ export function CustomCursor() {
       finePointer.removeEventListener("change", syncEnabled);
       reducedMotion.removeEventListener("change", syncEnabled);
     };
-  }, [rawX, rawY]);
+  }, []);
 
   return (
-    <motion.div
+    <div
       ref={outerRef}
       aria-hidden="true"
       data-testid="custom-cursor"
       style={{
-        x,
-        y,
         mixBlendMode: "difference",
         opacity: 0,
+        willChange: "transform",
+        transform: "translate(-120px, -120px)",
       }}
-      className="pointer-events-none fixed top-0 left-0 z-[99999] hidden transition-opacity duration-200 md:block will-change-transform"
+      className="pointer-events-none fixed top-0 left-0 z-[99999] hidden transition-opacity duration-200 md:block"
     >
       <div
         ref={circleRef}
@@ -232,9 +264,10 @@ export function CustomCursor() {
           justifyContent: "center",
         }}
       >
-        {/* 1. External Link Arrow (Clip-Path Wipe) */}
+        {/* 1. Action Arrow-Right-Up (Exact Baseline Clip-Path Wipe) */}
         <div
           ref={arrowRef}
+          data-testid="custom-cursor-arrow"
           style={{
             position: "absolute",
             clipPath:
@@ -243,12 +276,12 @@ export function CustomCursor() {
           }}
         >
           <svg
-            width="11"
-            height="11"
+            width="10"
+            height="10"
             viewBox="0 0 12 12"
             fill="none"
             stroke="#000000"
-            strokeWidth="1.75"
+            strokeWidth="1.8"
             strokeLinecap="square"
           >
             <path d="M2.5 9.5L9.5 2.5" />
@@ -256,32 +289,62 @@ export function CustomCursor() {
           </svg>
         </div>
 
-        {/* 2. Accordion / Row Expand Chevron */}
+        {/* 2. Dual < > Drag / Gallery Chevrons */}
+        <div
+          ref={dragRef}
+          style={{
+            position: "absolute",
+            display: "flex",
+            alignItems: "center",
+            gap: "18px",
+            opacity: 0,
+            transition: "opacity 0.3s ease",
+          }}
+        >
+          <svg width="7" height="11" viewBox="0 0 7 11" fill="none">
+            <path
+              d="M5.5 1L1 5.5L5.5 10"
+              stroke="black"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+          <svg width="7" height="11" viewBox="0 0 7 11" fill="none">
+            <path
+              d="M1.5 1L6 5.5L1.5 10"
+              stroke="black"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </div>
+
+        {/* 3. Accordion Down/Up Chevron (Baseline scale 0.7) */}
         <div
           ref={chevronRef}
+          data-testid="custom-cursor-chevron"
           style={{
             position: "absolute",
             opacity: 0,
             transition:
-              "opacity 0.28s ease, transform 0.35s cubic-bezier(0.165, 0.84, 0.44, 1)",
+              "opacity 0.3s, transform 0.35s cubic-bezier(0.165, 0.84, 0.44, 1)",
             transform: "rotate(0deg)",
           }}
         >
-          <svg
-            width="11"
-            height="7"
-            viewBox="0 0 11 7"
-            fill="none"
-            stroke="#000000"
-            strokeWidth="1.8"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <path d="M1 1L5.5 6L10 1" />
+          <svg width="11" height="7" viewBox="0 0 11 7" fill="none">
+            <path
+              d="M1 1L5.5 6L10 1"
+              stroke="black"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
           </svg>
         </div>
 
-        {/* 3. Contextual Label ("details" / "open" / "view") */}
+        {/* 4. Contextual Text Label ("details" / "open" / "view") */}
         <div
           ref={labelRef}
           data-testid="custom-cursor-label"
@@ -300,6 +363,6 @@ export function CustomCursor() {
           details
         </div>
       </div>
-    </motion.div>
+    </div>
   );
 }

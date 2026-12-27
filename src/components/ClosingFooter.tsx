@@ -60,11 +60,11 @@ export function ClosingFooter() {
   return (
     <div id="contact" className="relative z-[2] w-full bg-[#101010] text-white">
       {/* =====================================================================
-          CLOSING CTA BANNER WITH KEN BURNS AMBIENT MOTION
+          CLOSING CTA BANNER — Exact Baseline Architectural Gridlines + -0.08em Display
          ===================================================================== */}
       <section
         aria-labelledby="closing-cta-heading"
-        className="relative flex min-h-[68vh] w-full flex-col items-center justify-center overflow-hidden px-[17px] py-[96px] text-center md:px-[26px]"
+        className="relative flex min-h-[70vh] w-full flex-col items-center justify-center overflow-hidden px-[17px] py-[96px] text-center md:px-[26px]"
       >
         <div aria-hidden="true" className="absolute inset-0 overflow-hidden">
           <div className="kb-drift-alt relative h-full w-full">
@@ -76,22 +76,25 @@ export function ClosingFooter() {
               className="object-cover opacity-32 grayscale contrast-110"
             />
           </div>
-          <div className="absolute inset-0 bg-gradient-to-b from-[#101010]/70 via-[#101010]/55 to-[#101010]" />
+          <div className="closing-grid-lines absolute inset-0" />
+          <div className="absolute inset-0 bg-gradient-to-b from-[#101010]/72 via-[#101010]/52 to-[#101010]" />
         </div>
 
-        <div className="relative z-10 flex max-w-[920px] flex-col items-center">
-          <span className="font-mono text-[11px] tracking-[0.06em] text-white/55 uppercase">
-            {PERSON.statusText}
-          </span>
+        <div className="relative z-10 flex max-w-[960px] flex-col items-center">
           <h2
             id="closing-cta-heading"
-            className="mt-5 font-tight text-[clamp(2.5rem,6.5vw,6rem)] leading-[0.94] font-semibold tracking-[-0.06em] text-white"
+            className="font-sans font-semibold text-white"
+            style={{
+              fontSize: "clamp(2.4rem, calc(var(--u) * 62.45), 5.6rem)",
+              lineHeight: 0.95,
+              letterSpacing: "-0.07em",
+            }}
           >
             Let’s build clarity
             <br />
             that holds up.
           </h2>
-          <p className="mt-5 max-w-[50ch] text-[15px] leading-[1.58] text-white/65">
+          <p className="mt-6 max-w-[50ch] text-[15px] leading-[1.58] text-white/62">
             {FOOTER.availableText}
           </p>
 
@@ -149,11 +152,11 @@ export function ClosingFooter() {
       </section>
 
       {/* =====================================================================
-          OBSIDIAN BASELINE FOOTER (#101010)
+          OBSIDIAN BASELINE FOOTER (#101010 — matching ref-desktop-100.png 1:1)
          ===================================================================== */}
-      <footer className="border-t border-white/12 px-[17px] pt-10 pb-8 md:px-[26px] md:pt-14 md:pb-10">
+      <footer className="border-t border-white/12 px-[17px] pt-10 pb-8 md:px-[26px] md:pt-12 md:pb-10">
         {/* Live Jakarta WIB Timestamp */}
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-8">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-7">
           <div
             data-testid="jakarta-clock"
             className="font-mono text-[12px] tracking-[0.02em] text-white/85 tabular-nums"
@@ -170,12 +173,12 @@ export function ClosingFooter() {
           </a>
         </div>
 
-        {/* Structured Averia Serif Columns (1:1 Baseline Footer Layout) */}
-        <div className="grid grid-cols-2 gap-x-8 gap-y-10 py-12 md:grid-cols-12">
+        {/* Exact Baseline Inline Label-Value Directory Grid */}
+        <div className="grid grid-cols-1 gap-x-10 gap-y-10 py-11 sm:grid-cols-2 lg:grid-cols-4">
           {/* Navigation */}
-          <div className="md:col-span-2">
-            <h3 className="font-serif-editorial text-[16px] text-white">navigation</h3>
-            <ul className="mt-3.5 flex flex-col gap-2 text-[14px] text-white/55">
+          <div className="grid grid-cols-[96px_1fr] gap-4">
+            <h3 className="font-serif-editorial text-[15px] text-white">navigation</h3>
+            <ul className="flex flex-col gap-1.5 text-[14px] text-white/55">
               <li>
                 <a href="#top" data-cursor="grow" className="transition-colors hover:text-white">
                   Back at the top
@@ -196,9 +199,9 @@ export function ClosingFooter() {
           </div>
 
           {/* Socials */}
-          <div className="md:col-span-2">
-            <h3 className="font-serif-editorial text-[16px] text-white">socials</h3>
-            <ul className="mt-3.5 flex flex-col gap-2 text-[14px] text-white/55">
+          <div className="grid grid-cols-[96px_1fr] gap-4">
+            <h3 className="font-serif-editorial text-[15px] text-white">socials</h3>
+            <ul className="flex flex-col gap-1.5 text-[14px] text-white/55">
               {SOCIALS.map((social) => (
                 <li key={social.href}>
                   <a
@@ -215,62 +218,64 @@ export function ClosingFooter() {
             </ul>
           </div>
 
-          {/* Location & CV */}
-          <div className="md:col-span-2">
-            <h3 className="font-serif-editorial text-[16px] text-white">location</h3>
-            <div className="mt-3.5 flex flex-col gap-1 text-[14px] text-white/55">
+          {/* Location */}
+          <div className="grid grid-cols-[96px_1fr] gap-4">
+            <h3 className="font-serif-editorial text-[15px] text-white">location</h3>
+            <div className="flex flex-col gap-1 text-[14px] text-white/55">
               <span>{PERSON.fullName}</span>
               <span>Bogor / Jakarta</span>
               <span>Indonesia</span>
             </div>
-
-            <h3 className="mt-7 font-serif-editorial text-[16px] text-white">documents</h3>
-            <div className="mt-3 flex flex-col gap-2 text-[14px] text-white/55">
-              <a
-                href={PERSON.cvPath}
-                target="_blank"
-                rel="noopener noreferrer"
-                data-cursor="arrow"
-                className="transition-colors hover:text-white"
-              >
-                View CV (PDF)
-              </a>
-              <a
-                href={PERSON.cvPath}
-                download={PERSON.cvDownloadName}
-                data-cursor="grow"
-                className="transition-colors hover:text-white"
-              >
-                Download CV (PDF)
-              </a>
-            </div>
           </div>
 
-          {/* Contact */}
-          <div className="md:col-span-3">
-            <h3 className="font-serif-editorial text-[16px] text-white">contact</h3>
-            <div className="mt-3.5 flex flex-col items-start gap-2.5 text-[14px] text-white/55">
-              <a
-                href={`mailto:${PERSON.email}`}
-                data-cursor="grow"
-                className="break-all text-white/80 transition-colors hover:text-white"
-              >
-                {PERSON.email}
-              </a>
-              <a
-                href={PERSON.phoneHref}
-                data-cursor="grow"
-                className="transition-colors hover:text-white"
-              >
-                {PERSON.phone}
-              </a>
-              <div className="mt-1 flex flex-wrap gap-2">
+          {/* Documents & Contact */}
+          <div className="flex flex-col gap-6">
+            <div className="grid grid-cols-[96px_1fr] gap-4">
+              <h3 className="font-serif-editorial text-[15px] text-white">documents</h3>
+              <div className="flex flex-col gap-1.5 text-[14px] text-white/55">
+                <a
+                  href={PERSON.cvPath}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-cursor="arrow"
+                  className="transition-colors hover:text-white"
+                >
+                  View CV (PDF)
+                </a>
+                <a
+                  href={PERSON.cvPath}
+                  download={PERSON.cvDownloadName}
+                  data-cursor="grow"
+                  className="transition-colors hover:text-white"
+                >
+                  Download CV (PDF)
+                </a>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-[96px_1fr] gap-4">
+              <h3 className="font-serif-editorial text-[15px] text-white">contact</h3>
+              <div className="flex flex-col items-start gap-2 text-[14px] text-white/55">
+                <a
+                  href={`mailto:${PERSON.email}`}
+                  data-cursor="grow"
+                  className="break-all text-white/80 transition-colors hover:text-white"
+                >
+                  {PERSON.email}
+                </a>
+                <a
+                  href={PERSON.phoneHref}
+                  data-cursor="grow"
+                  className="transition-colors hover:text-white"
+                >
+                  {PERSON.phone}
+                </a>
                 <button
                   type="button"
                   onClick={handleCopyEmail}
                   data-cursor="grow"
                   data-testid="copy-email-button"
-                  className="inline-flex items-center gap-1.5 border border-white/20 px-2.5 py-1 font-mono text-[11px] text-white/85 uppercase transition-colors hover:bg-white hover:text-black"
+                  className="mt-1 inline-flex items-center gap-1.5 border border-white/20 px-2.5 py-1 font-mono text-[10.5px] text-white/85 uppercase transition-colors hover:bg-white hover:text-black"
                 >
                   {copied ? (
                     <>
@@ -284,33 +289,25 @@ export function ClosingFooter() {
                     </>
                   )}
                 </button>
-                <button
-                  type="button"
-                  onClick={() => openDrawer("message")}
-                  data-cursor="grow"
-                  className="inline-flex items-center gap-1 border border-white/20 px-2.5 py-1 font-mono text-[11px] text-white/85 uppercase transition-colors hover:bg-white hover:text-black"
-                >
-                  <span>Message Drawer</span>
-                  <ArrowUpRightIcon className="h-2.5 w-2.5" />
-                </button>
               </div>
             </div>
           </div>
+        </div>
 
-          {/* Philosophy */}
-          <div className="col-span-2 md:col-span-3">
+        {/* Bottom Split: Philosophy (Left) + Monumental BrandMark Lockup (Right / Full) */}
+        <div className="grid grid-cols-1 items-end gap-10 border-t border-white/10 pt-10 pb-8 lg:grid-cols-12">
+          <div className="lg:col-span-4">
             <h3 className="font-serif-editorial text-[16px] text-white">
               {FOOTER.philosophyTitle}
             </h3>
-            <p className="mt-3.5 text-[14px] leading-[1.6] text-white/55">
+            <p className="mt-3 max-w-[38ch] text-[14px] leading-[1.6] text-white/55">
               {FOOTER.philosophyText}
             </p>
           </div>
-        </div>
 
-        {/* Monumental Architectural Wordmark Lockup */}
-        <div className="pt-4 pb-8">
-          <BrandMark variant="footer" />
+          <div className="lg:col-span-8">
+            <BrandMark variant="footer" />
+          </div>
         </div>
 
         {/* Legal Line */}

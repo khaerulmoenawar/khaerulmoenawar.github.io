@@ -30,7 +30,7 @@ export function FaqSection() {
     <section
       id="faq"
       aria-labelledby="faq-heading"
-      className="relative z-[2] w-full bg-white px-[17px] pt-[56px] pb-[96px] text-[#131313] md:px-[26px] md:pt-[110px] md:pb-[140px]"
+      className="relative z-[2] w-full scroll-mt-24 bg-white px-[17px] pt-[64px] pb-[96px] text-[#131313] md:px-[26px] md:pt-[150px] md:pb-[140px]"
     >
       <div className="grid grid-cols-1 gap-12 border-t border-black/10 pt-10 md:grid-cols-12 md:gap-8">
         {/* LEFT RAIL — Exact Baseline FAQ Side Column (Portrait + "Still not sure?") */}

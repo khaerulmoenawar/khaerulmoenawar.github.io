@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { NAV_ITEMS, PERSON } from "@/data/portfolio";
 import { BrandMark } from "./BrandMark";
@@ -12,38 +12,72 @@ const EASE = [0.19, 1, 0.22, 1] as const;
 export function Header() {
   const { openDrawer } = useSiteOverlay();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [showStatusPill, setShowStatusPill] = useState(false);
+
+  // Swap role tagline to Baseline's centered availability indicator once user enters White Sheet
+  useEffect(() => {
+    const aboutEl = document.getElementById("about");
+    if (!aboutEl) return;
+
+    const onScroll = () => {
+      const rect = aboutEl.getBoundingClientRect();
+      setShowStatusPill(rect.top < window.innerHeight * 0.45);
+    };
+
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   return (
     <>
       <header
         data-track-location="header"
-        className="pointer-events-none fixed top-0 left-0 z-[100] w-full bg-transparent pt-[16px] pr-[16px] pb-4 pl-[17px] text-white mix-blend-difference md:pt-[28px] md:pr-[28px] md:pl-[26px]"
+        className="pointer-events-none fixed top-0 left-0 z-[100] w-full bg-transparent pt-[16px] pr-[16px] pb-4 pl-[17px] text-white mix-blend-difference md:pt-[30px] md:pr-[28px] md:pl-[26px]"
       >
-        <div className="flex w-full items-start justify-between">
+        <div className="relative flex w-full items-start justify-between">
           {/* Far Left: Architectural Brand Lockup */}
           <div className="pointer-events-auto">
             <a
               href="#top"
               data-cursor="grow"
               aria-label="Khaerul Moenawar Home"
-              className="block origin-top-left max-md:scale-[0.78] transition-opacity duration-200 hover:opacity-75"
+              className="block origin-top-left max-md:scale-[0.76] transition-opacity duration-200 hover:opacity-75"
             >
               <BrandMark variant="header" />
             </a>
           </div>
 
-          {/* Desktop Center-Right Cluster matching Baseline's 16px / -0.04em Navigation Grid */}
-          <div className="hidden items-start gap-[clamp(24px,4.5vw,84px)] text-[16px] leading-[1.18] tracking-[-0.04em] md:flex">
-            {/* Role Tag aligned over the right stage */}
-            <div className="w-[180px] font-semibold text-white">
+          {/* Center-Left Dynamic Slot: Role Tagline (Hero/Dark) <-> Baseline Status Indicator (White Sheet -> Footer) */}
+          <div className="hidden md:block">
+            {/* Baseline centered availability line (visible after dark stage, matching ref-desktop-50/70/85/100) */}
+            <div
+              data-testid="header-status-line"
+              className={`fixed top-[32px] left-[40.5vw] flex items-center gap-[9px] text-[15.3px] font-bold tracking-[-0.04em] text-white transition-opacity duration-500 ease-[cubic-bezier(0.19,1,0.22,1)] ${
+                showStatusPill ? "opacity-100" : "opacity-0"
+              }`}
+            >
+              <span aria-hidden="true" className="inline-block h-[4px] w-[4px] rounded-full bg-white" />
+              <span>{PERSON.statusText}</span>
+            </div>
+          </div>
+
+          {/* Desktop Right Cluster matching Baseline's 15.28px / -0.04em / font-bold Header Grid */}
+          <div className="hidden items-start gap-[clamp(24px,4.8vw,86px)] text-[15.5px] leading-[1.18] tracking-[-0.04em] md:flex">
+            {/* Role Tag aligned cleanly over right column during Hero & Dark Stage */}
+            <div
+              className={`w-[185px] font-bold text-white transition-opacity duration-400 ${
+                showStatusPill ? "opacity-0" : "opacity-100"
+              }`}
+            >
               (HR Generalist &amp;
               <br />
               IO Psychology)
             </div>
 
-            {/* Menu label + Vertical Nav Links */}
+            {/* Menu label + 4-Line Vertical Nav Links with '>' Hover Prefix */}
             <div className="flex items-start gap-[clamp(22px,3.2vw,54px)]">
-              <span className="font-semibold text-white/45 select-none">Menu</span>
+              <span className="font-bold text-white/45 select-none">Menu</span>
               <nav aria-label="Primary navigation">
                 <ul className="flex flex-col gap-[3px]">
                   {NAV_ITEMS.filter((item) => item.href !== "#contact").map((item) => (
@@ -51,9 +85,12 @@ export function Header() {
                       <a
                         href={item.href}
                         data-cursor="grow"
-                        className="pointer-events-auto inline-block font-semibold text-white transition-opacity duration-200 hover:opacity-55"
+                        className="bl-nav-link pointer-events-auto font-bold text-white hover:opacity-70"
                       >
-                        {item.label}
+                        <span aria-hidden="true" className="bl-nav-prefix">
+                          &gt;
+                        </span>
+                        <span>{item.label}</span>
                       </a>
                     </li>
                   ))}
@@ -69,7 +106,7 @@ export function Header() {
                 rel="noopener noreferrer"
                 data-cursor="arrow"
                 data-testid="header-cv-link"
-                className="pointer-events-auto inline-flex items-center gap-1.5 font-semibold text-white transition-opacity duration-200 hover:opacity-60"
+                className="pointer-events-auto inline-flex items-center gap-1.5 font-bold text-white transition-opacity duration-200 hover:opacity-65"
               >
                 <span>CV (PDF)</span>
                 <ArrowUpRightIcon className="h-3 w-3" />
@@ -79,8 +116,9 @@ export function Header() {
                 type="button"
                 onClick={() => openDrawer("message")}
                 data-cursor="grow"
+                data-cursor-magnetic="true"
                 data-testid="header-talk-btn"
-                className="pointer-events-auto inline-flex items-center gap-1.5 border border-white/35 px-2.5 py-1 text-[14px] font-semibold tracking-[-0.03em] text-white transition-opacity duration-200 hover:opacity-65"
+                className="pointer-events-auto inline-flex items-center gap-1.5 bg-white/18 px-2.5 py-1.5 text-[13.5px] font-semibold tracking-[-0.03em] text-white transition-opacity duration-200 hover:opacity-75"
               >
                 <span>Let’s Talk</span>
                 <ArrowUpRightIcon className="h-3 w-3" />
@@ -88,7 +126,7 @@ export function Header() {
             </div>
           </div>
 
-          {/* Mobile Right Controls (matching Baseline mobile 0% screenshot) */}
+          {/* Mobile Right Controls (matching Baseline ref-mobile-0.png 1:1) */}
           <div className="pointer-events-auto flex items-center gap-3 md:hidden">
             <a
               href={PERSON.cvPath}

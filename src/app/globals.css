@@ -75,6 +75,29 @@ body {
   }
 }
 
+/* Baseline 1:1 Nav Link '>' Prefix Hover Reveal */
+.bl-nav-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  transition: opacity 0.25s ease, transform 0.4s var(--ease-baseline);
+}
+
+.bl-nav-link .bl-nav-prefix {
+  display: inline-block;
+  max-width: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition: max-width 0.4s var(--ease-baseline), opacity 0.25s ease;
+}
+
+.bl-nav-link:hover .bl-nav-prefix,
+.bl-nav-link:focus-visible .bl-nav-prefix {
+  max-width: 14px;
+  opacity: 1;
+}
+
 /* Baseline 1:1 Dual-Layer Clip-Path Editorial Button */
 .bl-btn {
   position: relative;
@@ -118,7 +141,6 @@ body {
   clip-path: inset(0 0 0 0);
 }
 
-/* Button Color Variants */
 .bl-btn-dark .bl-btn-base {
   background-color: #131313;
   color: #ffffff;
@@ -203,25 +225,43 @@ body {
   animation: kbDriftB 26s ease-in-out infinite;
 }
 
-/* Lightweight GPU-Composited Film Grain Step Shift (Static 1024x1024 Buffer, Zero Redraw) */
-@keyframes grainStep {
-  0% { transform: translate3d(0, 0, 0); }
-  25% { transform: translate3d(-1.5%, 1%, 0); }
-  50% { transform: translate3d(1%, -1.5%, 0); }
-  75% { transform: translate3d(-0.8%, -0.8%, 0); }
-  100% { transform: translate3d(0, 0, 0); }
+/* Baseline 1:1 10-step Film Grain Jump Keyframe (Zero per-frame canvas redraw) */
+@keyframes baselineGrainJump {
+  0% { transform: translate(0, 0); }
+  10% { transform: translate(-5%, 3%) scaleX(-1); }
+  20% { transform: translate(4%, -5%); }
+  30% { transform: translate(-4%, -2%) scaleY(-1); }
+  40% { transform: translate(5%, 4%) scale(-1); }
+  50% { transform: translate(-3%, 5%); }
+  60% { transform: translate(3%, -4%) scaleX(-1); }
+  70% { transform: translate(-5%, -3%); }
+  80% { transform: translate(4%, 2%) scaleY(-1); }
+  90% { transform: translate(-2%, 4%) scale(-1); }
+  100% { transform: translate(0, 0); }
 }
 
 .film-grain-layer {
   position: fixed;
-  inset: -4%;
-  width: 108%;
-  height: 108%;
+  top: -6%;
+  left: -6%;
+  width: 112%;
+  height: 112%;
   pointer-events: none;
   z-index: 9000;
   background-repeat: repeat;
   background-size: 512px 512px;
-  animation: grainStep 0.45s steps(1, end) infinite;
+  animation: baselineGrainJump 0.8s steps(1, end) infinite;
+}
+
+/* Baseline Closing CTA Architectural Vertical Gridlines */
+.closing-grid-lines {
+  background-image: repeating-linear-gradient(
+    to right,
+    rgba(255, 255, 255, 0.065) 0px,
+    rgba(255, 255, 255, 0.065) 1px,
+    transparent 1px,
+    transparent calc(100% / 16)
+  );
 }
 
 /* Font utility helpers */
