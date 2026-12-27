@@ -26,7 +26,7 @@
   <link rel="canonical" href="https://khaerulmoenawar.github.io/">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Averia+Serif+Libre:wght@400;700&family=DM+Mono:wght@400;500&family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Averia+Serif+Libre:wght@400;700&family=DM+Mono:wght@400;500&family=Geist:wght@400;500;600&family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600;700&display=swap">
   <link rel="preload" as="image" href="abouts.webp" fetchpriority="high">
   <title>Khaerul Moenawar</title>
   <script>document.documentElement.classList.add('js');</script>
@@ -37,9 +37,20 @@
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
-  <div class="grain-overlay" aria-hidden="true"></div>
 
-  <!-- Fixed Difference-Blend Navigation (Zone-Aware Alignment) -->
+  <!-- Crisp 1024x1024 Canvas 2D Procedural Film Grain -->
+  <div class="grain-overlay" aria-hidden="true">
+    <canvas class="grain-canvas" id="grain-canvas"></canvas>
+  </div>
+
+  <!-- Fixed 42x42px Difference-Blend Custom Cursor -->
+  <div class="diff-cursor" id="diff-cursor" aria-hidden="true">
+    <span class="diff-cursor-pill" id="diff-cursor-pill">
+      <span class="diff-cursor-label" id="diff-cursor-label">inspect</span>
+    </span>
+  </div>
+
+  <!-- Fixed Difference-Blend Navigation (16px / -0.04em, Zone-Aware Glide) -->
   <header class="site-header" id="site-header" data-zone="hero">
     <nav class="nav-grid" aria-label="Main navigation">
       <div class="nav-left">
@@ -52,7 +63,7 @@
         </a>
       </div>
 
-      <div class="nav-role-slot">
+      <div class="nav-role-slot" id="nav-role-slot">
         <span class="nav-role-default">(HR Generalist &amp;<br>IO Psychology)</span>
         <span class="nav-role-scroll"><i class="nav-status-dot" aria-hidden="true"></i>Open to HR &amp; creative roles</span>
       </div>
@@ -108,8 +119,8 @@
   </div>
 
   <main id="main">
-    <!-- Section 01: Concrete Crosshair Hero (#CDCDCD) -->
-    <div class="hero-shell">
+    <!-- Section 01: Concrete Crosshair Hero (#CDCDCD) + Pinned GSAP Hero->Dark Crosshair Morph -->
+    <div class="hero-shell" id="hero-morph">
       <section class="hero hero-play" id="top" aria-labelledby="hero-headline">
         <span class="hero-vline" aria-hidden="true"></span>
         <span class="hero-hline" aria-hidden="true"></span>
@@ -117,7 +128,7 @@
 
         <div class="hero-top-left">
           <div class="hero-cta-row hero-rise" style="--rise:1">
-            <a class="btn btn-dark" id="hero-cv-btn" href="assets/cv.pdf" target="_blank" rel="noopener noreferrer" data-btn-label="View full CV" data-btn-icon="diag">View full CV</a>
+            <a class="btn btn-dark" id="hero-cv-btn" href="assets/cv.pdf" target="_blank" rel="noopener noreferrer" data-btn-label="View full CV" data-btn-collapse="full " data-btn-icon="diag">View full CV</a>
             <button class="btn btn-muted js-open-drawer" id="hero-msg-btn" type="button" data-btn-label="Send a message" data-btn-icon="diag">Send a message</button>
           </div>
           <div class="hero-intro hero-rise" id="hero-intro" style="--rise:2">
@@ -138,17 +149,40 @@
         </div>
 
         <div class="hero-bottom-right">
-          <div class="hero-reel" id="hero-reel" aria-label="Curated portfolio showcase"></div>
+          <div class="hero-reel" id="hero-reel" data-cursor="next" aria-label="Curated portfolio showcase"></div>
         </div>
       </section>
+
+      <!-- Pinned Dark Obsidian Wipe Layer (.hero-clip) Morphing Directly Into Section 02 -->
+      <div class="hero-clip" id="hero-clip" aria-hidden="true">
+        <span class="hero-clip-vline"></span>
+        <span class="hero-clip-hline"></span>
+        <span class="hero-clip-crosshair"></span>
+
+        <div class="hero-clip-tl">
+          <div class="hero-clip-ctas">
+            <a class="btn btn-white btn-sm" id="morph-cv-btn" href="assets/cv.pdf" target="_blank" rel="noopener noreferrer" tabindex="-1" data-btn-label="View full CV" data-btn-collapse="full " data-btn-icon="diag">View full CV</a>
+            <button class="btn btn-dark-ghost btn-sm js-open-drawer" type="button" tabindex="-1" data-btn-label="Send a message" data-btn-icon="diag">Send a message</button>
+          </div>
+        </div>
+
+        <div class="hero-clip-bl">
+          <div class="hero-clip-rail-preview" id="morph-rail-preview"></div>
+          <div class="hero-clip-kpi-preview" id="morph-kpi-preview"></div>
+        </div>
+
+        <div class="hero-clip-br">
+          <div class="hero-clip-lead-preview" id="morph-lead-preview"></div>
+        </div>
+      </div>
     </div>
 
     <!-- Section 02: Dark Obsidian Split Stage (#131313) -->
     <section class="dark-stage" id="experience" aria-label="Experience and selected work">
-      <!-- Persistent Sticky Left Rail -->
+      <!-- Persistent Sticky Left Rail (29.2%) -->
       <aside class="dark-rail" aria-label="Context and metrics sidebar">
         <div class="rail-top-bar">
-          <a class="btn btn-white btn-sm" href="assets/cv.pdf" target="_blank" rel="noopener noreferrer" data-btn-label="View full CV" data-btn-icon="diag">View full CV</a>
+          <a class="btn btn-white btn-sm" href="assets/cv.pdf" target="_blank" rel="noopener noreferrer" aria-label="View full CV (PDF)" data-btn-label="View CV" data-btn-icon="diag">View CV</a>
           <button class="btn btn-dark-ghost btn-sm js-open-drawer" type="button" data-btn-label="Send a message" data-btn-icon="diag">Send a message</button>
           <span class="rail-crosshair" aria-hidden="true"></span>
         </div>
@@ -205,7 +239,7 @@
       </div>
     </section>
 
-    <!-- Section 03: Expanding White Sheet + Highlight Statement + Marquee + Spotlight -->
+    <!-- Section 03: Expanding White Sheet (margin-top: -100vh, scale 0.5->1) + Word Convergence -->
     <section class="white-bridge" id="credentials" aria-label="Credentials and highlights">
       <div class="white-sheet" id="white-sheet">
         <p class="statement-text" id="statement-text"></p>
@@ -241,7 +275,7 @@
       </div>
     </section>
 
-    <!-- Section 04: Three Pillars / How I Work (#FFFFFF) -->
+    <!-- Section 04: Three Pillars / How I Work (#FFFFFF, Ambient Ken Burns Motion) -->
     <section class="process-section" id="process" aria-labelledby="process-heading">
       <h2 class="process-main-heading reveal" id="process-heading">Three pillars.
 One clear baseline.</h2>
@@ -305,17 +339,17 @@ Let’s get it cleared up.</p>
       </div>
     </section>
 
-    <!-- Section 06: Scroll-Scrubbed Typographic Scramble Wall (#FFFFFF) -->
+    <!-- Section 06: Original WebGL2 Glyph-Atlas Scramble & Halftone Wall (#FFFFFF) -->
     <section class="scramble-stage" id="scramble-stage" aria-label="Personal philosophy">
+      <div class="sr-only" id="scramble-sr"></div>
       <div class="scramble-sticky">
-        <div class="scramble-columns" id="scramble-columns" aria-hidden="true"></div>
-        <h2 class="scramble-anchor" id="scramble-anchor">So let’s work with intention.</h2>
+        <canvas class="scramble-canvas" id="scramble-canvas" aria-hidden="true"></canvas>
       </div>
     </section>
 
-    <!-- Section 07: Full-Bleed Dark Photo Curtain CTA -->
+    <!-- Section 07: Full-Bleed Dark Photo Curtain CTA (Ambient Ken Burns Drift) -->
     <section class="closing-cta" id="contact" aria-labelledby="closing-headline">
-      <div class="closing-bg" aria-hidden="true">
+      <div class="closing-bg" id="closing-bg" aria-hidden="true">
         <img id="closing-bg-img" src="assets/km/ARCH.webp" alt="" decoding="async">
       </div>
       <div class="closing-gridlines" aria-hidden="true"></div>
@@ -396,11 +430,14 @@ add value to your team</h2>
     </div>
   </footer>
 
-  <!-- Right Slide-Over Contact & Full CV Drawer (Matches Baseline 520px Sheet) -->
+  <!-- Right Slide-Over Contact & Full CV Drawer (Matches Baseline min(774px, 100vw) Sheet) -->
   <div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
   <aside class="contact-drawer" id="contact-drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title" data-lenis-prevent hidden>
     <div class="drawer-head">
-      <h2 class="drawer-title" id="drawer-title">Let’s talk</h2>
+      <div>
+        <h2 class="drawer-title" id="drawer-title">Send me a message.</h2>
+        <p class="drawer-sub">Tell me about the role, team, or collaboration — I usually reply within 24 hours.</p>
+      </div>
       <button class="drawer-close" id="drawer-close" type="button" aria-label="Close contact drawer">×</button>
     </div>
     <div class="drawer-body">
@@ -433,19 +470,21 @@ add value to your team</h2>
           <button class="topic-chip" type="button" data-topic="General Conversation">Hello</button>
         </div>
 
-        <label class="drawer-field">
-          <span>Your name</span>
-          <input name="name" type="text" placeholder="Full name" autocomplete="name" required>
-        </label>
+        <div class="drawer-field-row">
+          <label class="drawer-field">
+            <span>Your name</span>
+            <input name="name" type="text" placeholder="Full name" autocomplete="name" required>
+          </label>
 
-        <label class="drawer-field">
-          <span>Your email</span>
-          <input name="email" type="email" placeholder="you@company.com" autocomplete="email" required>
-        </label>
+          <label class="drawer-field">
+            <span>Your email</span>
+            <input name="email" type="email" placeholder="you@company.com" autocomplete="email" required>
+          </label>
+        </div>
 
         <label class="drawer-field">
           <span>Message</span>
-          <textarea name="message" rows="4" placeholder="Tell me about the role, team, or project…" required></textarea>
+          <textarea name="message" rows="5" placeholder="Tell me about the role, team, or project…" required></textarea>
         </label>
 
         <div class="drawer-form-foot">

@@ -1,7 +1,8 @@
 /* ==========================================================================
    KHAERUL MOENAWAR — 1:1 Baseline Studio Architectural Visual & Motion System
-   Exact Grid Geometry, Typography Scale, Dual-Layer Clip-Path Buttons,
-   Lenis Smooth Scroll, Sticky Dark Mask, Kinetic Grain & Scroll Choreography
+   GSAP + ScrollTrigger + Lenis Pinned Hero->Dark Morph, Scale White Sheet +
+   Word Convergence, WebGL2 Glyph-Atlas Halftone Wall, Canvas 2D Film Grain,
+   42px Difference Cursor, Ambient Ken Burns Motion & 774px Message Sheet
    ========================================================================== */
 
 :root {
@@ -10,7 +11,7 @@
   --bg-dark: #131313;
   --bg-footer: #101010;
   --bg-light: #ffffff;
-  --bg-soft: #f6f6f6;
+  --bg-soft: #f4f4f4;
   --bg-tile: #efefef;
 
   --ink-black: #000000;
@@ -22,32 +23,35 @@
 
   --line-dark: rgba(0, 0, 0, 0.16);
   --line-light: rgba(255, 255, 255, 0.14);
-  --accent-blue: #1d56f0;
+  --accent-blue: #1358e1;
 
-  /* Exact Typography Families */
+  /* Exact Free Google Fonts Families */
   --sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --tight: "Inter Tight", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --geist: "Geist", "Inter", ui-sans-serif, system-ui, sans-serif;
   --serif: "Averia Serif Libre", Georgia, serif;
   --mono: "DM Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
 
   /* Exact Proportional Scale (Baseline 1728px Base System) */
   --u: calc(100vw / 1728);
   --t-display: clamp(34px, calc(30.1px + 1.04vw), 48.07px);
+  --t-display-hero: clamp(31px, calc(21.5px + 1.24vw), 39.8px);
   --t-heading: clamp(24px, calc(22.9px + 0.296vw), 28px);
-  --t-body: clamp(15px, calc(14.5px + 0.148vw), 17.5px);
+  --t-body: clamp(16px, calc(15.45px + 0.148vw), 18px);
   --t-label: 14px;
   --edge: clamp(17px, calc(14.5px + 0.665vw), 26px);
   --gap: clamp(16px, calc(13.2px + 0.739vw), 26px);
   --space-row: clamp(48px, calc(34.7px + 3.548vw), 96px);
   --space-section: clamp(96px, calc(72.7px + 6.208vw), 180px);
 
-  /* Exact Hero & Dark Rail Proportions */
+  /* Live Morphable Hero & Dark Rail Proportions */
   --col-r: 44.5;
+  --row-t: 59.5;
   --hero-shot-h: calc((44.5vw - 46px) * 672 / 1242);
   --hero-shift-y: clamp(28vh, calc(var(--hero-shot-h) + 41px), 44vh);
   --hero-row-h: calc(100vh - var(--hero-shift-y));
   --dark-rail: 29.2%;
-  --dark-mask-h: 146px;
+  --dark-mask-h: 152px;
 
   /* Easing Curves (Exact Baseline Curves) */
   --ease-expo: cubic-bezier(0.19, 1, 0.22, 1);
@@ -86,7 +90,12 @@ html {
   background: var(--bg-hero);
   overflow-x: clip;
   -webkit-text-size-adjust: 100%;
-  scroll-padding-top: 152px;
+  scroll-padding-top: 158px;
+}
+
+html.bg-is-white,
+body.bg-is-white {
+  background: var(--bg-light);
 }
 
 body {
@@ -94,7 +103,7 @@ body {
   background: var(--bg-hero);
   color: var(--ink-black);
   font-family: var(--sans);
-  font-size: clamp(14.5px, 1.06vw, 15.6px);
+  font-size: clamp(14.5px, 1.06vw, 15.8px);
   line-height: 1.48;
   letter-spacing: -0.015em;
   -webkit-font-smoothing: antialiased;
@@ -108,7 +117,7 @@ body.menu-open {
   overflow: hidden;
 }
 
-/* Animated 35mm Kinetic Grain (Exact i9vEpq_grain-jump) */
+/* Crisp 1024x1024 Canvas 2D Procedural Film Grain (Exact Baseline i9vEpq) */
 .grain-overlay {
   position: fixed;
   inset: 0;
@@ -117,18 +126,14 @@ body.menu-open {
   overflow: hidden;
 }
 
-.grain-overlay::before {
-  content: "";
+.grain-canvas {
   position: absolute;
   top: -6%;
   left: -6%;
   width: 112%;
   height: 112%;
-  opacity: 0.045;
   image-rendering: pixelated;
   will-change: transform;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
-  background-size: 160px 160px;
   animation: grain-jump 0.5s step-end infinite;
 }
 
@@ -145,7 +150,85 @@ body.menu-open {
   90% { transform: translate(-2%, -4%); }
 }
 
-img {
+/* Fixed 42x42px Difference-Blend Custom Cursor */
+.diff-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 980;
+  pointer-events: none;
+  mix-blend-mode: difference;
+  opacity: 0;
+  will-change: transform, opacity;
+  transition: opacity 0.24s var(--ease-expo);
+}
+
+.diff-cursor.is-visible {
+  opacity: 1;
+}
+
+.diff-cursor-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 42px;
+  height: 42px;
+  padding: 0 12px;
+  border-radius: 9999px;
+  background: #ffffff;
+  color: #000000;
+  transform: translate(-50%, -50%) scale(0.36);
+  transition: transform 0.34s var(--ease-expo), padding 0.34s var(--ease-expo);
+}
+
+.diff-cursor.is-active .diff-cursor-pill {
+  transform: translate(-50%, -50%) scale(1);
+  padding: 0 16px;
+}
+
+.diff-cursor-label {
+  font-family: var(--geist);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.18s ease;
+}
+
+.diff-cursor.is-active .diff-cursor-label {
+  opacity: 1;
+}
+
+@media (hover: none), (pointer: coarse) {
+  .diff-cursor {
+    display: none !important;
+  }
+}
+
+/* Subtle Ambient Ken Burns Motion (Zero-Refactor Video Ready) */
+@keyframes kbDriftA {
+  0% { transform: scale(1) translate3d(0%, 0%, 0); }
+  100% { transform: scale(1.068) translate3d(-1.4%, -1%, 0); }
+}
+
+@keyframes kbDriftB {
+  0% { transform: scale(1.01) translate3d(-0.8%, 0.6%, 0); }
+  100% { transform: scale(1.072) translate3d(1.2%, -1.1%, 0); }
+}
+
+@keyframes kbDriftC {
+  0% { transform: scale(1.05) translate3d(1%, -0.6%, 0); }
+  100% { transform: scale(1) translate3d(-0.8%, 0.8%, 0); }
+}
+
+@keyframes kbGentle {
+  0% { transform: scale(1); }
+  100% { transform: scale(1.028); }
+}
+
+img,
+video {
   display: block;
   max-width: 100%;
   height: auto;
@@ -241,14 +324,14 @@ button {
 }
 
 /* ==========================================================================
-   Architectural 3-Bar Stacked Wordmark (Adapted to Khaerul Moenawar)
+   Architectural 3-Bar Stacked Wordmark
    ========================================================================== */
 
 .wordmark {
   display: inline-flex;
   flex-direction: column;
   gap: 3px;
-  width: 96px;
+  width: 98px;
   color: currentColor;
   user-select: none;
 }
@@ -304,7 +387,7 @@ button {
 }
 
 /* ==========================================================================
-   Fixed Difference-Blend Top Navigation (Aligned to Baseline Grid States)
+   Fixed Difference-Blend Top Navigation (16px / -0.04em, Live Crosshair Glide)
    ========================================================================== */
 
 .site-header {
@@ -340,19 +423,21 @@ button {
   opacity: 0.72;
 }
 
-/* Context-Aware Floating Role / Status Slot (glides between Hero 55.5vw, Dark Rail 29.2vw, Light Center 38vw) */
+/* Context-Aware Role / Status Slot (Rides Live --col-r During Hero->Dark Morph) */
 .nav-role-slot {
   position: fixed;
   top: 28px;
-  left: calc(100vw - (var(--col-r) * 1vw) + 24px);
-  min-height: 36px;
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 1.24;
-  letter-spacing: -0.025em;
-  transition:
-    left 0.55s var(--ease-expo),
-    opacity 0.28s ease;
+  left: var(--nav-role-x, calc(100vw - (var(--col-r) * 1vw) + 24px));
+  min-height: 40px;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.04em;
+  transition: left 0.55s var(--ease-expo), opacity 0.28s ease;
+}
+
+.site-header.is-morphing .nav-role-slot {
+  transition: opacity 0.28s ease;
 }
 
 .site-header[data-zone="dark"] .nav-role-slot {
@@ -417,27 +502,27 @@ button {
 }
 
 .nav-menu-label {
-  font-size: 13.5px;
-  font-weight: 500;
-  opacity: 0.48;
-  padding-top: 1px;
-  letter-spacing: -0.02em;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.22;
+  opacity: 0.45;
+  letter-spacing: -0.04em;
 }
 
 .nav-links {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 1px;
 }
 
 .nav-links a {
   position: relative;
   display: inline-flex;
   align-items: center;
-  font-size: 13.5px;
-  font-weight: 600;
-  line-height: 1.35;
-  letter-spacing: -0.02em;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.24;
+  letter-spacing: -0.04em;
   opacity: 0.88;
   transition: opacity 0.2s ease, transform 0.28s var(--ease-expo);
 }
@@ -445,7 +530,7 @@ button {
 .nav-links a::before {
   content: ">";
   position: absolute;
-  left: -13px;
+  left: -14px;
   opacity: 0;
   transform: translateX(-4px);
   font-weight: 500;
@@ -459,7 +544,7 @@ button {
 
 .nav-links a:hover::before,
 .nav-links a[aria-current="true"]::before {
-  opacity: 0.9;
+  opacity: 0.92;
   transform: translateX(0);
 }
 
@@ -477,9 +562,10 @@ button {
   border: 0;
   background: transparent;
   padding: 0;
-  font-size: 13.5px;
-  font-weight: 600;
-  letter-spacing: -0.02em;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.22;
+  letter-spacing: -0.04em;
   cursor: pointer;
   transition: opacity 0.2s ease;
 }
@@ -489,8 +575,8 @@ button {
 }
 
 .nav-talk-btn .btn-arrow {
-  width: 8px;
-  height: 8px;
+  width: 9px;
+  height: 9px;
   transition: transform 0.28s var(--ease-expo);
 }
 
@@ -499,8 +585,8 @@ button {
 }
 
 .nav-icon-btn {
-  width: 28px;
-  height: 28px;
+  width: 30px;
+  height: 30px;
   display: grid;
   place-items: center;
   border: 0;
@@ -515,8 +601,8 @@ button {
 }
 
 .nav-icon-btn svg {
-  width: 14px;
-  height: 14px;
+  width: 15px;
+  height: 15px;
   stroke: currentColor;
   fill: none;
   stroke-width: 1.8;
@@ -535,13 +621,13 @@ button {
 .mobile-talk-btn {
   display: inline-flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   padding: 6px 12px;
   border: 0;
   background: #ffffff;
   color: #000000;
-  font-size: 13px;
-  font-weight: 500;
+  font-size: 13.5px;
+  font-weight: 600;
   letter-spacing: -0.03em;
   cursor: pointer;
 }
@@ -629,6 +715,14 @@ button {
   font-size: 16.5px;
   font-weight: 600;
   gap: 10px;
+}
+
+.cta-collapse {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  white-space: pre;
+  will-change: width, opacity;
 }
 
 .btn-layer-reveal {
@@ -727,15 +821,18 @@ button {
 }
 
 /* ==========================================================================
-   Section 01 — Concrete Hero with Exact 1fr / 1px / 44.5vw Crosshair Grid
-   + Opening Architectural Choreography & Scroll Drift
+   Section 01 — Concrete Crosshair Hero + Pinned GSAP Hero->Dark Morph Layer
    ========================================================================== */
 
 .hero-shell {
   position: relative;
   background: var(--bg-hero);
   overflow: clip;
-  z-index: 1;
+  z-index: 20;
+}
+
+html.has-morph .hero-shell {
+  height: 100vh;
 }
 
 .hero {
@@ -745,11 +842,15 @@ button {
   min-height: 100svh;
   display: grid;
   grid-template-columns: 1fr 1px calc(var(--col-r) * 1vw);
-  grid-template-rows: var(--hero-row-h) 1px 1fr;
+  grid-template-rows: calc(var(--row-t) * 1vh) 1px 1fr;
   will-change: transform;
 }
 
-/* Exact 1px Grid Rule Tracks + Animated Crosshair Assembly */
+html.has-morph .hero {
+  height: 100vh;
+  min-height: 0;
+}
+
 .hero-vline {
   grid-column: 2;
   grid-row: 1 / 4;
@@ -800,7 +901,9 @@ button {
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  padding: 150px clamp(24px, 4vw, 64px) 28px var(--edge);
+  padding: 152px clamp(24px, 4vw, 64px) 26px var(--edge);
+  min-width: 0;
+  overflow: hidden;
 }
 
 .hero-cta-row {
@@ -815,7 +918,7 @@ button {
 }
 
 .hero-intro p {
-  margin: 0 0 16px;
+  margin: 0 0 15px;
   font-size: 15.2px;
   line-height: 1.46;
   letter-spacing: -0.015em;
@@ -837,17 +940,20 @@ button {
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  padding: 150px var(--edge) 24px 24px;
+  padding: 152px var(--edge) 24px 22px;
+  min-width: 0;
+  overflow: hidden;
 }
 
+/* Tuned Hero H1 Scale so exact 16-word CV headline sits cleanly in 3 lines at 1440px */
 .hero-headline {
   margin: 0;
   font-family: var(--sans);
-  font-size: var(--t-display);
+  font-size: var(--t-display-hero);
   font-weight: 700;
-  line-height: 0.95;
-  letter-spacing: -0.03em;
-  max-width: 590px;
+  line-height: 0.96;
+  letter-spacing: -0.036em;
+  max-width: 615px;
 }
 
 .hero-headline .hl-muted {
@@ -864,6 +970,8 @@ button {
   display: flex;
   align-items: flex-end;
   padding: 24px 24px 24px var(--edge);
+  min-width: 0;
+  overflow: hidden;
 }
 
 .hero-kpis {
@@ -887,6 +995,7 @@ button {
 
 .kpi-label {
   display: block;
+  font-family: var(--geist);
   font-size: 12.5px;
   font-weight: 600;
   color: rgba(0, 0, 0, 0.72);
@@ -896,38 +1005,45 @@ button {
 .hero-bottom-right {
   grid-column: 3;
   grid-row: 3;
-  padding: 24px var(--edge) 24px 24px;
+  padding: 24px var(--edge) 24px 22px;
   display: flex;
+  min-width: 0;
+  overflow: hidden;
 }
 
 .hero-reel {
   position: relative;
   width: 100%;
-  min-height: 260px;
+  min-height: 240px;
   height: 100%;
-  background: #f5f5f5;
+  background: #141414;
   overflow: hidden;
   transform-origin: center center;
+  cursor: pointer;
 }
 
 .hero-reel-slide {
   position: absolute;
   inset: 0;
   opacity: 0;
-  transform: scale(1.035);
-  transition: opacity 0.85s var(--ease-expo), transform 1.2s var(--ease-expo);
+  transition: opacity 0.9s var(--ease-expo);
 }
 
 .hero-reel-slide.is-active {
   opacity: 1;
-  transform: scale(1);
   z-index: 2;
 }
 
-.hero-reel-slide img {
+.hero-reel-slide img,
+.hero-reel-slide video {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  will-change: transform;
+}
+
+.hero-reel-slide.is-active img {
+  animation: kbDriftA 18s ease-in-out infinite alternate;
 }
 
 .hero-reel-hud {
@@ -973,7 +1089,115 @@ button {
   background: #ffffff;
 }
 
-/* Opening Architectural Intro Choreography (Exact heroShift / heroShot / heroRise) */
+/* Dark Obsidian Morph Wipe Layer (.hero-clip) — Desktop GSAP ScrollTrigger */
+.hero-clip {
+  display: none;
+}
+
+html.has-morph .hero-clip {
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  background: var(--bg-dark);
+  color: var(--ink-white);
+  display: grid;
+  grid-template-columns: 1fr 1px calc(var(--col-r) * 1vw);
+  grid-template-rows: calc(var(--row-t) * 1vh) 1px 1fr;
+  clip-path: inset(100% 0 0 0);
+  pointer-events: none;
+  will-change: clip-path, opacity;
+}
+
+.hero-clip-vline {
+  grid-column: 2;
+  grid-row: 1 / 4;
+  background: var(--line-light);
+}
+
+.hero-clip-hline {
+  grid-column: 1 / 4;
+  grid-row: 2;
+  background: var(--line-light);
+}
+
+.hero-clip-crosshair {
+  grid-column: 2;
+  grid-row: 2;
+  position: relative;
+  z-index: 6;
+}
+
+.hero-clip-crosshair::before,
+.hero-clip-crosshair::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  background: rgba(255, 255, 255, 0.78);
+  transform: translate(-50%, -50%);
+}
+
+.hero-clip-crosshair::before {
+  width: 1px;
+  height: 19px;
+}
+
+.hero-clip-crosshair::after {
+  width: 19px;
+  height: 1px;
+}
+
+.hero-clip-tl {
+  grid-column: 1;
+  grid-row: 1;
+  display: flex;
+  align-items: flex-end;
+  padding: 0 24px 18px var(--edge);
+  overflow: hidden;
+}
+
+.hero-clip-ctas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.hero-clip-bl {
+  grid-column: 1;
+  grid-row: 3;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 26px 24px 26px var(--edge);
+  overflow: hidden;
+}
+
+.hero-clip-rail-preview {
+  max-width: 345px;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.hero-clip-kpi-preview {
+  padding-top: 20px;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.hero-clip-br {
+  grid-column: 3;
+  grid-row: 3;
+  padding: 44px var(--edge) 40px 24px;
+  overflow: hidden;
+}
+
+.hero-clip-lead-preview {
+  max-width: 900px;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+/* Opening Architectural Intro Choreography */
 @media (prefers-reduced-motion: no-preference) {
   .js .hero-play .hero-vline {
     animation: heroShiftX 1.45s var(--ease-intro) 0.1s both;
@@ -1019,12 +1243,11 @@ button {
 
 /* ==========================================================================
    Section 02 — Dark Obsidian Split Stage (#131313)
-   Sticky Left Rail (29.2%) + Solid #131313 Sticky Top Mask (Zero Nav Overlap!)
    ========================================================================== */
 
 .dark-stage {
   position: relative;
-  z-index: 2;
+  z-index: 10;
   background: var(--bg-dark);
   color: var(--ink-white);
   display: grid;
@@ -1032,7 +1255,11 @@ button {
   align-items: start;
 }
 
-/* Persistent Left Sticky Rail */
+/* Seamless zero-jump overlap behind the final frame of pinned Hero->Dark morph */
+html.has-morph .dark-stage {
+  margin-top: -100vh;
+}
+
 .dark-rail {
   position: sticky;
   top: 0;
@@ -1046,7 +1273,6 @@ button {
   border-right: 1px solid var(--line-light);
 }
 
-/* Top bar aligned to exact --dark-mask-h (146px) so horizontal rules join cleanly */
 .rail-top-bar {
   position: relative;
   height: var(--dark-mask-h);
@@ -1107,14 +1333,23 @@ button {
   color: #ffffff;
 }
 
-.rail-middle p {
+.rail-middle p,
+.hero-clip-rail-preview p {
   margin: 0 0 12px;
   font-size: 14px;
   line-height: 1.48;
   color: var(--ink-white-soft);
 }
 
-.rail-middle p:last-child {
+.hero-clip-rail-preview .rail-middle-title {
+  color: #ffffff;
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.rail-middle p:last-child,
+.hero-clip-rail-preview p:last-child {
   margin-bottom: 0;
 }
 
@@ -1132,6 +1367,7 @@ button {
   justify-content: space-between;
   align-items: center;
   margin-bottom: 10px;
+  font-family: var(--geist);
   font-size: 13px;
   color: var(--ink-white-muted);
 }
@@ -1218,7 +1454,6 @@ button {
   transform-origin: left center;
 }
 
-/* Auto-Advancing 6s Stat Progress Hairline (Exact statCarouselProgress) */
 @keyframes statCarouselProgress {
   0% { transform: scaleX(0); }
   100% { transform: scaleX(1); }
@@ -1233,11 +1468,16 @@ button {
   animation-play-state: paused;
 }
 
-/* Right Dark Editorial Stream with Solid Sticky Top Header Mask */
+/* Right Dark Editorial Stream with Solid Sticky Top Mask */
 .dark-stream {
   position: relative;
   min-width: 0;
   padding: 0 var(--edge) 140px 24px;
+}
+
+/* Extra obsidian runway on desktop so margin-top:-100vh white sheet zooms cleanly over #131313 */
+html.has-morph .dark-stream {
+  padding-bottom: calc(100vh + 100px);
 }
 
 .dark-sticky-mask {
@@ -1251,7 +1491,6 @@ button {
   pointer-events: none;
 }
 
-/* Editorial Lead Manifesto */
 .dark-lead {
   max-width: 900px;
   margin-bottom: clamp(92px, 9.5vw, 148px);
@@ -1327,6 +1566,7 @@ button {
 }
 
 .exp-role-meta {
+  font-family: var(--geist);
   font-size: 13.5px;
   color: var(--ink-white-soft);
   letter-spacing: -0.01em;
@@ -1385,6 +1625,7 @@ button {
   padding: 3px 9px;
   border: 1px solid rgba(255, 255, 255, 0.26);
   border-radius: 4px;
+  font-family: var(--geist);
   font-size: 11.5px;
   font-weight: 500;
   color: rgba(255, 255, 255, 0.84);
@@ -1450,23 +1691,27 @@ button {
   background: #1d1d1d;
 }
 
-.dark-transition-photo img {
+.dark-transition-photo img,
+.dark-transition-photo video {
   width: 100%;
   height: 100%;
   object-fit: cover;
   filter: contrast(1.04) saturate(0.9);
 }
 
-/* Image Scale-Down Scroll Reveal (Exact slQvIW_reveal: 1.04 -> 1 over 1.2s) */
-[data-img-reveal] img {
+/* Image Scale-Down Scroll Reveal (1.045 -> 1 over 1.2s) */
+[data-img-reveal] img,
+[data-img-reveal] video {
   transition: transform 1.2s var(--ease-expo);
 }
 
-[data-img-reveal="pending"] img {
+[data-img-reveal="pending"] img,
+[data-img-reveal="pending"] video {
   transform: scale(1.045);
 }
 
-[data-img-reveal="in"] img {
+[data-img-reveal="in"] img,
+[data-img-reveal="in"] video {
   transform: scale(1);
 }
 
@@ -1474,7 +1719,7 @@ button {
   transform: scale(1.025);
 }
 
-/* Case Studies Stack (Matches Somnia / v21 / Takeover 1:1) */
+/* Case Studies Stack */
 .case-studies {
   display: flex;
   flex-direction: column;
@@ -1517,7 +1762,8 @@ button {
   cursor: pointer;
 }
 
-.case-hero-media img {
+.case-hero-media img,
+.case-hero-media video {
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -1551,6 +1797,7 @@ button {
 .case-copy-label {
   display: block;
   margin-bottom: 10px;
+  font-family: var(--geist);
   font-size: 12.5px;
   font-weight: 500;
   color: var(--ink-white-muted);
@@ -1563,14 +1810,14 @@ button {
   color: rgba(255, 255, 255, 0.86);
 }
 
-/* Middle wide image + Bottom split matching ref-step-2.png (Somnia) */
 .case-mid-gallery {
   overflow: hidden;
   background: #1b1b1b;
   aspect-ratio: 16 / 9;
 }
 
-.case-mid-gallery img {
+.case-mid-gallery img,
+.case-mid-gallery video {
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -1589,7 +1836,8 @@ button {
   aspect-ratio: 4 / 3;
 }
 
-.case-bottom-photo img {
+.case-bottom-photo img,
+.case-bottom-photo video {
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -1601,7 +1849,6 @@ button {
   gap: 24px;
 }
 
-/* Exact Stacked 2-Col + Full-Row Metric Grid (ref-step-2.png) */
 .case-metrics {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1642,45 +1889,57 @@ button {
 }
 
 /* ==========================================================================
-   Section 03 — Expanding White Sheet Transition (67% -> 100%, zero text squish)
+   Section 03 — Expanding White Sheet (margin-top:-100vh, scale 0.5 -> 1)
+   + Horizontal Word Convergence (about-word)
    ========================================================================== */
 
 .white-bridge {
   position: relative;
-  z-index: 3;
+  z-index: 25;
   background: var(--bg-dark);
   padding-top: 28px;
+}
+
+html.has-morph .white-bridge {
+  margin-top: -100vh;
+  background: transparent;
+  padding-top: 0;
 }
 
 .white-sheet {
   background: var(--bg-light);
   color: var(--ink-black);
   width: 100%;
-  clip-path: inset(0 var(--sheet-inset, 0%) 0 var(--sheet-inset, 0%));
-  will-change: clip-path;
-  padding: clamp(88px, 10vw, 148px) var(--edge) clamp(64px, 7vw, 96px);
+  transform-origin: top center;
+  will-change: transform;
+  padding: clamp(96px, 11vw, 179px) var(--edge) clamp(64px, 7vw, 96px);
 }
 
 .statement-text {
-  margin: 0 auto clamp(60px, 7vw, 96px);
-  max-width: min(960px, 64vw);
+  margin: 0 0 clamp(60px, 7vw, 96px);
+  width: 100%;
+  overflow: hidden;
   font-family: var(--sans);
-  font-size: clamp(26px, 3.2vw, 46px);
-  font-weight: 600;
-  line-height: 1.15;
-  letter-spacing: -0.032em;
-  text-indent: clamp(0px, 11vw, 180px);
-  color: rgba(0, 0, 0, 0.26);
+  font-size: clamp(28px, calc((100vw - 56px) / 1672 * 58), 64px);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.03em;
+  color: rgba(0, 0, 0, 0.28);
 }
 
-.statement-text strong {
-  color: rgba(0, 0, 0, 0.26);
-  font-weight: 600;
-  transition: color 0.45s var(--ease-quart);
+.statement-spacer {
+  float: left;
+  width: 39.65%;
+  height: 1em;
 }
 
-.statement-text strong.is-lit,
-.no-js .statement-text strong {
+.about-word {
+  display: inline-block;
+  position: relative;
+  will-change: transform, opacity;
+}
+
+.about-word.is-strong {
   color: #000000;
 }
 
@@ -1770,6 +2029,7 @@ button {
   justify-content: space-between;
   align-items: center;
   margin-bottom: 14px;
+  font-family: var(--geist);
   font-size: 13px;
   color: rgba(0, 0, 0, 0.44);
 }
@@ -1824,7 +2084,8 @@ button {
 
 .spotlight-meta span {
   display: block;
-  font-size: 14.5px;
+  font-family: var(--geist);
+  font-size: 14px;
   color: rgba(0, 0, 0, 0.45);
 }
 
@@ -1843,12 +2104,12 @@ button {
 }
 
 /* ==========================================================================
-   Section 04 — Three Pillars / How I Work (#FFFFFF)
+   Section 04 — Three Pillars / How I Work (#FFFFFF, Ambient Ken Burns Motion)
    ========================================================================== */
 
 .process-section {
   position: relative;
-  z-index: 3;
+  z-index: 26;
   background: var(--bg-light);
   color: var(--ink-black);
   padding: clamp(72px, 8vw, 128px) var(--edge) clamp(84px, 9vw, 130px);
@@ -1887,10 +2148,16 @@ button {
   aspect-ratio: 16 / 10;
 }
 
-.step-photo img {
+.step-photo img,
+.step-photo video {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  will-change: transform;
+}
+
+.step-photo[data-img-reveal="in"] img {
+  animation: kbDriftB 20s ease-in-out infinite alternate;
 }
 
 .step-side {
@@ -1936,6 +2203,7 @@ button {
   padding: 5px 10px;
   border: 1px solid rgba(0, 0, 0, 0.16);
   border-radius: 4px;
+  font-family: var(--geist);
   font-size: 12px;
   font-weight: 500;
   color: #000000;
@@ -1985,10 +2253,12 @@ button {
   background: #e2e2e2;
 }
 
-.step-card-media img {
+.step-card-media img,
+.step-card-media video {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  will-change: transform;
 }
 
 .step-card-media.aspect-contain img {
@@ -1997,6 +2267,18 @@ button {
   width: calc(100% - 28px);
   height: calc(100% - 28px);
   object-fit: contain;
+}
+
+.step-card:nth-child(1) .step-card-media[data-img-reveal="in"] img {
+  animation: kbDriftA 17s ease-in-out infinite alternate;
+}
+
+.step-card:nth-child(2) .step-card-media[data-img-reveal="in"] img {
+  animation: kbDriftC 21s ease-in-out infinite alternate;
+}
+
+.step-card:nth-child(3) .step-card-media[data-img-reveal="in"] img {
+  animation: kbGentle 19s ease-in-out infinite alternate;
 }
 
 .step-card h4 {
@@ -2016,12 +2298,12 @@ button {
 }
 
 /* ==========================================================================
-   Section 05 — FAQ & Quick CV Access (Unified 31% / 1fr Grid Spine — ref-step-5)
+   Section 05 — FAQ & Quick CV Access (Unified 31% / 1fr Grid Spine)
    ========================================================================== */
 
 .faq-section {
   position: relative;
-  z-index: 3;
+  z-index: 26;
   background: var(--bg-light);
   color: var(--ink-black);
   padding: clamp(56px, 6vw, 96px) var(--edge) clamp(40px, 5vw, 68px);
@@ -2110,6 +2392,7 @@ button {
 }
 
 .faq-quick-label {
+  font-family: var(--geist);
   font-size: 13px;
   font-weight: 600;
   letter-spacing: -0.015em;
@@ -2162,6 +2445,7 @@ button {
   align-items: center;
   max-width: 148px;
   margin-bottom: 10px;
+  font-family: var(--geist);
   font-size: 12.5px;
   color: rgba(0, 0, 0, 0.45);
 }
@@ -2221,7 +2505,7 @@ button {
 }
 
 .faq-item.is-open {
-  background: #f4f4f4;
+  background: var(--bg-soft);
 }
 
 .faq-q-btn {
@@ -2280,13 +2564,13 @@ button {
 }
 
 /* ==========================================================================
-   Section 06 — Scroll-Scrubbed Typographic Scramble Wall (#FFFFFF)
+   Section 06 — WebGL2 Glyph-Atlas Scramble & Halftone Wall (#FFFFFF)
    ========================================================================== */
 
 .scramble-stage {
   position: relative;
-  z-index: 3;
-  height: 195vh;
+  z-index: 26;
+  height: 250vh;
   background: var(--bg-light);
 }
 
@@ -2294,79 +2578,29 @@ button {
   position: sticky;
   top: 0;
   height: 100vh;
+  width: 100%;
   overflow: hidden;
-  display: grid;
-  place-items: center;
-  padding: 96px var(--edge) 36px;
   background: var(--bg-light);
 }
 
-.scramble-columns {
-  position: absolute;
-  inset: 148px var(--edge) 24px;
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 24px;
-  align-content: start;
-  pointer-events: none;
-  opacity: 0;
-  will-change: opacity;
-}
-
-.scramble-col {
-  font-family: var(--sans);
-  font-size: 12.5px;
-  line-height: 1.5;
-  letter-spacing: -0.01em;
-  color: rgba(0, 0, 0, 0.42);
-  white-space: pre-line;
-  word-break: break-word;
-}
-
-.scramble-col.is-ascii {
-  font-family: var(--mono);
-  font-size: 11px;
-  line-height: 1.45;
-  color: rgba(0, 0, 0, 0.46);
-}
-
-.scramble-anchor {
-  position: relative;
-  z-index: 4;
-  margin: 0;
-  padding: 10px 18px;
-  background: rgba(255, 255, 255, 0.9);
-  font-family: var(--sans);
-  font-size: clamp(22px, 2.2vw, 31px);
-  font-weight: 600;
-  letter-spacing: -0.03em;
-  color: #000000;
-  text-align: center;
-  transition: color 0.4s ease, opacity 0.35s ease;
-}
-
-.scramble-anchor.is-blue {
-  color: var(--accent-blue);
-}
-
-.scramble-anchor .sa-ch {
-  display: inline-block;
-  white-space: pre;
-  transition: opacity 0.25s ease, filter 0.25s ease;
+.scramble-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
 /* ==========================================================================
-   Section 07 — Full-Bleed Dark Photo Curtain CTA
+   Section 07 — Full-Bleed Dark Photo Curtain CTA (Ambient Ken Burns Motion)
    ========================================================================== */
 
 .closing-cta {
   position: relative;
-  z-index: 4;
+  z-index: 28;
   min-height: 92vh;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 156px var(--edge) 34px;
+  padding: 162px var(--edge) 34px;
   color: #ffffff;
   background: #0d0d0d;
   overflow: hidden;
@@ -2376,14 +2610,20 @@ button {
   position: absolute;
   inset: 0;
   z-index: 0;
+  overflow: hidden;
 }
 
-.closing-bg img {
+.closing-bg img,
+.closing-bg video {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  filter: brightness(0.42) contrast(1.06) saturate(0.82);
-  transform: scale(1.03);
+  filter: brightness(0.42) contrast(1.06) saturate(0.84);
+  will-change: transform;
+}
+
+.closing-bg img {
+  animation: kbDriftB 24s ease-in-out infinite alternate;
 }
 
 .closing-gridlines {
@@ -2408,9 +2648,10 @@ button {
   align-items: flex-start;
   flex-wrap: wrap;
   gap: 12px 24px;
-  font-size: 13.5px;
+  font-family: var(--geist);
+  font-size: 14px;
   font-weight: 600;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.02em;
 }
 
 .closing-clock {
@@ -2489,7 +2730,7 @@ button {
 
 .site-footer {
   position: relative;
-  z-index: 4;
+  z-index: 28;
   background: var(--bg-footer);
   color: #ffffff;
   padding: clamp(44px, 5vw, 68px) var(--edge) clamp(28px, 3vw, 44px);
@@ -2599,15 +2840,15 @@ button {
 }
 
 /* ==========================================================================
-   Right Slide-Over Contact & Full CV Drawer (Matches Baseline 520px Sheet)
+   Right Slide-Over Contact & Full CV Drawer (Matches Baseline min(774px, 100vw))
    ========================================================================== */
 
 .drawer-backdrop {
   position: fixed;
   inset: 0;
   z-index: 800;
-  background: rgba(0, 0, 0, 0.36);
-  backdrop-filter: blur(4px);
+  background: rgba(0, 0, 0, 0.38);
+  backdrop-filter: blur(5px);
   opacity: 0;
   visibility: hidden;
   transition: opacity 0.28s var(--ease-expo), visibility 0.28s ease;
@@ -2624,7 +2865,7 @@ button {
   right: 0;
   bottom: 0;
   z-index: 810;
-  width: min(520px, 100vw);
+  width: min(774px, 100vw);
   background: #ffffff;
   color: #000000;
   display: flex;
@@ -2636,31 +2877,43 @@ button {
 
 .contact-drawer.is-open {
   transform: translateX(0);
-  box-shadow: -24px 0 64px rgba(0, 0, 0, 0.22);
+  box-shadow: -28px 0 72px rgba(0, 0, 0, 0.22);
 }
 
 .drawer-head {
   display: flex;
   justify-content: space-between;
-  align-items: center;
-  padding: 24px 28px;
+  align-items: flex-start;
+  gap: 20px;
+  padding: 32px 44px 24px;
   border-bottom: 1px solid var(--line-dark);
 }
 
 .drawer-title {
   margin: 0;
   font-family: var(--tight);
-  font-size: 24px;
+  font-size: clamp(26px, 2.3vw, 34px);
   font-weight: 600;
+  line-height: 1.05;
   letter-spacing: -0.03em;
 }
 
+.drawer-sub {
+  margin: 8px 0 0;
+  font-size: 14.5px;
+  line-height: 1.45;
+  color: var(--ink-muted);
+  max-width: 480px;
+}
+
 .drawer-close {
-  width: 34px;
-  height: 34px;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
   display: grid;
   place-items: center;
   border: 1px solid var(--line-dark);
+  border-radius: 50%;
   background: transparent;
   color: #000000;
   font-size: 18px;
@@ -2676,31 +2929,36 @@ button {
 .drawer-body {
   flex: 1;
   overflow-y: auto;
-  padding: 24px 28px 34px;
+  padding: 28px 44px 44px;
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 26px;
 }
 
 .drawer-cv-box {
-  padding: 18px;
+  padding: 20px 22px;
   background: var(--bg-soft);
   border: 1px solid var(--line-dark);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 20px;
 }
 
 .drawer-cv-kicker {
   display: block;
+  width: 100%;
   font-family: var(--mono);
   font-size: 11px;
   color: var(--ink-muted);
-  margin-bottom: 6px;
+  margin-bottom: -8px;
 }
 
 .drawer-cv-box strong {
-  display: block;
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 600;
-  margin-bottom: 12px;
+  letter-spacing: -0.02em;
 }
 
 .drawer-cv-actions {
@@ -2712,10 +2970,11 @@ button {
 .drawer-direct {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px 18px;
-  padding-bottom: 18px;
+  gap: 10px 22px;
+  padding-bottom: 20px;
   border-bottom: 1px solid var(--line-dark);
-  font-size: 13.5px;
+  font-family: var(--geist);
+  font-size: 14px;
 }
 
 .drawer-direct a,
@@ -2731,22 +2990,23 @@ button {
 .drawer-form {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 18px;
 }
 
 .drawer-topics {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 8px;
 }
 
 .topic-chip {
-  padding: 5px 10px;
+  padding: 6px 12px;
   border: 1px solid rgba(0, 0, 0, 0.18);
   border-radius: 4px;
   background: #ffffff;
   color: rgba(0, 0, 0, 0.72);
-  font-size: 12px;
+  font-family: var(--geist);
+  font-size: 12.5px;
   font-weight: 500;
   cursor: pointer;
   transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
@@ -2757,6 +3017,12 @@ button {
   background: #131313;
   border-color: #131313;
   color: #ffffff;
+}
+
+.drawer-field-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
 }
 
 .drawer-field {
@@ -2776,12 +3042,12 @@ button {
 .drawer-field input,
 .drawer-field textarea {
   width: 100%;
-  padding: 11px 12px;
+  padding: 12px 14px;
   border: 1px solid rgba(0, 0, 0, 0.2);
   border-radius: 0;
   background: #ffffff;
   color: #000000;
-  font-size: 14px;
+  font-size: 14.5px;
   outline: none;
   resize: vertical;
   transition: border-color 0.2s ease;
@@ -2795,13 +3061,13 @@ button {
 .drawer-form-foot {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 16px;
   flex-wrap: wrap;
 }
 
 .form-status {
   margin: 0;
-  font-size: 13px;
+  font-size: 13.5px;
   color: #131313;
 }
 
@@ -2940,6 +3206,7 @@ button {
   width: 34px;
   height: 34px;
   border: 1px solid var(--line-dark);
+  border-radius: 50%;
   background: #ffffff;
   color: #000000;
   font-size: 18px;
@@ -3070,9 +3337,18 @@ button {
     display: flex;
   }
 
+  html.has-morph .hero-shell {
+    height: auto;
+  }
+
+  .hero-clip {
+    display: none !important;
+  }
+
   .hero {
     display: flex;
     flex-direction: column;
+    height: auto !important;
     min-height: 0;
     padding: 96px 16px 28px;
     gap: 28px;
@@ -3091,7 +3367,7 @@ button {
   }
 
   .hero-headline {
-    font-size: clamp(34px, 9.4vw, 48px);
+    font-size: clamp(32px, 9vw, 46px);
     line-height: 0.96;
   }
 
@@ -3140,6 +3416,10 @@ button {
   }
 
   /* Dark Stage */
+  html.has-morph .dark-stage {
+    margin-top: 0;
+  }
+
   .dark-stage {
     grid-template-columns: 1fr;
   }
@@ -3172,6 +3452,7 @@ button {
     display: block !important;
   }
 
+  html.has-morph .dark-stream,
   .dark-stream {
     padding: 44px 16px 72px;
   }
@@ -3210,14 +3491,21 @@ button {
   }
 
   /* White Bridge & Statement */
+  html.has-morph .white-bridge {
+    margin-top: 0;
+    background: var(--bg-dark);
+  }
+
   .white-sheet {
-    clip-path: none !important;
+    transform: none !important;
     padding: 56px 16px 48px;
   }
 
+  .statement-spacer {
+    display: none;
+  }
+
   .statement-text {
-    max-width: 100%;
-    text-indent: 0;
     font-size: clamp(24px, 6.8vw, 34px);
   }
 
@@ -3269,16 +3557,7 @@ button {
 
   /* Scramble Wall */
   .scramble-stage {
-    height: 150vh;
-  }
-
-  .scramble-columns {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 16px;
-  }
-
-  .scramble-col:nth-child(n + 3) {
-    display: none;
+    height: 185vh;
   }
 
   /* Closing CTA */
@@ -3310,6 +3589,19 @@ button {
     align-items: flex-start;
   }
 
+  /* Drawer & Lightbox Mobile */
+  .drawer-head {
+    padding: 22px 20px 18px;
+  }
+
+  .drawer-body {
+    padding: 20px 20px 32px;
+  }
+
+  .drawer-field-row {
+    grid-template-columns: 1fr;
+  }
+
   .lightbox-card {
     grid-template-columns: 1fr;
   }
@@ -3332,13 +3624,20 @@ button {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
-  .grain-overlay::before,
+  .grain-canvas,
   .org-marquee-track,
-  .stat-auto-bar {
+  .stat-auto-bar,
+  .hero-reel-slide img,
+  .step-photo img,
+  .step-card-media img,
+  .closing-bg img {
     animation: none !important;
   }
   .btn-layer-reveal .btn-text,
   .btn-layer-reveal .btn-arrow {
     transform: none !important;
+  }
+  .diff-cursor {
+    display: none !important;
   }
 }

@@ -18,7 +18,107 @@
   const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
 
   /* ========================================================================
-     Dual-Layer Center-Out Clip-Path Button System (Exact Baseline .UwedmG)
+     Media Slot Renderer (Supports Static WebP Today & Drop-In MP4/WebM Later)
+     ======================================================================== */
+  const renderMedia = (media, extraAttrs = '') => {
+    const pos = esc(media.pos || 'center');
+    const videoSrc = media.video || (/\.(mp4|webm)(\?|$)/i.test(media.src || '') ? media.src : '');
+    if (videoSrc) {
+      const poster = media.poster || (media.video && media.src ? media.src : '');
+      return (
+        `<video src="${esc(videoSrc)}"${poster ? ` poster="${esc(poster)}"` : ''} ` +
+        `autoplay loop muted playsinline preload="metadata" style="object-position:${pos}"${extraAttrs}></video>`
+      );
+    }
+    return `<img src="${esc(media.src)}" alt="${esc(media.alt || '')}" style="object-position:${pos}"${extraAttrs}>`;
+  };
+
+  /* ========================================================================
+     1024x1024 Canvas 2D Procedural Film Grain (Exact Baseline i9vEpq)
+     ======================================================================== */
+  const initFilmGrain = () => {
+    const canvas = $('#grain-canvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    const build = () => {
+      canvas.width = 1024;
+      canvas.height = 1024;
+      const img = ctx.createImageData(1024, 1024);
+      const d = img.data;
+      for (let i = 0; i < d.length; i += 4) {
+        const v = (Math.random() * 255) | 0;
+        d[i] = v;
+        d[i + 1] = v;
+        d[i + 2] = v;
+        d[i + 3] = 6;
+      }
+      ctx.putImageData(img, 0, 0);
+    };
+    if ('requestIdleCallback' in window) {
+      requestIdleCallback(build, { timeout: 600 });
+    } else {
+      setTimeout(build, 60);
+    }
+  };
+  initFilmGrain();
+
+  /* ========================================================================
+     Fixed 42x42px Difference-Blend Custom Cursor (Desktop Fine Pointer Only)
+     ======================================================================== */
+  const initDiffCursor = () => {
+    if (reducedMotion || !matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    const cursorEl = $('#diff-cursor');
+    const labelEl = $('#diff-cursor-label');
+    if (!cursorEl || !labelEl) return;
+
+    let tx = -100;
+    let ty = -100;
+    let cx = -100;
+    let cy = -100;
+    let moving = false;
+
+    const tick = () => {
+      cx += (tx - cx) * 0.22;
+      cy += (ty - cy) * 0.22;
+      cursorEl.style.transform = `translate3d(${cx.toFixed(1)}px, ${cy.toFixed(1)}px, 0)`;
+      if (Math.abs(tx - cx) > 0.2 || Math.abs(ty - cy) > 0.2) {
+        requestAnimationFrame(tick);
+      } else {
+        moving = false;
+      }
+    };
+
+    document.addEventListener('pointermove', e => {
+      if (e.pointerType !== 'mouse') return;
+      tx = e.clientX;
+      ty = e.clientY;
+      if (cx < -50) {
+        cx = tx;
+        cy = ty;
+      }
+      const target = e.target instanceof Element ? e.target.closest('[data-cursor]') : null;
+      if (target) {
+        const lbl = target.getAttribute('data-cursor') || 'inspect';
+        if (labelEl.textContent !== lbl) labelEl.textContent = lbl;
+        cursorEl.classList.add('is-visible', 'is-active');
+      } else {
+        cursorEl.classList.remove('is-visible', 'is-active');
+      }
+      if (!moving) {
+        moving = true;
+        requestAnimationFrame(tick);
+      }
+    }, { passive: true });
+
+    document.addEventListener('pointerleave', () => {
+      cursorEl.classList.remove('is-visible', 'is-active');
+    });
+  };
+  initDiffCursor();
+
+  /* ========================================================================
+     Dual-Layer Center-Out Clip-Path Button System (+ Inline Collapsible Span)
      ======================================================================== */
   const btnIconSvg = icon => {
     if (icon === 'down') {
@@ -28,13 +128,24 @@
     return '<svg class="btn-arrow" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 8.5 8.5 1.5M2.5 1.5h6v6"/></svg>';
   };
 
-  const buildButtonStack = (label, icon = 'diag') => {
+  const formatBtnText = (label, collapsePart = '') => {
+    if (collapsePart && label.includes(collapsePart)) {
+      const idx = label.indexOf(collapsePart);
+      const before = esc(label.slice(0, idx));
+      const mid = esc(collapsePart);
+      const after = esc(label.slice(idx + collapsePart.length));
+      return `${before}<span class="cta-collapse">${mid}</span>${after}`;
+    }
+    return esc(label);
+  };
+
+  const buildButtonStack = (label, icon = 'diag', collapsePart = '') => {
     const svg = btnIconSvg(icon);
-    const safe = esc(label);
+    const formatted = formatBtnText(label, collapsePart);
     return (
       `<span class="btn-stack">` +
-      `<span class="btn-layer-base"><span class="btn-text">${safe}</span>${svg}</span>` +
-      `<span class="btn-layer-reveal" aria-hidden="true"><span class="btn-text">${safe}</span>${svg}</span>` +
+      `<span class="btn-layer-base"><span class="btn-text">${formatted}</span>${svg}</span>` +
+      `<span class="btn-layer-reveal" aria-hidden="true"><span class="btn-text">${formatted}</span>${svg}</span>` +
       `</span>`
     );
   };
@@ -42,7 +153,11 @@
   const upgradeButtons = (scope = document) => {
     $$('.btn[data-btn-label]', scope).forEach(btn => {
       if (btn.dataset.btnUpgraded === '1') return;
-      btn.innerHTML = buildButtonStack(btn.dataset.btnLabel, btn.dataset.btnIcon || 'diag');
+      btn.innerHTML = buildButtonStack(
+        btn.dataset.btnLabel,
+        btn.dataset.btnIcon || 'diag',
+        btn.dataset.btnCollapse || ''
+      );
       btn.dataset.btnUpgraded = '1';
     });
   };
@@ -52,13 +167,11 @@
     const useIcon = icon ?? btn.dataset.btnIcon ?? 'diag';
     btn.dataset.btnLabel = label;
     btn.dataset.btnIcon = useIcon;
-    btn.innerHTML = buildButtonStack(label, useIcon);
+    btn.innerHTML = buildButtonStack(label, useIcon, btn.dataset.btnCollapse || '');
     btn.dataset.btnUpgraded = '1';
   };
 
-  /* ========================================================================
-     Lenis Inertial Smooth Scroll (Exact Baseline Motion Feel)
-     ======================================================================== */
+  /* Lenis Smooth Scroll Handle + Overlay Scroll Lock ----------------- */
   let lenis = null;
   let rafQueued = false;
 
@@ -146,7 +259,7 @@
     ).join('');
   }
 
-  /* Hero Showcase Media Reel ----------------------------------------- */
+  /* Hero Showcase Media Reel (Ambient Ken Burns + Click-to-Advance) -- */
   const heroReel = $('#hero-reel');
   let reelIndex = 0;
   let reelTimer = 0;
@@ -154,7 +267,7 @@
     heroReel.innerHTML =
       DATA.hero.reel.map((slide, i) =>
         `<div class="hero-reel-slide${i === 0 ? ' is-active' : ''}" data-reel-idx="${i}">` +
-        `<img src="${esc(slide.src)}" alt="${esc(slide.alt)}" style="object-position:${esc(slide.pos || 'center')}"${i === 0 ? ' fetchpriority="high"' : ' loading="lazy" decoding="async"'}>` +
+        renderMedia(slide, i === 0 ? ' fetchpriority="high"' : ' loading="lazy" decoding="async"') +
         `</div>`
       ).join('') +
       `<div class="hero-reel-hud">` +
@@ -176,25 +289,53 @@
 
     const restartReel = () => {
       clearInterval(reelTimer);
-      if (!reducedMotion) reelTimer = setInterval(() => setReel(reelIndex + 1), 3600);
+      if (!reducedMotion) reelTimer = setInterval(() => setReel(reelIndex + 1), 4200);
     };
 
-    dots.forEach(dot => dot.addEventListener('click', () => {
+    dots.forEach(dot => dot.addEventListener('click', e => {
+      e.stopPropagation();
       setReel(Number(dot.dataset.dot));
       restartReel();
     }));
+
+    heroReel.addEventListener('click', () => {
+      setReel(reelIndex + 1);
+      restartReel();
+    });
 
     heroReel.addEventListener('mouseenter', () => clearInterval(reelTimer));
     heroReel.addEventListener('mouseleave', restartReel);
     restartReel();
   }
 
-  /* 2. Hydrate Dark Obsidian Stage ----------------------------------- */
+  /* 2. Hydrate Dark Obsidian Stage & Morph Preview Clone ------------- */
+  const morphRailPrev = $('#morph-rail-preview');
+  const morphKpiPrev = $('#morph-kpi-preview');
+  const morphLeadPrev = $('#morph-lead-preview');
+
+  if (morphRailPrev) {
+    morphRailPrev.innerHTML =
+      `<p class="rail-middle-title">${esc(DATA.darkSection.railIntroStrong)}</p>` +
+      DATA.darkSection.railIntroBody.map(p => `<p>${esc(p)}</p>`).join('');
+  }
+  if (morphKpiPrev && DATA.darkSection.railKpis.length) {
+    const k0 = DATA.darkSection.railKpis[0];
+    morphKpiPrev.innerHTML =
+      `<div class="rail-controls"><div class="rail-arrows"><span>←</span><span>→</span></div><span>1/${DATA.darkSection.railKpis.length}</span></div>` +
+      `<div class="rail-kpi-row"><span class="rail-kpi-num">${esc(k0.value)}</span><p class="rail-kpi-desc">${esc(k0.label)}</p></div>` +
+      `<div class="rail-progress-track"><div class="rail-progress-fill" style="transform:scaleX(0.35)"></div></div>`;
+  }
+  if (morphLeadPrev) {
+    morphLeadPrev.innerHTML =
+      `<p class="dark-lead-strong">${esc(DATA.darkSection.leadStrong)}</p>` +
+      `<p class="dark-lead-muted">${esc(DATA.darkSection.leadMuted)}</p>`;
+  }
+
   const darkLead = $('#dark-lead');
   if (darkLead) {
     darkLead.innerHTML =
-      `<p class="dark-lead-strong reveal">${esc(DATA.darkSection.leadStrong)}</p>` +
-      `<p class="dark-lead-muted reveal">${esc(DATA.darkSection.leadMuted)}</p>`;
+      `<p class="dark-lead-strong">${esc(DATA.darkSection.leadStrong)}</p>` +
+      `<p class="dark-lead-muted">${esc(DATA.darkSection.leadMuted)}</p>`;
   }
 
   const expHeading = $('#exp-heading');
@@ -225,6 +366,7 @@
           other.classList.toggle('is-open', open);
           $('.exp-trigger', other)?.setAttribute('aria-expanded', String(open));
         });
+        if (window.ScrollTrigger) setTimeout(() => window.ScrollTrigger.refresh(), 460);
       });
     });
   }
@@ -237,7 +379,7 @@
       `<h2 class="dark-transition-title reveal">${esc(DATA.darkSection.transitionTitle)}</h2>` +
       `<p class="dark-transition-note reveal">${esc(DATA.darkSection.transitionNote)}</p>` +
       `</div>` +
-      `<div class="dark-transition-photo reveal" data-img-reveal="${imgRevealInit}"><img src="${esc(tp.src)}" alt="${esc(tp.alt)}" style="object-position:${esc(tp.pos)}" decoding="async"></div>`;
+      `<div class="dark-transition-photo reveal" data-img-reveal="${imgRevealInit}">${renderMedia(tp, ' decoding="async"')}</div>`;
   }
 
   const caseContainer = $('#work');
@@ -249,6 +391,7 @@
       const actionTag = cs.actionLightbox ? 'button' : 'a';
       const heroCls = cs.heroMedia.contain ? 'case-hero-media is-contain js-open-lightbox' : 'case-hero-media';
       const heroRole = cs.heroMedia.contain ? ' role="button" tabindex="0" aria-label="Inspect full visual study"' : '';
+      const cursorTag = cs.actionLightbox ? 'inspect' : (cs.actionHref?.startsWith('http') ? 'open' : 'view');
       const midImg = cs.gallery[0];
       const botImg = cs.gallery[1];
 
@@ -259,7 +402,7 @@
         `<${actionTag} ${actionAttr}>${esc(cs.actionLabel)}</${actionTag}>` +
         `</div>` +
         `<div class="case-top-row">` +
-        `<div class="${heroCls}" data-img-reveal="${imgRevealInit}"${heroRole}><img src="${esc(cs.heroMedia.src)}" alt="${esc(cs.heroMedia.alt)}" style="object-position:${esc(cs.heroMedia.pos || 'center')}" decoding="async"></div>` +
+        `<div class="${heroCls}" data-img-reveal="${imgRevealInit}" data-cursor="${cursorTag}"${heroRole}>${renderMedia(cs.heroMedia, ' decoding="async"')}</div>` +
         `<div class="case-side-col">` +
         `<div class="case-tags">${cs.tags.map(t => `<span class="pill-outline-dark">${esc(t)}</span>`).join('')}</div>` +
         `<div class="case-copy-block">` +
@@ -267,11 +410,11 @@
         `<p class="case-copy-text">${esc(cs.challengeText)}</p>` +
         `</div></div></div>` +
         (midImg
-          ? `<div class="case-mid-gallery" data-img-reveal="${imgRevealInit}"><img src="${esc(midImg.src)}" alt="${esc(midImg.alt)}" style="object-position:${esc(midImg.pos || 'center')}" decoding="async"></div>`
+          ? `<div class="case-mid-gallery" data-img-reveal="${imgRevealInit}" data-cursor="${cursorTag}">${renderMedia(midImg, ' decoding="async"')}</div>`
           : '') +
         `<div class="case-bottom-split">` +
         (botImg
-          ? `<div class="case-bottom-photo" data-img-reveal="${imgRevealInit}"><img src="${esc(botImg.src)}" alt="${esc(botImg.alt)}" style="object-position:${esc(botImg.pos || 'center')}" decoding="async"></div>`
+          ? `<div class="case-bottom-photo" data-img-reveal="${imgRevealInit}" data-cursor="${cursorTag}">${renderMedia(botImg, ' decoding="async"')}</div>`
           : '') +
         `<div class="case-result-col">` +
         `<div class="case-copy-block"><span class="case-copy-label">${esc(cs.resultLabel)}</span><p class="case-copy-text">${esc(cs.resultText)}</p></div>` +
@@ -384,8 +527,7 @@
         }
       }
       if (railCaseProgress) {
-        const clamped = clamp(casePct, 0.12, 1);
-        railCaseProgress.style.transform = `scaleX(${clamped.toFixed(4)})`;
+        railCaseProgress.style.transform = `scaleX(${clamp(casePct, 0.12, 1).toFixed(4)})`;
       }
     }
   };
@@ -398,14 +540,22 @@
     }
   });
 
-  /* 3. Hydrate Statement, Marquee & 6s Auto-Advancing Spotlight ------ */
+  /* 3. Hydrate Statement (Word-Wrapped for Horizontal Convergence) --- */
   const statementEl = $('#statement-text');
-  let statementStrongs = [];
   if (statementEl) {
-    statementEl.innerHTML = DATA.statementSection.segments.map(seg =>
-      seg.bold ? `<strong${reducedMotion ? ' class="is-lit"' : ''}>${esc(seg.text)}</strong>` : esc(seg.text)
-    ).join('');
-    statementStrongs = $$('strong', statementEl);
+    const wordTokens = [];
+    DATA.statementSection.segments.forEach(seg => {
+      const parts = seg.text.split(/(\s+)/);
+      parts.forEach(part => {
+        if (!part) return;
+        if (/^\s+$/.test(part)) {
+          wordTokens.push(' ');
+        } else {
+          wordTokens.push(`<span class="about-word${seg.bold ? ' is-strong' : ''}">${esc(part)}</span>`);
+        }
+      });
+    });
+    statementEl.innerHTML = `<span class="statement-spacer" aria-hidden="true"></span>${wordTokens.join('')}`;
   }
 
   const marqueeTrack = $('#org-marquee-track');
@@ -470,8 +620,9 @@
           `<div class="step-two-head"><h3 class="step-title">${esc(step.title)}</h3><p class="step-desc">${esc(step.description)}</p></div>` +
           `<div class="step-cards-grid">${step.cards.map(c =>
             `<div class="step-card">` +
-            `<div class="step-card-media aspect-${esc(c.aspect)}" data-img-reveal="${imgRevealInit}"><img src="${esc(c.image)}" alt="${esc(c.imageAlt)}" decoding="async"></div>` +
-            `<h4>${esc(c.title)}</h4><p>${esc(c.description)}</p></div>`
+            `<div class="step-card-media aspect-${esc(c.aspect)}" data-img-reveal="${imgRevealInit}" data-cursor="explore">` +
+            renderMedia({ src: c.image, alt: c.imageAlt, video: c.video, pos: c.imagePos }, ' decoding="async"') +
+            `</div><h4>${esc(c.title)}</h4><p>${esc(c.description)}</p></div>`
           ).join('')}</div>` +
           `<div class="step-footer-row"><div class="step-pills">${step.pills.map(p => `<span class="pill-outline-light">${esc(p)}</span>`).join('')}</div><span class="step-ghost-num" aria-hidden="true">${esc(step.number)}</span></div>` +
           `</article>`
@@ -479,8 +630,9 @@
       }
       return (
         `<article class="step-block reveal"><div class="step-split">` +
-        `<div class="step-photo" data-img-reveal="${imgRevealInit}"><img src="${esc(step.image)}" alt="${esc(step.imageAlt)}" style="object-position:${esc(step.imagePos || 'center')}" decoding="async"></div>` +
-        `<div class="step-side">` +
+        `<div class="step-photo" data-img-reveal="${imgRevealInit}" data-cursor="explore">` +
+        renderMedia({ src: step.image, alt: step.imageAlt, video: step.video, pos: step.imagePos }, ' decoding="async"') +
+        `</div><div class="step-side">` +
         `<div><h3 class="step-title">${esc(step.title)}</h3><p class="step-desc">${esc(step.description)}</p></div>` +
         `<div class="step-footer-row"><div class="step-pills">${step.pills.map(p => `<span class="pill-outline-light">${esc(p)}</span>`).join('')}</div><span class="step-ghost-num" aria-hidden="true">${esc(step.number)}</span></div>` +
         `</div></div></article>`
@@ -556,93 +708,46 @@
   }
   renderFaqItems(activeFaqCategory);
 
-  /* 6. Hydrate & Scrub Typographic Scramble Wall --------------------- */
+  /* 6. Hydrate Original WebGL2 Glyph-Atlas Scramble Wall ------------- */
   const scrambleStage = $('#scramble-stage');
-  const scrambleColumnsEl = $('#scramble-columns');
-  const scrambleAnchor = $('#scramble-anchor');
-  const ASCII_GLYPHS = '@#%*=+:;.,-';
-  const colSources = DATA.scrambleWall.columns;
-  let colNodes = [];
-  let colThresholds = [];
-  let anchorChars = [];
+  const scrambleCanvas = $('#scramble-canvas');
+  const scrambleSr = $('#scramble-sr');
 
-  if (scrambleAnchor) {
-    const anchorText = DATA.scrambleWall.anchorLine;
-    scrambleAnchor.setAttribute('aria-label', anchorText);
-    scrambleAnchor.innerHTML = [...anchorText].map(ch =>
-      `<span class="sa-ch" aria-hidden="true">${esc(ch)}</span>`
-    ).join('');
-    anchorChars = $$('.sa-ch', scrambleAnchor);
-    if (reducedMotion) {
-      scrambleAnchor.classList.add('is-blue');
-    }
+  if (scrambleSr) {
+    scrambleSr.innerHTML =
+      `<h2>${esc(DATA.scrambleWall.anchorLine)}</h2>` +
+      DATA.scrambleWall.columns.map(col => `<p>${esc(col)}</p>`).join('');
   }
 
-  if (scrambleColumnsEl) {
-    scrambleColumnsEl.innerHTML = colSources.map(text => `<div class="scramble-col">${esc(text)}</div>`).join('');
-    colNodes = $$('.scramble-col', scrambleColumnsEl);
-    colThresholds = colSources.map((txt, ci) =>
-      [...txt].map((ch, idx) => {
-        const hash = Math.abs(Math.sin((ci + 1) * 127.1 + (idx + 1) * 311.7) * 43758.5453) % 1;
-        return { ch, t: hash, glyph: ASCII_GLYPHS[(idx + ci * 3) % ASCII_GLYPHS.length] };
-      })
-    );
-    if (reducedMotion) {
-      scrambleColumnsEl.style.opacity = '0.35';
-    }
+  let scrambleRenderer = null;
+  if (scrambleCanvas && typeof window.createWebGLScramble === 'function') {
+    scrambleRenderer = window.createWebGLScramble(scrambleCanvas, {
+      columns: DATA.scrambleWall.columns,
+      anchorLine: DATA.scrambleWall.anchorLine,
+      photoSrc: 'assets/km/ARCH.webp',
+      reducedMotion
+    });
   }
 
-  let lastScrambleBucket = -1;
   const updateScrambleWall = () => {
-    if (!scrambleStage || !scrambleColumnsEl || reducedMotion) return;
+    if (!scrambleStage || !scrambleRenderer) return;
     const rect = scrambleStage.getBoundingClientRect();
+    if (rect.bottom < -220 || rect.top > innerHeight + 220) return;
     const scrollable = Math.max(1, scrambleStage.offsetHeight - innerHeight);
     const p = clamp(-rect.top / scrollable, 0, 1);
-
-    // Letter-by-letter clarity reveal as scramble section enters, flipping to electric cobalt #1d56f0
-    const enterP = clamp((innerHeight * 0.9 - rect.top) / (innerHeight * 0.72), 0, 1);
-    if (anchorChars.length) {
-      const len = anchorChars.length;
-      for (let i = 0; i < len; i++) {
-        const cp = clamp(enterP * 1.35 - (i / len) * 0.55, 0, 1);
-        const span = anchorChars[i];
-        span.style.opacity = (0.14 + cp * 0.86).toFixed(2);
-        span.style.filter = cp > 0.96 ? 'none' : `blur(${((1 - cp) * 3).toFixed(2)}px)`;
-      }
-    }
-    if (scrambleAnchor) {
-      scrambleAnchor.classList.toggle('is-blue', enterP > 0.74 || p > 0.04);
-      scrambleAnchor.style.opacity = p > 0.78 ? String(clamp(1 - (p - 0.78) / 0.18, 0, 1).toFixed(2)) : '1';
-    }
-
-    // Phase 2 (0.16 -> 0.50): fade in 5 text columns; Phase 3 (0.50 -> 0.96): monochrome ASCII scramble
-    const colOpacity = p < 0.16 ? 0 : Math.min(0.82, ((p - 0.16) / 0.34) * 0.82);
-    scrambleColumnsEl.style.opacity = colOpacity.toFixed(3);
-
-    const intensity = p <= 0.5 ? 0 : Math.min(1, (p - 0.5) / 0.45);
-    const bucket = Math.round(intensity * 24);
-    if (bucket === lastScrambleBucket) return;
-    lastScrambleBucket = bucket;
-
-    const frac = bucket / 24;
-    colNodes.forEach((node, ci) => {
-      node.classList.toggle('is-ascii', frac > 0.55);
-      if (frac === 0) {
-        node.textContent = colSources[ci];
-      } else {
-        let out = '';
-        const arr = colThresholds[ci];
-        for (let i = 0; i < arr.length; i++) {
-          const item = arr[i];
-          if (item.ch === '\n' || item.ch === ' ') out += item.ch;
-          else out += item.t < frac ? item.glyph : item.ch;
-        }
-        node.textContent = out;
-      }
-    });
+    const enterP = clamp((innerHeight * 0.88 - rect.top) / (innerHeight * 0.72), 0, 1);
+    scrambleRenderer.render(p, enterP);
   };
 
   /* 7. Hydrate Closing CTA & Footer ---------------------------------- */
+  const closingBg = $('#closing-bg');
+  if (closingBg && DATA.closingCta.video) {
+    closingBg.innerHTML = renderMedia({
+      video: DATA.closingCta.video,
+      src: DATA.closingCta.backgroundImage || 'assets/km/ARCH.webp',
+      alt: ''
+    });
+  }
   const closingHeadline = $('#closing-headline');
   const closingFootTitle = $('#closing-foot-title');
   const closingFootText = $('#closing-foot-text');
@@ -691,6 +796,8 @@
 
   /* Unified 60fps Scroll Loop ---------------------------------------- */
   const siteHeader = $('#site-header');
+  const heroMorphEl = $('#hero-morph');
+  const heroClipEl = $('#hero-clip');
   const heroEl = $('#top');
   const darkStage = $('#experience');
   const whiteBridge = $('#credentials');
@@ -698,14 +805,14 @@
   const closingCta = $('#contact');
   const caseCards = $$('.case-card');
   let lastZone = '';
+  let morphProgress = 0;
 
   const onFrame = () => {
     rafQueued = false;
-    const y = scrollY;
     const vh = Math.max(1, innerHeight);
     const desktop = innerWidth > 860;
 
-    // 1. Zone-Aware Header Glide (hero 55.5vw -> dark rail 29.2vw -> light center 41vw -> closing fade)
+    // 1. Zone-Aware Header State (hero -> dark -> light -> closing)
     if (siteHeader) {
       const dr = darkStage?.getBoundingClientRect();
       const wr = whiteBridge?.getBoundingClientRect();
@@ -713,24 +820,14 @@
       let zone = 'hero';
       if (cr && cr.top < 220) zone = 'closing';
       else if (wr && wr.top < 110) zone = 'light';
-      else if (dr && dr.top < 110) zone = 'dark';
+      else if ((dr && dr.top < 110) || (desktop && morphProgress > 0.92)) zone = 'dark';
       if (zone !== lastZone) {
         siteHeader.dataset.zone = zone;
         lastZone = zone;
       }
     }
 
-    // 2. Hero Subtle Scroll Drift (translateY up to 9.5vh across first viewport)
-    if (heroEl) {
-      if (desktop && !reducedMotion) {
-        const driftP = clamp(y / vh, 0, 1);
-        heroEl.style.transform = driftP > 0 ? `translate3d(0, ${(driftP * 9.5).toFixed(3)}vh, 0)` : '';
-      } else {
-        heroEl.style.transform = '';
-      }
-    }
-
-    // 3. Sticky Left Rail Sync with Case Studies on Desktop
+    // 2. Sticky Left Rail Sync with Case Studies on Desktop
     if (caseContainer && desktop) {
       const workRect = caseContainer.getBoundingClientRect();
       if (workRect.top < vh * 0.62) {
@@ -750,32 +847,7 @@
       }
     }
 
-    // 4. Distortion-Free Expanding White Sheet (67.6% -> 100% via clip-path inset) + Statement Highlight
-    if (whiteSheet) {
-      const wr = whiteSheet.getBoundingClientRect();
-      if (desktop && !reducedMotion) {
-        const expandP = clamp((vh * 0.96 - wr.top) / (vh * 0.78), 0, 1);
-        const eased = 1 - Math.pow(1 - expandP, 2.2);
-        const insetPct = (1 - eased) * 16.2;
-        whiteSheet.style.setProperty('--sheet-inset', `${insetPct.toFixed(3)}%`);
-      } else {
-        whiteSheet.style.setProperty('--sheet-inset', '0%');
-      }
-    }
-    if (statementEl && statementStrongs.length) {
-      if (reducedMotion || !desktop) {
-        statementStrongs.forEach(s => s.classList.add('is-lit'));
-      } else {
-        const sr = statementEl.getBoundingClientRect();
-        const stP = clamp((vh * 0.96 - sr.top) / (vh * 0.52), 0, 1);
-        const n = statementStrongs.length;
-        statementStrongs.forEach((s, i) => {
-          s.classList.toggle('is-lit', stP >= (i / Math.max(1, n)) * 0.72);
-        });
-      }
-    }
-
-    // 5. Scramble Wall
+    // 3. WebGL2 Glyph-Atlas Scramble & Halftone Wall
     updateScrambleWall();
   };
 
@@ -786,7 +858,12 @@
     }
   };
 
-  /* Initialize Lenis after scheduleFrame is defined ------------------ */
+  /* ========================================================================
+     GSAP + ScrollTrigger + Lenis Synchronized Choreography
+     ======================================================================== */
+  const gsap = window.gsap;
+  const ScrollTrigger = window.ScrollTrigger;
+
   if (!reducedMotion && typeof window.Lenis === 'function') {
     lenis = new window.Lenis({
       duration: 1.15,
@@ -795,16 +872,272 @@
       wheelMultiplier: 1,
       touchMultiplier: 1.4
     });
-    lenis.on('scroll', scheduleFrame);
-    const rafLoop = time => {
-      lenis.raf(time);
+
+    lenis.on('scroll', () => {
+      if (ScrollTrigger) ScrollTrigger.update();
+      scheduleFrame();
+    });
+
+    if (gsap) {
+      gsap.ticker.add(time => {
+        lenis.raf(time * 1000);
+      });
+      gsap.ticker.lagSmoothing(0);
+    } else {
+      const rafLoop = time => {
+        lenis.raf(time);
+        requestAnimationFrame(rafLoop);
+      };
       requestAnimationFrame(rafLoop);
-    };
-    requestAnimationFrame(rafLoop);
+    }
   }
 
+  let morphPinDistance = 0;
+
+  if (gsap && ScrollTrigger && !reducedMotion) {
+    gsap.registerPlugin(ScrollTrigger);
+    const mm = gsap.matchMedia();
+
+    /* DESKTOP (> 860px): Hero->Dark Pinned Crosshair Morph + Scale Sheet + Word Convergence */
+    mm.add('(min-width: 861px)', () => {
+      document.documentElement.classList.add('has-morph');
+
+      const collapseSpans = $$('#hero-cv-btn .cta-collapse, #morph-cv-btn .cta-collapse');
+      const naturalWidths = collapseSpans.map(s => {
+        s.style.width = '';
+        return s.getBoundingClientRect().width || 24;
+      });
+
+      const applyMorphFrame = p => {
+        morphProgress = p;
+        const vh = Math.max(1, window.innerHeight);
+        const startRowT = 59.5;
+        const endRowT = (152 / vh) * 100;
+
+        // 1. Live crosshair morph (55.5% -> 29.2% left width, crosshair bar rising to 152px)
+        const gT = clamp((p - 0.04) / 0.74, 0, 1);
+        const gEase = gT * gT * (3 - 2 * gT);
+        const colR = 44.5 + (70.8 - 44.5) * gEase;
+        const rowT = startRowT + (endRowT - startRowT) * gEase;
+        if (heroMorphEl) {
+          heroMorphEl.style.setProperty('--col-r', colR.toFixed(3));
+          heroMorphEl.style.setProperty('--row-t', rowT.toFixed(3));
+        }
+
+        // 2. Nav role slot rides the vertical crosshair smoothly
+        if (siteHeader) {
+          const morphing = p > 0.002 && p < 0.99;
+          siteHeader.classList.toggle('is-morphing', morphing);
+          if (p < 0.99) {
+            siteHeader.style.setProperty('--nav-role-x', `calc(${(100 - colR).toFixed(3)}vw + 24px)`);
+          } else {
+            siteHeader.style.removeProperty('--nav-role-x');
+          }
+        }
+
+        // 3. Obsidian #131313 wipe via .hero-clip
+        if (heroClipEl) {
+          const wT = clamp(p / 0.52, 0, 1);
+          const wEase = 1 - Math.pow(1 - wT, 2.35);
+          heroClipEl.style.clipPath = `inset(${((1 - wEase) * 100).toFixed(2)}% 0 0 0)`;
+        }
+
+        // 4. Inline CTA label collapse ("View full CV" -> "View CV")
+        const cT = clamp((p - 0.14) / 0.46, 0, 1);
+        const cEase = cT * cT * (3 - 2 * cT);
+        collapseSpans.forEach((span, idx) => {
+          if (cEase <= 0.001) {
+            span.style.width = '';
+            span.style.opacity = '';
+          } else {
+            span.style.width = `${(naturalWidths[idx] * (1 - cEase)).toFixed(2)}px`;
+            span.style.opacity = (1 - cEase).toFixed(3);
+          }
+        });
+
+        // 5. Recede grey concrete hero cleanly as dark wipe sweeps up
+        if (heroEl) {
+          const heroFade = clamp(1 - p / 0.40, 0, 1);
+          heroEl.style.opacity = heroFade.toFixed(3);
+        }
+
+        // 6. Rise opening dark-rail & lead preview inside morphed frame (0.52 -> 0.88)
+        const dIn = clamp((p - 0.52) / 0.36, 0, 1);
+        const dEase = 1 - Math.pow(1 - dIn, 3);
+        const ty = ((1 - dEase) * 24).toFixed(1);
+        [morphRailPrev, morphKpiPrev, morphLeadPrev].forEach(el => {
+          if (!el) return;
+          el.style.opacity = dEase.toFixed(3);
+          el.style.transform = `translate3d(0, ${ty}px, 0)`;
+        });
+
+        // 7. Seamless handoff onto live #experience at end of pin
+        if (heroMorphEl) {
+          if (p >= 0.96) {
+            const out = clamp(1 - (p - 0.96) / 0.04, 0, 1);
+            heroMorphEl.style.opacity = out.toFixed(3);
+            heroMorphEl.style.pointerEvents = p >= 0.99 ? 'none' : '';
+            heroMorphEl.style.visibility = p >= 0.995 ? 'hidden' : '';
+          } else {
+            heroMorphEl.style.opacity = '1';
+            heroMorphEl.style.pointerEvents = '';
+            heroMorphEl.style.visibility = '';
+          }
+        }
+      };
+
+      if (heroMorphEl && heroClipEl) {
+        const calcDist = () => {
+          morphPinDistance = Math.round(window.innerHeight * 1.15);
+          return morphPinDistance;
+        };
+        ScrollTrigger.create({
+          trigger: heroMorphEl,
+          start: 'top top',
+          end: () => `+=${calcDist()}`,
+          pin: true,
+          scrub: 0.5,
+          anticipatePin: 1,
+          invalidateOnRefresh: true,
+          onUpdate: self => {
+            applyMorphFrame(self.progress);
+            scheduleFrame();
+          },
+          onRefresh: self => {
+            applyMorphFrame(self.progress);
+          }
+        });
+      }
+
+      // 2. Expanding White Sheet: margin-top:-100vh, scale(0.5 -> 1), scrub: 0.5
+      if (whiteBridge && whiteSheet) {
+        gsap.fromTo(
+          whiteSheet,
+          { scale: 0.5 },
+          {
+            scale: 1,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: whiteBridge,
+              start: 'top bottom',
+              end: 'top 18%',
+              scrub: 0.5,
+              invalidateOnRefresh: true
+            }
+          }
+        );
+
+        ScrollTrigger.create({
+          trigger: whiteBridge,
+          start: 'top top',
+          onEnter: () => {
+            document.documentElement.classList.add('bg-is-white');
+            document.body.classList.add('bg-is-white');
+          },
+          onLeaveBack: () => {
+            document.documentElement.classList.remove('bg-is-white');
+            document.body.classList.remove('bg-is-white');
+          }
+        });
+      }
+
+      // 3. Statement Horizontal Word Convergence (monotonic center-outward spread -> x: 0, zero collision)
+      if (statementEl && whiteBridge) {
+        const words = $$('.about-word', statementEl);
+        if (words.length) {
+          const calcOffsets = () => {
+            const halfW = Math.max(1, statementEl.clientWidth * 0.5);
+            return words.map(w => {
+              const mid = w.offsetLeft + w.offsetWidth * 0.5;
+              const norm = (mid - halfW) / halfW;
+              return Math.round(norm * 145);
+            });
+          };
+          let offsets = calcOffsets();
+          gsap.fromTo(
+            words,
+            { x: i => offsets[i] || 0 },
+            {
+              x: 0,
+              stagger: 0.02,
+              ease: 'power4.inOut',
+              scrollTrigger: {
+                trigger: whiteBridge,
+                start: 'top bottom',
+                end: () => `+=${Math.round(window.innerHeight * 0.88)}`,
+                scrub: true,
+                invalidateOnRefresh: true,
+                onRefreshInit: () => {
+                  gsap.set(words, { x: 0 });
+                  offsets = calcOffsets();
+                }
+              }
+            }
+          );
+        }
+      }
+
+      return () => {
+        document.documentElement.classList.remove('has-morph', 'bg-is-white');
+        document.body.classList.remove('bg-is-white');
+        morphProgress = 0;
+        morphPinDistance = 0;
+        if (siteHeader) {
+          siteHeader.classList.remove('is-morphing');
+          siteHeader.style.removeProperty('--nav-role-x');
+        }
+        if (heroMorphEl) {
+          heroMorphEl.style.removeProperty('--col-r');
+          heroMorphEl.style.removeProperty('--row-t');
+          heroMorphEl.style.opacity = '';
+          heroMorphEl.style.pointerEvents = '';
+          heroMorphEl.style.visibility = '';
+        }
+        if (heroEl) heroEl.style.opacity = '';
+        if (heroClipEl) heroClipEl.style.clipPath = '';
+        collapseSpans.forEach(s => { s.style.width = ''; s.style.opacity = ''; });
+      };
+    });
+
+    /* MOBILE (<= 860px): Statement Word Opacity Scrub (0 -> 1, stagger 0.04) */
+    mm.add('(max-width: 860px)', () => {
+      if (statementEl) {
+        const words = $$('.about-word', statementEl);
+        if (words.length) {
+          gsap.fromTo(
+            words,
+            { opacity: 0.14 },
+            {
+              opacity: 1,
+              stagger: 0.04,
+              ease: 'power2.out',
+              scrollTrigger: {
+                trigger: statementEl,
+                start: 'top 90%',
+                end: 'top 30%',
+                scrub: true
+              }
+            }
+          );
+        }
+      }
+    });
+
+    if (document.fonts?.ready) {
+      document.fonts.ready.then(() => ScrollTrigger.refresh());
+    }
+  }
+
+  let resizeTimer = 0;
   addEventListener('scroll', scheduleFrame, { passive: true });
-  addEventListener('resize', scheduleFrame, { passive: true });
+  addEventListener('resize', () => {
+    scheduleFrame();
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      scrambleRenderer?.resize();
+      if (ScrollTrigger) ScrollTrigger.refresh();
+    }, 140);
+  }, { passive: true });
   onFrame();
 
   /* Smooth Internal Anchor Scrolling via Lenis ----------------------- */
@@ -818,8 +1151,16 @@
     event.preventDefault();
     closeMobileMenu();
     if (lenis) {
-      const offset = href === '#top' ? 0 : innerWidth > 860 ? -148 : -76;
-      lenis.scrollTo(target, { offset, duration: 1.15 });
+      let dest = target;
+      let offset = innerWidth > 860 ? -156 : -76;
+      if (href === '#top') {
+        dest = 0;
+        offset = 0;
+      } else if (href === '#experience' && document.documentElement.classList.contains('has-morph')) {
+        dest = morphPinDistance || Math.round(window.innerHeight * 1.15);
+        offset = 0;
+      }
+      lenis.scrollTo(dest, { offset, duration: 1.15 });
     } else {
       target.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth' });
     }
@@ -903,7 +1244,7 @@
   $$('a', mobileOverlay).forEach(a => a.addEventListener('click', () => closeMobileMenu()));
   addEventListener('resize', () => { if (innerWidth > 860) closeMobileMenu(); }, { passive: true });
 
-  /* 520px Slide-Over Contact & Full CV Drawer ------------------------ */
+  /* 774px Slide-Over Contact & Full CV Drawer ------------------------ */
   const drawer = $('#contact-drawer');
   const drawerBackdrop = $('#drawer-backdrop');
   const drawerClose = $('#drawer-close');
