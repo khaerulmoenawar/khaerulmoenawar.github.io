@@ -1,0 +1,250 @@
+@import "tailwindcss";
+
+:root {
+  /* Exact 1728px Baseline fluid unit */
+  --u: clamp(0.68px, calc(100vw / 1728), 1.18px);
+  --grid-gap: calc(var(--u) * 20);
+  --ease-baseline: cubic-bezier(0.19, 1, 0.22, 1);
+  --ease-quart: cubic-bezier(0.165, 0.84, 0.44, 1);
+
+  /* Baseline exact stage palette */
+  --stage-hero: #cdcdcd;
+  --stage-dark: #131313;
+  --stage-white: #ffffff;
+  --stage-footer: #101010;
+  --signal-blue: #1358e1;
+
+  --hairline-light: rgba(19, 19, 19, 0.14);
+  --hairline-dark: rgba(255, 255, 255, 0.14);
+  --hairline-white: rgba(0, 0, 0, 0.1);
+}
+
+@media (max-width: 767px) {
+  :root {
+    --u: calc(100vw / 390);
+    --grid-gap: 14px;
+  }
+}
+
+@theme inline {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-tight: var(--font-inter-tight), var(--font-inter), ui-sans-serif, sans-serif;
+  --font-serif: var(--font-averia-serif), Georgia, serif;
+  --font-geist: var(--font-geist-sans), var(--font-inter), sans-serif;
+  --font-mono: var(--font-dm-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  box-shadow: none;
+}
+
+/* CRITICAL: Never use overflow: hidden on html/body so GSAP pin: true & position: sticky always work */
+html {
+  background-color: var(--stage-hero);
+  color: var(--stage-dark);
+  overflow-x: clip;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100svh;
+  background-color: var(--stage-hero);
+  color: var(--stage-dark);
+  font-family: var(--font-sans);
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+  background-color: #1358e1;
+  color: #ffffff;
+}
+
+/* Hide Native OS Cursor ONLY on Fine Desktop Pointers When CustomCursor Mounts */
+@media (hover: hover) and (pointer: fine) {
+  html.has-custom-cursor,
+  html.has-custom-cursor *,
+  html.has-custom-cursor *::before,
+  html.has-custom-cursor *::after {
+    cursor: none !important;
+  }
+}
+
+/* Baseline 1:1 Dual-Layer Clip-Path Editorial Button */
+.bl-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 0;
+  padding: 0;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  user-select: none;
+}
+
+.bl-btn-layer {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 14px;
+}
+
+.bl-btn-base {
+  position: relative;
+  z-index: 1;
+}
+
+.bl-btn-hover {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  clip-path: inset(100% 0 0 0);
+  transition: clip-path 0.45s var(--ease-baseline);
+}
+
+.bl-btn:hover .bl-btn-hover,
+.bl-btn:focus-visible .bl-btn-hover {
+  clip-path: inset(0 0 0 0);
+}
+
+/* Button Color Variants */
+.bl-btn-dark .bl-btn-base {
+  background-color: #131313;
+  color: #ffffff;
+}
+.bl-btn-dark .bl-btn-hover {
+  background-color: #1358e1;
+  color: #ffffff;
+}
+
+.bl-btn-light .bl-btn-base {
+  background-color: #ffffff;
+  color: #131313;
+}
+.bl-btn-light .bl-btn-hover {
+  background-color: #1358e1;
+  color: #ffffff;
+}
+
+.bl-btn-ghost-light .bl-btn-base {
+  background-color: rgba(19, 19, 19, 0.14);
+  color: #131313;
+}
+.bl-btn-ghost-light .bl-btn-hover {
+  background-color: #131313;
+  color: #ffffff;
+}
+
+.bl-btn-ghost-dark .bl-btn-base {
+  background-color: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+}
+.bl-btn-ghost-dark .bl-btn-hover {
+  background-color: #ffffff;
+  color: #131313;
+}
+
+/* Zero-Layout-Thrash CSS Grid Accordion (0fr -> 1fr) */
+.accordion-grid {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.42s var(--ease-baseline);
+}
+
+.accordion-grid[data-open="true"] {
+  grid-template-rows: 1fr;
+}
+
+.accordion-inner {
+  overflow: hidden;
+}
+
+/* Subtle Continuous Ken Burns Ambient Motion (Transform-Only, 60fps iGPU Friendly) */
+@keyframes kbDriftA {
+  0% {
+    transform: scale(1.01) translate3d(0%, 0%, 0);
+  }
+  50% {
+    transform: scale(1.07) translate3d(-1.4%, -1.1%, 0);
+  }
+  100% {
+    transform: scale(1.01) translate3d(0%, 0%, 0);
+  }
+}
+
+@keyframes kbDriftB {
+  0% {
+    transform: scale(1.02) translate3d(-1%, 0.6%, 0);
+  }
+  50% {
+    transform: scale(1.08) translate3d(1.2%, -1%, 0);
+  }
+  100% {
+    transform: scale(1.02) translate3d(-1%, 0.6%, 0);
+  }
+}
+
+.kb-drift {
+  animation: kbDriftA 22s ease-in-out infinite;
+}
+
+.kb-drift-alt {
+  animation: kbDriftB 26s ease-in-out infinite;
+}
+
+/* Lightweight GPU-Composited Film Grain Step Shift (Static 1024x1024 Buffer, Zero Redraw) */
+@keyframes grainStep {
+  0% { transform: translate3d(0, 0, 0); }
+  25% { transform: translate3d(-1.5%, 1%, 0); }
+  50% { transform: translate3d(1%, -1.5%, 0); }
+  75% { transform: translate3d(-0.8%, -0.8%, 0); }
+  100% { transform: translate3d(0, 0, 0); }
+}
+
+.film-grain-layer {
+  position: fixed;
+  inset: -4%;
+  width: 108%;
+  height: 108%;
+  pointer-events: none;
+  z-index: 9000;
+  background-repeat: repeat;
+  background-size: 512px 512px;
+  animation: grainStep 0.45s steps(1, end) infinite;
+}
+
+/* Font utility helpers */
+.font-tight {
+  font-family: var(--font-tight);
+}
+
+.font-serif-editorial {
+  font-family: var(--font-serif);
+}
+
+.font-geist {
+  font-family: var(--font-geist);
+}
+
+/* Reduced Motion Guardrail */
+@media (prefers-reduced-motion: reduce) {
+  .kb-drift,
+  .kb-drift-alt,
+  .film-grain-layer {
+    animation: none !important;
+  }
+  .accordion-grid {
+    transition: none !important;
+  }
+}
