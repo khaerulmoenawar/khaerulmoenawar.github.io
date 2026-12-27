@@ -38,10 +38,8 @@
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
 
-  <!-- Crisp 1024x1024 Canvas 2D Procedural Film Grain -->
-  <div class="grain-overlay" aria-hidden="true">
-    <canvas class="grain-canvas" id="grain-canvas"></canvas>
-  </div>
+  <!-- Static Tileable Procedural Film Grain (Rendered Once to PNG DataURL on Load) -->
+  <div class="grain-overlay" id="grain-overlay" aria-hidden="true"></div>
 
   <!-- Exact 1:1 Baseline 7-State Difference-Blend Custom Cursor -->
   <div class="diff-cursor" id="diff-cursor" aria-hidden="true">
@@ -129,12 +127,14 @@
   </div>
 
   <main id="main">
-    <!-- Section 01: Single Unified Concrete -> Obsidian Pinned Crosshair Morph (Zero Duplicate Buttons) -->
+    <!-- Section 01: GPU-Composited Concrete -> Obsidian Pinned Crosshair Morph (Zero Layout Thrash) -->
     <div class="hero-shell" id="hero-morph">
       <section class="hero hero-play" id="top" aria-labelledby="hero-headline">
-        <span class="hero-vline" aria-hidden="true"></span>
-        <span class="hero-hline" aria-hidden="true"></span>
-        <span class="hero-crosshair" aria-hidden="true"></span>
+        <div class="hero-clip" id="hero-clip" aria-hidden="true"></div>
+        <div class="hero-top-mask" id="hero-top-mask" aria-hidden="true"></div>
+        <span class="hero-vline" id="hero-vline" aria-hidden="true"></span>
+        <span class="hero-hline" id="hero-hline" aria-hidden="true"></span>
+        <span class="hero-crosshair" id="hero-crosshair" aria-hidden="true"></span>
 
         <div class="hero-top-left">
           <div class="hero-cta-row hero-rise" id="hero-cta-row" style="--rise:1">

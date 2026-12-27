@@ -39,40 +39,50 @@
   };
 
   /* ========================================================================
-     1024x1024 Canvas 2D Procedural Film Grain (Exact Baseline i9vEpq)
+     Static Tileable 256x256 PNG Film Grain (Rendered ONCE on Load -> Zero Per-Frame GPU)
      ======================================================================== */
   const initFilmGrain = () => {
-    const canvas = $('#grain-canvas');
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
+    const overlay = $('#grain-overlay');
+    if (!overlay) return;
     const build = () => {
-      canvas.width = 1024;
-      canvas.height = 1024;
-      const img = ctx.createImageData(1024, 1024);
+      const c = document.createElement('canvas');
+      c.width = 256;
+      c.height = 256;
+      const ctx = c.getContext('2d');
+      if (!ctx) return;
+      const img = ctx.createImageData(256, 256);
       const d = img.data;
       for (let i = 0; i < d.length; i += 4) {
         const v = (Math.random() * 255) | 0;
         d[i] = v;
         d[i + 1] = v;
         d[i + 2] = v;
-        d[i + 3] = 6;
+        d[i + 3] = 14;
       }
       ctx.putImageData(img, 0, 0);
+      try {
+        overlay.style.backgroundImage = `url(${c.toDataURL('image/png')})`;
+      } catch (_) {}
     };
     if ('requestIdleCallback' in window) {
-      requestIdleCallback(build, { timeout: 600 });
+      requestIdleCallback(build, { timeout: 700 });
     } else {
-      setTimeout(build, 60);
+      setTimeout(build, 80);
     }
   };
   initFilmGrain();
 
   /* ========================================================================
      Exact 1:1 Baseline 7-State Difference-Blend Custom Cursor
-     (Idle 0.28 dot, 42px link arrow clip-path, 34px media grow, 62x26 details,
-      29px rotating FAQ chevron, 58x28 carousel < >, magnetic close pull)
+     - Pure #ffffff dot directly under <body> with mix-blend-mode: difference
+     - Hides OS cursor on fine desktop pointers only (@media hover:hover pointer:fine)
+     - Single shared ticker (zero duplicate rAF loop), sleeps when settled,
+       delta-time normalized lerp (identical feel at 60Hz, 120Hz, 200Hz),
+       and caches magnetic close rects ONLY when a modal/drawer is open!
      ======================================================================== */
+  let cursorTick = () => {};
+  let refreshCursorMagCache = () => {};
+
   const initDiffCursor = () => {
     if (reducedMotion || !matchMedia('(hover: hover) and (pointer: fine)').matches) return;
     const wrap = $('#diff-cursor');
@@ -82,6 +92,8 @@
     const faqEl = $('#diff-cursor-faq');
     const detailsEl = $('#diff-cursor-details');
     if (!wrap || !shape) return;
+
+    document.documentElement.classList.add('has-custom-cursor');
 
     const IDLE_SCALE = 0.28;
     const CLIP_CLOSED = 'polygon(-1px 50%, calc(100% + 1px) 50%, calc(100% + 1px) 50%, -1px 50%)';
@@ -95,12 +107,13 @@
     let curX = -200;
     let curY = -200;
     let visible = false;
+    let awake = false;
     let lastMoveTime = 0;
 
     // State flags
     let isLink = false;
     let isGrow = false;
-    let isDetails = false;
+    let pillLabel = ''; // 'details' | 'open' | ''
     let isCarousel = false;
     let faqDir = null; // 'down' | 'up' | null
     let magEl = null;
@@ -114,6 +127,29 @@
     let magCurY = 0;
     let magW = 42;
     let magH = 42;
+    let cachedMagList = [];
+
+    const rebuildMagCache = () => {
+      cachedMagList = [];
+      if (!document.body.classList.contains('drawer-open') && !document.body.classList.contains('modal-open')) {
+        return;
+      }
+      const nodes = document.querySelectorAll('[data-cursor-close]');
+      for (let i = 0; i < nodes.length; i++) {
+        const el = nodes[i];
+        const rect = el.getBoundingClientRect();
+        if (rect.width === 0 || rect.height === 0) continue;
+        cachedMagList.push({
+          el,
+          x: rect.left + rect.width * 0.5,
+          y: rect.top + rect.height * 0.5,
+          w: rect.width,
+          h: rect.height,
+          radius: Math.max(44, Math.max(rect.width, rect.height) * 1.15)
+        });
+      }
+    };
+    refreshCursorMagCache = rebuildMagCache;
 
     const applyVisualState = () => {
       if (magHeld) {
@@ -144,15 +180,16 @@
         faqEl.style.transform = faqDir === 'up' ? 'rotate(180deg)' : 'rotate(0deg)';
         detailsEl.style.opacity = '0';
         wrap.dataset.state = `faq-${faqDir}`;
-      } else if (isDetails) {
+      } else if (pillLabel) {
         shape.style.width = '62px';
         shape.style.height = '26px';
         shape.style.transform = 'translate(-50%, -50%) scale(1)';
         arrowEl.style.clipPath = CLIP_CLOSED;
         chevEl.style.opacity = '0';
         faqEl.style.opacity = '0';
+        if (detailsEl.textContent !== pillLabel) detailsEl.textContent = pillLabel;
         detailsEl.style.opacity = '1';
-        wrap.dataset.state = 'details';
+        wrap.dataset.state = pillLabel;
       } else if (isGrow) {
         shape.style.width = '34px';
         shape.style.height = '34px';
@@ -183,23 +220,9 @@
       }
     };
 
-    const getUnshiftedCenter = el => {
-      const r = el.getBoundingClientRect();
-      let tx = 0;
-      let ty = 0;
-      if (el === magEl) {
-        const tr = getComputedStyle(el).translate;
-        if (tr && tr !== 'none') {
-          const parts = tr.split(' ');
-          tx = parseFloat(parts[0]) || 0;
-          ty = parseFloat(parts[1]) || 0;
-        }
-      }
-      return { x: r.left + r.width * 0.5 - tx, y: r.top + r.height * 0.5 - ty, w: r.width, h: r.height };
-    };
-
     const hideCursor = () => {
       visible = false;
+      awake = false;
       wrap.style.opacity = '0';
     };
 
@@ -212,63 +235,61 @@
       const faqBtn = target.closest('.faq-q-btn');
       const nextFaq = faqBtn ? (faqBtn.getAttribute('aria-expanded') === 'true' ? 'up' : 'down') : null;
       const nextCarousel = !!target.closest('[data-cursor-carousel]');
-      const nextDetails = !nextCarousel && !nextFaq && !!target.closest('[data-cursor="details"]');
-      const nextGrow = !nextCarousel && !nextFaq && !nextDetails && !!target.closest('[data-cursor-grow]');
+      const pillTarget = !nextCarousel && !nextFaq ? target.closest('[data-cursor]') : null;
+      const nextPill = pillTarget ? (pillTarget.getAttribute('data-cursor') || '') : '';
+      const nextGrow = !nextCarousel && !nextFaq && !nextPill && !!target.closest('[data-cursor-grow]');
       const nextLink = !!target.closest(INTERACTIVE_SEL);
 
       if (
         nextFaq !== faqDir ||
         nextCarousel !== isCarousel ||
-        nextDetails !== isDetails ||
+        nextPill !== pillLabel ||
         nextGrow !== isGrow ||
         nextLink !== isLink
       ) {
         faqDir = nextFaq;
         isCarousel = nextCarousel;
-        isDetails = nextDetails;
+        pillLabel = nextPill;
         isGrow = nextGrow;
         isLink = nextLink;
         applyVisualState();
       }
     };
 
-    const tick = () => {
-      if (visible) {
-        // Magnetic detection for visible [data-cursor-close] targets (Drawer/Lightbox ×)
+    cursorTick = dt => {
+      if (!visible || !awake) return;
+
+      // Delta-time normalized smoothing (0.22 at 60Hz -> identical feel on 120Hz/200Hz!)
+      const alpha = 1 - Math.pow(1 - 0.22, clamp(dt, 0.002, 0.05) * 60);
+
+      // Magnetic check ONLY when a modal/drawer is open (zero DOM layout reads during normal browsing!)
+      if (cachedMagList.length) {
         let best = null;
         let bestDist = Infinity;
-        let bestInfo = null;
-        const magNodes = document.querySelectorAll('[data-cursor-close]');
-        for (let i = 0; i < magNodes.length; i++) {
-          const el = magNodes[i];
-          const rect = el.getBoundingClientRect();
-          if (rect.width === 0 || rect.height === 0) continue;
-          const info = getUnshiftedCenter(el);
-          const dist = Math.hypot(mouseX - info.x, mouseY - info.y);
-          const radius = Math.max(44, Math.max(info.w, info.h) * 1.15);
-          if (dist < radius && dist < bestDist) {
+        for (let i = 0; i < cachedMagList.length; i++) {
+          const item = cachedMagList[i];
+          const dist = Math.hypot(mouseX - item.x, mouseY - item.y);
+          if (dist < item.radius && dist < bestDist) {
             bestDist = dist;
-            best = el;
-            bestInfo = info;
-            magRadius = radius;
+            best = item;
           }
         }
-
-        if (best && bestInfo) {
-          if (magEl !== best) {
+        if (best) {
+          if (magEl !== best.el) {
             if (magEl) magEl.style.translate = '';
-            magEl = best;
+            magEl = best.el;
             magCurX = 0;
             magCurY = 0;
           }
-          magCenterX = bestInfo.x;
-          magCenterY = bestInfo.y;
-          magW = Math.round(bestInfo.w) + 6;
-          magH = Math.round(bestInfo.h) + 6;
-          magTargetX = (mouseX - bestInfo.x) * 0.28;
-          magTargetY = (mouseY - bestInfo.y) * 0.28;
-          targetX = bestInfo.x + magTargetX;
-          targetY = bestInfo.y + magTargetY;
+          magCenterX = best.x;
+          magCenterY = best.y;
+          magRadius = best.radius;
+          magW = Math.round(best.w) + 6;
+          magH = Math.round(best.h) + 6;
+          magTargetX = (mouseX - best.x) * 0.28;
+          magTargetY = (mouseY - best.y) * 0.28;
+          targetX = best.x + magTargetX;
+          targetY = best.y + magTargetY;
           if (!magHeld) {
             magHeld = true;
             document.documentElement.setAttribute('data-cursor-held', '');
@@ -285,29 +306,48 @@
           targetX = mouseX;
           targetY = mouseY;
         }
-
-        if (magEl) {
-          magCurX = lerp(magCurX, magTargetX, 0.28);
-          magCurY = lerp(magCurY, magTargetY, 0.28);
-          if ((!magHeld && Math.abs(magCurX) < 0.05 && Math.abs(magCurY) < 0.05) || !magEl.isConnected) {
-            magEl.style.translate = '';
-            magEl = null;
-          } else {
-            magEl.style.translate = `${magCurX.toFixed(2)}px ${magCurY.toFixed(2)}px`;
-          }
+      } else {
+        if (magHeld) {
+          magHeld = false;
+          document.documentElement.removeAttribute('data-cursor-held');
+          applyVisualState();
         }
+        magTargetX = 0;
+        magTargetY = 0;
+        targetX = mouseX;
+        targetY = mouseY;
+      }
 
-        const nx = lerp(curX, targetX, 0.28);
-        const ny = lerp(curY, targetY, 0.28);
-        if (Math.abs(nx - curX) > 0.01 || Math.abs(ny - curY) > 0.01) {
-          curX = nx;
-          curY = ny;
-          wrap.style.transform = `translate3d(${curX.toFixed(2)}px, ${curY.toFixed(2)}px, 0)`;
+      let moving = false;
+
+      if (magEl) {
+        magCurX = lerp(magCurX, magTargetX, alpha);
+        magCurY = lerp(magCurY, magTargetY, alpha);
+        if ((!magHeld && Math.abs(magCurX) < 0.06 && Math.abs(magCurY) < 0.06) || !magEl.isConnected) {
+          magEl.style.translate = '';
+          magEl = null;
+        } else {
+          magEl.style.translate = `${magCurX.toFixed(2)}px ${magCurY.toFixed(2)}px`;
+          moving = true;
         }
       }
-      requestAnimationFrame(tick);
+
+      const dx = targetX - curX;
+      const dy = targetY - curY;
+      if (Math.abs(dx) > 0.08 || Math.abs(dy) > 0.08) {
+        curX += dx * alpha;
+        curY += dy * alpha;
+        wrap.style.transform = `translate3d(${curX.toFixed(2)}px, ${curY.toFixed(2)}px, 0)`;
+        moving = true;
+      } else if (curX !== targetX || curY !== targetY) {
+        curX = targetX;
+        curY = targetY;
+        wrap.style.transform = `translate3d(${curX.toFixed(2)}px, ${curY.toFixed(2)}px, 0)`;
+      }
+
+      // Sleep cleanly when pointer settles -> 0.00ms idle CPU/GPU work!
+      if (!moving && !magHeld) awake = false;
     };
-    requestAnimationFrame(tick);
 
     window.addEventListener('mousemove', e => {
       const now = performance.now();
@@ -315,6 +355,7 @@
       lastMoveTime = now;
       mouseX = e.clientX;
       mouseY = e.clientY;
+      awake = true;
       if (!visible || jumped) {
         visible = true;
         curX = targetX = mouseX;
@@ -327,7 +368,6 @@
 
     window.addEventListener('mouseover', e => evaluateHover(e.target), { passive: true });
 
-    // Relay clicks within magnetic hold radius + refresh FAQ chevron direction immediately on click
     window.addEventListener('click', e => {
       if (magHeld && magEl && !magEl.contains(e.target) && Math.hypot(e.clientX - magCenterX, e.clientY - magCenterY) < magRadius) {
         e.preventDefault();
@@ -336,11 +376,12 @@
         return;
       }
       if (e.target instanceof Element && e.target.closest('.faq-q-btn')) {
-        requestAnimationFrame(() => evaluateHover(e.target));
+        setTimeout(() => evaluateHover(e.target), 16);
       }
     }, true);
 
     document.documentElement.addEventListener('mouseleave', hideCursor);
+    window.addEventListener('blur', hideCursor);
     applyVisualState();
   };
   initDiffCursor();
@@ -635,7 +676,7 @@
         `<${actionTag} ${actionAttr}>${esc(cs.actionLabel)}</${actionTag}>` +
         `</div>` +
         `<div class="case-top-row">` +
-        `<div class="${heroCls}" data-img-reveal="${imgRevealInit}" data-cursor="details"${heroRole}>${renderMedia(cs.heroMedia, ' decoding="async"')}</div>` +
+        `<div class="${heroCls}" data-img-reveal="${imgRevealInit}" data-cursor="${cs.heroMedia.contain ? 'open' : 'details'}"${heroRole}>${renderMedia(cs.heroMedia, ' decoding="async"')}</div>` +
         `<div class="case-side-col">` +
         `<div class="case-tags">${cs.tags.map(t => `<span class="pill-outline-dark">${esc(t)}</span>`).join('')}</div>` +
         `<div class="case-copy-block">` +
@@ -961,15 +1002,7 @@
     });
   }
 
-  const updateScrambleWall = () => {
-    if (!scrambleStage || !scrambleRenderer) return;
-    const rect = scrambleStage.getBoundingClientRect();
-    if (rect.bottom < -220 || rect.top > innerHeight + 220) return;
-    const scrollable = Math.max(1, scrambleStage.offsetHeight - innerHeight);
-    const p = clamp(-rect.top / scrollable, 0, 1);
-    const enterP = clamp((innerHeight * 0.90 - rect.top) / (innerHeight * 0.72), 0, 1);
-    scrambleRenderer.render(p, enterP);
-  };
+  /* Scramble Wall scroll progress is fed cleanly from updateScrollState() via cached offsets */
 
   /* 7. Hydrate Closing CTA & Footer ---------------------------------- */
   const closingBg = $('#closing-bg');
@@ -1026,34 +1059,75 @@
   updateClocks();
   setInterval(updateClocks, 1000);
 
-  /* Unified 60fps Scroll Loop ---------------------------------------- */
+  /* Cached Scroll Layout Offsets (Zero getBoundingClientRect() During Scroll!) */
   const siteHeader = $('#site-header');
+  const navRoleSlot = $('#nav-role-slot');
   const heroMorphEl = $('#hero-morph');
+  const heroSectionEl = $('#top');
+  const heroClipEl = $('#hero-clip');
+  const heroTopMaskEl = $('#hero-top-mask');
+  const heroVlineEl = $('#hero-vline');
+  const heroHlineEl = $('#hero-hline');
+  const heroCrosshairEl = $('#hero-crosshair');
   const heroCtaRow = $('#hero-cta-row');
+  const heroCvBtn = $('#hero-cv-btn');
   const heroDarkRailSlot = $('#hero-dark-rail-slot');
   const heroStreamTrack = $('#hero-stream-track');
+  const morphLeadEl = $('#morph-lead-preview');
   const darkStage = $('#experience');
   const whiteBridge = $('#credentials');
   const whiteSheet = $('#white-sheet');
+  const processSection = $('#process');
+  const faqSection = $('#faq');
   const closingCta = $('#contact');
   const caseCards = $$('.case-card');
+  const desktopNavLinks = desktopNav ? $$('a[href^="#"]', desktopNav) : [];
+
   let lastZone = '';
+  let lastActiveNav = '';
   let morphProgress = 0;
+  let morphPinDistance = 0;
 
-  const onFrame = () => {
-    rafQueued = false;
-    const vh = Math.max(1, innerHeight);
-    const desktop = innerWidth >= 768;
+  const offsets = {
+    darkTop: 0,
+    workTop: 0,
+    whiteTop: 0,
+    processTop: 0,
+    faqTop: 0,
+    scrambleTop: 0,
+    scrambleH: 0,
+    closingTop: 0,
+    cases: []
+  };
 
-    // 1. Zone-Aware Header State (hero -> dark -> light -> closing)
+  const recalcOffsets = () => {
+    const sy = window.scrollY;
+    const topOf = el => (el ? el.getBoundingClientRect().top + sy : Infinity);
+    offsets.darkTop = topOf(darkStage);
+    offsets.workTop = topOf(caseContainer);
+    offsets.whiteTop = topOf(whiteBridge);
+    offsets.processTop = topOf(processSection);
+    offsets.faqTop = topOf(faqSection);
+    offsets.scrambleTop = topOf(scrambleStage);
+    offsets.scrambleH = scrambleStage ? scrambleStage.offsetHeight : 0;
+    offsets.closingTop = topOf(closingCta);
+    offsets.cases = caseCards.map(card => {
+      const r = card.getBoundingClientRect();
+      return { top: r.top + sy, height: Math.max(1, r.height) };
+    });
+  };
+
+  const updateScrollState = () => {
+    const sy = window.scrollY;
+    const vh = Math.max(1, window.innerHeight);
+    const desktop = window.innerWidth >= 768;
+
+    // 1. Zone-Aware Header State (hero -> dark -> light -> closing) using cached offsets
     if (siteHeader) {
-      const dr = darkStage?.getBoundingClientRect();
-      const wr = whiteBridge?.getBoundingClientRect();
-      const cr = closingCta?.getBoundingClientRect();
       let zone = 'hero';
-      if (cr && cr.top < 220) zone = 'closing';
-      else if (wr && wr.top < 110) zone = 'light';
-      else if ((dr && dr.top < 110) || (desktop && morphProgress > 0.94)) zone = 'dark';
+      if (offsets.closingTop - sy < 220) zone = 'closing';
+      else if (offsets.whiteTop - sy < 110) zone = 'light';
+      else if (offsets.darkTop - sy < 110 || (desktop && morphProgress > 0.94)) zone = 'dark';
       if (zone !== lastZone) {
         siteHeader.dataset.zone = zone;
         lastZone = zone;
@@ -1061,222 +1135,259 @@
     }
 
     // 2. Sticky Left Rail Sync with Case Studies on Desktop (>= 768px)
-    if (caseContainer && desktop) {
-      const workRect = caseContainer.getBoundingClientRect();
-      if (workRect.top < vh * 0.62) {
+    if (caseContainer && desktop && offsets.cases.length) {
+      if (offsets.workTop - sy < vh * 0.62) {
         let bestIdx = 0;
         let bestPct = 0.2;
-        caseCards.forEach((card, idx) => {
-          const r = card.getBoundingClientRect();
-          if (r.top <= vh * 0.55) {
-            bestIdx = idx;
-            const total = Math.max(1, r.height);
-            bestPct = clamp((vh * 0.55 - r.top) / total, 0.12, 1);
+        const triggerY = sy + vh * 0.55;
+        for (let i = 0; i < offsets.cases.length; i++) {
+          const c = offsets.cases[i];
+          if (c.top <= triggerY) {
+            bestIdx = i;
+            bestPct = clamp((triggerY - c.top) / c.height, 0.12, 1);
           }
-        });
+        }
         setRailContext('cases', bestIdx, bestPct);
       } else {
         setRailContext('intro');
       }
     }
 
-    // 3. WebGL2 Scramble Wall -> Bold "KM" Monogram
-    updateScrambleWall();
+    // 3. WebGL2 Scramble Wall -> Bold "KM" Monogram (pure numeric check; WebGL skips draw when offscreen via IO!)
+    if (scrambleRenderer && scrambleStage && sy > offsets.scrambleTop - vh - 240 && sy < offsets.scrambleTop + offsets.scrambleH + 240) {
+      const relTop = offsets.scrambleTop - sy;
+      const scrollable = Math.max(1, offsets.scrambleH - vh);
+      const p = clamp(-relTop / scrollable, 0, 1);
+      const enterP = clamp((vh * 0.90 - relTop) / (vh * 0.72), 0, 1);
+      scrambleRenderer.render(p, enterP);
+    }
 
-    // 4. Deterministic Active Nav Scroll-Spy (100% accurate across pinned Hero & all sections)
-    if (desktopNav) {
-      const navLinks = $$('a[href^="#"]', desktopNav);
+    // 4. Deterministic Active Nav Scroll-Spy (Zero DOM reads!)
+    if (desktopNavLinks.length) {
       let activeId = '#top';
-      if (desktop && morphProgress < 0.88 && window.scrollY < Math.max(400, morphPinDistance * 0.88)) {
-        activeId = '#top';
-      } else {
-        const order = ['#experience', '#work', '#process', '#faq'];
-        const threshold = vh * 0.44;
-        for (let i = 0; i < order.length; i++) {
-          const el = $(order[i]);
-          if (el && el.getBoundingClientRect().top <= threshold) {
-            activeId = order[i];
-          }
-        }
+      if (!(desktop && morphProgress < 0.88 && sy < Math.max(400, morphPinDistance * 0.88))) {
+        const thresh = sy + vh * 0.44;
+        if (offsets.darkTop <= thresh) activeId = '#experience';
+        if (offsets.workTop <= thresh) activeId = '#work';
+        if (offsets.processTop <= thresh) activeId = '#process';
+        if (offsets.faqTop <= thresh) activeId = '#faq';
       }
-      navLinks.forEach(l => {
-        if (l.getAttribute('href') === activeId) l.setAttribute('aria-current', 'true');
-        else l.removeAttribute('aria-current');
-      });
+      if (activeId !== lastActiveNav) {
+        lastActiveNav = activeId;
+        desktopNavLinks.forEach(l => {
+          if (l.getAttribute('href') === activeId) l.setAttribute('aria-current', 'true');
+          else l.removeAttribute('aria-current');
+        });
+      }
     }
   };
 
-  const scheduleFrame = () => {
-    if (!rafQueued) {
-      rafQueued = true;
-      requestAnimationFrame(onFrame);
+  /* Viewport-Gated Ambient Ken Burns + Marquee Pause (0% Offscreen GPU Churn!) */
+  if (!reducedMotion && 'IntersectionObserver' in window) {
+    const ambientNodes = [
+      $('#hero-reel'),
+      $('#closing-bg'),
+      ...$$('.step-photo'),
+      ...$$('.step-card-media')
+    ].filter(Boolean);
+    ambientNodes.forEach(n => n.classList.add('kb-slot'));
+    const kbObs = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        entry.target.classList.toggle('is-ambient-live', entry.isIntersecting);
+      });
+    }, { rootMargin: '60px 0px' });
+    ambientNodes.forEach(n => kbObs.observe(n));
+
+    const marqueeEl = $('.org-marquee');
+    if (marqueeEl) {
+      const mqObs = new IntersectionObserver(entries => {
+        marqueeEl.classList.toggle('is-offscreen', !entries[0]?.isIntersecting);
+      }, { rootMargin: '80px 0px' });
+      mqObs.observe(marqueeEl);
     }
-  };
+  }
 
   /* ========================================================================
-     GSAP + ScrollTrigger + Lenis Synchronized Choreography (Baseline 1:1)
+     ONE SINGLE Unified Ticker: Lenis + GSAP ScrollTrigger + Custom Cursor
      ======================================================================== */
   const gsap = window.gsap;
   const ScrollTrigger = window.ScrollTrigger;
 
   if (!reducedMotion && typeof window.Lenis === 'function') {
     lenis = new window.Lenis({
-      duration: 1.15,
+      duration: 1.1,
       easing: t => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       smoothWheel: true,
       wheelMultiplier: 1,
-      touchMultiplier: 1.4
+      touchMultiplier: 2
     });
     window.__lenis = lenis;
 
     lenis.on('scroll', () => {
       if (ScrollTrigger) ScrollTrigger.update();
-      scheduleFrame();
+      updateScrollState();
     });
-
-    if (gsap) {
-      gsap.ticker.add(time => {
-        lenis.raf(time * 1000);
-      });
-      gsap.ticker.lagSmoothing(0);
-    } else {
-      const rafLoop = time => {
-        lenis.raf(time);
-        requestAnimationFrame(rafLoop);
-      };
-      requestAnimationFrame(rafLoop);
-    }
   }
 
-  let morphPinDistance = 0;
+  // Single unified 60-200Hz loop (Lenis + Delta-Time Cursor; zero duplicate rAF loops!)
+  if (gsap) {
+    gsap.ticker.add((time, deltaTime) => {
+      if (lenis) lenis.raf(time * 1000);
+      cursorTick(deltaTime * 0.001);
+    });
+    gsap.ticker.lagSmoothing(0);
+  } else {
+    let lastT = performance.now();
+    const fallbackRaf = now => {
+      const dt = (now - lastT) * 0.001;
+      lastT = now;
+      if (lenis) lenis.raf(now);
+      cursorTick(dt);
+      requestAnimationFrame(fallbackRaf);
+    };
+    requestAnimationFrame(fallbackRaf);
+  }
 
   if (gsap && ScrollTrigger && !reducedMotion) {
     gsap.registerPlugin(ScrollTrigger);
     ScrollTrigger.config({ ignoreMobileResize: true });
     const mm = gsap.matchMedia();
 
-    /* DESKTOP (>= 768px — matches Baseline md:768px!): Unified Hero->Dark Morph + Scale Sheet + Word Convergence */
+    /* DESKTOP (>= 768px — matches Baseline md:768px): 100% GPU-Composited Hero->Dark Morph + White Sheet + Word Convergence */
     mm.add('(min-width: 768px)', () => {
       document.documentElement.classList.add('has-morph');
 
-      const collapseSpans = $$('#hero-cv-btn .cta-collapse');
-      const naturalWidths = collapseSpans.map(s => {
-        s.style.width = '';
-        return s.getBoundingClientRect().width || 24;
-      });
-      let startCtaBottom = 212;
-      const measureCtaStart = () => {
-        if (!heroIntro) return;
-        const h = heroIntro.offsetHeight;
-        if (h > 40) startCtaBottom = h + 50; // 26px bottom pad + 24px gap above .hero-intro
+      // Pre-measure hero geometry once on mount / resize (zero layout reads during scroll!)
+      let vw = Math.max(768, window.innerWidth);
+      let vh = Math.max(480, window.innerHeight);
+      let darkRailFrac = vw <= 1080 ? 0.34 : 0.292;
+      let startCtaY = 280;
+      let startReelScale = 0.61;
+      let startReelDy = 380;
+      let expandedReelH = 480;
+      let lastLitWords = -1;
+      let lastDarkLines = false;
+      let lastDarkCta = false;
+      let lastCompact = false;
+      let introCleared = false;
+
+      const measureHeroMetrics = () => {
+        vw = Math.max(768, window.innerWidth);
+        vh = Math.max(480, window.innerHeight);
+        darkRailFrac = vw <= 1080 ? 0.34 : 0.292;
+        const introH = heroIntro ? heroIntro.offsetHeight : 156;
+        const ctaH = heroCtaRow ? heroCtaRow.offsetHeight : 38;
+        // Exact resting Y inside row 1 (59.5vh tall, 26px bottom pad + introH + 24px gap + ctaH)
+        startCtaY = Math.max(108, Math.round(vh * 0.595 - 26 - introH - 24 - ctaH));
+
+        const edge = clamp(14.5 + vw * 0.00665, 17, 26);
+        const heroRightW = Math.max(240, vw * 0.445 - 24 - edge);
+        const finalRightW = Math.max(320, vw * (1 - darkRailFrac) - 24 - edge);
+        expandedReelH = heroReel ? heroReel.offsetHeight : Math.min(520, (vh - 180) * 0.74);
+        const heroAvailH = Math.max(200, vh * 0.405 - 48);
+        startReelScale = clamp(Math.min(heroRightW / finalRightW, heroAvailH / Math.max(1, expandedReelH)), 0.45, 0.78);
+        startReelDy = Math.round(vh * 0.595 + 24 - 152);
       };
-      measureCtaStart();
+      measureHeroMetrics();
 
       const applyMorphFrame = p => {
         morphProgress = p;
-        const vh = Math.max(1, window.innerHeight);
-        const startRowT = 59.5;
-        const endRowT = (152 / vh) * 100;
 
-        // 1. Crosshair Glide: 55.5% -> 29.2% left width, crosshair bar rising 59.5vh -> 152px (0.00 -> 0.50)
+        if (!introCleared && p > 0.002 && heroSectionEl) {
+          heroSectionEl.classList.remove('hero-play');
+          introCleared = true;
+        }
+
+        // 1. Crosshair Glide: pure GPU translate3d (55.5vw -> darkRailFrac, 59.5vh -> 152px)
         const gT = smoothstep(0.0, 0.50, p);
-        const colR = lerp(44.5, 70.8, gT);
-        const rowT = lerp(startRowT, endRowT, gT);
-        if (heroMorphEl) {
-          heroMorphEl.style.setProperty('--col-r', colR.toFixed(3));
-          heroMorphEl.style.setProperty('--row-t', rowT.toFixed(3));
-        }
+        const endColR = (1 - darkRailFrac) * 100;
+        const colR = lerp(44.5, endColR, gT);
+        const endRowT = (152 / vh) * 100;
+        const rowT = lerp(59.5, endRowT, gT);
+        const lineDx = -gT * ((0.555 - darkRailFrac) * vw);
+        const lineDy = -gT * (vh * 0.595 - 152);
 
-        // 2. Smooth Unified Background & Rule Color Morph: #cdcdcd -> #6f6f6f -> #131313 (power3.in, 0.00 -> 0.48)
+        if (heroCrosshairEl) {
+          heroCrosshairEl.style.setProperty('--col-r', colR.toFixed(2));
+          heroCrosshairEl.style.setProperty('--row-t', rowT.toFixed(2));
+          heroCrosshairEl.style.transform = `translate3d(${lineDx.toFixed(1)}px, ${lineDy.toFixed(1)}px, 0)`;
+        }
+        if (heroVlineEl) heroVlineEl.style.transform = `translate3d(${lineDx.toFixed(1)}px, 0, 0)`;
+        if (heroHlineEl) heroHlineEl.style.transform = `translate3d(0, ${lineDy.toFixed(1)}px, 0)`;
+
+        // 2. Exact .hero-clip Obsidian Wipe (#cdcdcd -> #131313 via power3.in opacity — ZERO repaint!)
         const bgRaw = clamp(p / 0.48, 0, 1);
-        const bgEase = bgRaw * bgRaw * bgRaw; // exact GSAP power3.in!
-        const bgV = Math.round(lerp(205, 19, bgEase));
-        const lineRgb = Math.round(lerp(0, 255, bgEase));
-        const lineA = lerp(0.16, 0.14, bgEase).toFixed(3);
-        const crossA = lerp(0.60, 0.78, bgEase).toFixed(3);
-        if (heroMorphEl) {
-          heroMorphEl.style.setProperty('--hero-bg', `rgb(${bgV}, ${bgV}, ${bgV})`);
-          heroMorphEl.style.setProperty('--hero-line', `rgba(${lineRgb}, ${lineRgb}, ${lineRgb}, ${lineA})`);
-          heroMorphEl.style.setProperty('--hero-cross', `rgba(${lineRgb}, ${lineRgb}, ${lineRgb}, ${crossA})`);
+        const bgEase = bgRaw * bgRaw * bgRaw; // GSAP power3.in
+        if (heroClipEl) heroClipEl.style.opacity = bgEase.toFixed(3);
+        if (heroTopMaskEl) heroTopMaskEl.style.opacity = smoothstep(0.45, 0.50, p).toFixed(3);
+
+        // Single-transition dark line / dark CTA / compact label toggles (ZERO per-frame CSS var cascade!)
+        const darkLines = p >= 0.32;
+        if (darkLines !== lastDarkLines && heroMorphEl) {
+          lastDarkLines = darkLines;
+          heroMorphEl.classList.toggle('is-dark-lines', darkLines);
+        }
+        const darkCta = p >= 0.35;
+        if (darkCta !== lastDarkCta && heroMorphEl) {
+          lastDarkCta = darkCta;
+          heroMorphEl.classList.toggle('is-dark-cta', darkCta);
+        }
+        const compactCta = p >= 0.22;
+        if (compactCta !== lastCompact && heroCvBtn) {
+          lastCompact = compactCta;
+          heroCvBtn.classList.toggle('is-compact', compactCta);
         }
 
-        // 3. Single Pair of Hero Buttons smoothly invert contrast (ref-morph-y360 mid-tone!), glide to bottom: 18px & collapse "full "
-        const btnT = smoothstep(0.24, 0.50, p);
-        const pBg = Math.round(lerp(20, 255, btnT));
-        const pFg = Math.round(lerp(255, 0, btnT));
-        const gRgb = Math.round(lerp(0, 255, btnT));
-        const gA = lerp(0.16, 0.20, btnT).toFixed(3);
-        if (heroMorphEl) {
-          heroMorphEl.style.setProperty('--hero-btn-bg', `rgb(${pBg}, ${pBg}, ${pBg})`);
-          heroMorphEl.style.setProperty('--hero-btn-fg', `rgb(${pFg}, ${pFg}, ${pFg})`);
-          heroMorphEl.style.setProperty('--hero-btn-rev-bg', `rgb(${pFg}, ${pFg}, ${pFg})`);
-          heroMorphEl.style.setProperty('--hero-btn-rev-fg', `rgb(${pBg}, ${pBg}, ${pBg})`);
-          heroMorphEl.style.setProperty('--hero-ghost-bg', `rgba(${gRgb}, ${gRgb}, ${gRgb}, ${gA})`);
-          heroMorphEl.style.setProperty('--hero-ghost-fg', `rgb(${gRgb}, ${gRgb}, ${gRgb})`);
-          heroMorphEl.style.setProperty('--hero-ghost-rev-bg', `rgb(${gRgb}, ${gRgb}, ${gRgb})`);
-          heroMorphEl.style.setProperty('--hero-ghost-rev-fg', `rgb(${255 - gRgb}, ${255 - gRgb}, ${255 - gRgb})`);
-        }
-
-        // Anchor CTA row cleanly above the rising hairline: startCtaBottom -> exact 18px (matches .rail-top-bar 1:1, zero wordmark overlap!)
-        const ctaDropT = smoothstep(0.02, 0.44, p);
-        if (heroMorphEl) {
-          heroMorphEl.style.setProperty('--cta-bottom', `${lerp(startCtaBottom, 18, ctaDropT).toFixed(1)}px`);
-        }
+        // 3. Single Unified CTA Row glides smoothly via pure GPU transform -> exact y = 102px (18px above 152px hairline!)
+        const ctaT = smoothstep(0.02, 0.46, p);
         if (heroCtaRow) {
-          const sc = lerp(1, 0.875, ctaDropT);
-          heroCtaRow.style.transform = ctaDropT > 0.001 ? `scale(${sc.toFixed(4)})` : '';
+          const ctaY = lerp(startCtaY, 102, ctaT);
+          const ctaSc = lerp(1, 0.875, ctaT);
+          heroCtaRow.style.transform = `translate3d(0, ${ctaY.toFixed(1)}px, 0) scale(${ctaSc.toFixed(4)})`;
         }
 
-        // Inline CTA collapse: "View full CV" -> "View CV"
-        const cEase = smoothstep(0.10, 0.40, p);
-        collapseSpans.forEach((span, idx) => {
-          if (cEase <= 0.001) {
-            span.style.width = '';
-            span.style.opacity = '';
-          } else {
-            span.style.width = `${(naturalWidths[idx] * (1 - cEase)).toFixed(2)}px`;
-            span.style.opacity = (1 - cEase).toFixed(3);
-          }
-        });
-
-        // 4. Live Nav Role Slot rides the vertical crosshair smoothly (823px -> 444px)
-        if (siteHeader) {
+        // 4. Nav Role Slot rides vertical crosshair purely via GPU transform (zero left: layout thrash!)
+        if (siteHeader && navRoleSlot) {
           const morphing = p > 0.002 && p < 0.99;
           siteHeader.classList.toggle('is-morphing', morphing);
           if (p < 0.99) {
-            siteHeader.style.setProperty('--nav-role-x', `calc(${(100 - colR).toFixed(3)}vw + 24px)`);
+            navRoleSlot.style.transform = `translate3d(${lineDx.toFixed(1)}px, 0, 0)`;
           } else {
-            siteHeader.style.removeProperty('--nav-role-x');
+            navRoleSlot.style.transform = '';
           }
         }
 
-        // 5. Fade out hero intro, hero headline, and bottom-left hero KPIs cleanly
+        // 5. Fade out hero intro, headline, and bottom-left hero KPIs cleanly
         if (heroIntro) heroIntro.style.opacity = (1 - smoothstep(0.0, 0.14, p)).toFixed(3);
         if (heroHeadline) heroHeadline.style.opacity = (1 - smoothstep(0.02, 0.24, p)).toFixed(3);
         if (heroKpis) heroKpis.style.opacity = (1 - smoothstep(0.04, 0.26, p)).toFixed(3);
 
-        // 6. Expand Hero Showcase Reel across growing 70.8vw right stage, then scroll up revealing Dark Lead!
-        const startReelH = Math.max(240, vh * (1 - startRowT / 100) - 48);
-        const expandedReelH = Math.max(360, (vh - 152 - 48) * 0.76);
-        const reelH = lerp(startReelH, expandedReelH, gT);
+        // 6. Uniformly scale Hero Reel from bottom-right 44.5vw quadrant -> full 70.8vw dark stage (ZERO height resize!)
         if (heroReel) {
-          heroReel.style.setProperty('--reel-h', `${Math.round(reelH)}px`);
+          const rSc = lerp(startReelScale, 1, gT);
+          const rDy = lerp(startReelDy, 24, gT);
+          heroReel.style.transform = `translate3d(0, ${rDy.toFixed(1)}px, 0) scale(${rSc.toFixed(4)})`;
         }
 
-        // Scroll .hero-stream-track upward from p = 0.46 -> 0.96 so reel glides off top and Dark Lead lands at exact y = 196px
+        // Reveal & scroll .hero-stream-track upward from p = 0.46 -> 0.96 so Dark Lead lands at exact y = 196px
+        if (morphLeadEl) {
+          morphLeadEl.style.opacity = smoothstep(0.40, 0.54, p).toFixed(3);
+        }
         const trackT = smoothstep(0.46, 0.96, p);
-        const scrollUpDist = expandedReelH + 24; // exact reel height + top padding so lead sits at 44px below 152px crosshair!
         if (heroStreamTrack) {
-          const ty = -trackT * scrollUpDist;
+          const ty = -trackT * (expandedReelH + 24);
           heroStreamTrack.style.transform = trackT > 0.001 ? `translate3d(0, ${ty.toFixed(1)}px, 0)` : '';
         }
 
-        // Word-by-word Dark Lead Manifesto brightening (ref-morph-y560.png 1:1!)
+        // Word-by-word Dark Lead Manifesto brightening (only touches DOM when count actually changes!)
         if (morphLeadWords.length) {
           const litProg = clamp((p - 0.50) / 0.36, 0, 1);
           const litCount = Math.floor(litProg * (morphLeadWords.length + 1));
-          for (let i = 0; i < morphLeadWords.length; i++) {
-            morphLeadWords[i].classList.toggle('is-lit', i < litCount);
+          if (litCount !== lastLitWords) {
+            lastLitWords = litCount;
+            for (let i = 0; i < morphLeadWords.length; i++) {
+              morphLeadWords[i].classList.toggle('is-lit', i < litCount);
+            }
           }
         }
 
@@ -1304,7 +1415,7 @@
 
       if (heroMorphEl) {
         const calcDist = () => {
-          morphPinDistance = Math.round(window.innerHeight * 1.45);
+          morphPinDistance = Math.round(window.innerHeight * 1.4);
           return morphPinDistance;
         };
         ScrollTrigger.create({
@@ -1317,16 +1428,16 @@
           invalidateOnRefresh: true,
           onUpdate: self => {
             applyMorphFrame(self.progress);
-            scheduleFrame();
+            updateScrollState();
           },
           onRefresh: self => {
-            measureCtaStart();
+            measureHeroMetrics();
             applyMorphFrame(self.progress);
           }
         });
       }
 
-      // 2. Expanding White Sheet: margin-top:-100vh, scale(0.5 -> 1), scrub: 0.5
+      // 2. Expanding White Sheet: margin-top:-100vh, scale(0.5 -> 1), origin-top, scrub: 0.5
       if (whiteBridge && whiteSheet) {
         gsap.fromTo(
           whiteSheet,
@@ -1337,7 +1448,7 @@
             scrollTrigger: {
               trigger: whiteBridge,
               start: 'top bottom',
-              end: 'top 18%',
+              end: 'top 20%',
               scrub: 0.5,
               invalidateOnRefresh: true
             }
@@ -1358,7 +1469,7 @@
         });
       }
 
-      // 3. Statement Horizontal Word Convergence (monotonic center-outward spread -> x: 0, clamped for zero edge clipping)
+      // 3. Statement Horizontal Word Convergence (clamped outward spread -> x: 0, power4.inOut)
       if (statementEl && whiteBridge) {
         const words = $$('.about-word', statementEl);
         if (words.length) {
@@ -1370,10 +1481,10 @@
               return Math.round(clamp(norm * 88, -76, 76));
             });
           };
-          let offsets = calcOffsets();
+          let wordOffsets = calcOffsets();
           gsap.fromTo(
             words,
-            { x: i => offsets[i] || 0 },
+            { x: i => wordOffsets[i] || 0 },
             {
               x: 0,
               stagger: 0.02,
@@ -1386,7 +1497,7 @@
                 invalidateOnRefresh: true,
                 onRefreshInit: () => {
                   gsap.set(words, { x: 0 });
-                  offsets = calcOffsets();
+                  wordOffsets = calcOffsets();
                 }
               }
             }
@@ -1394,36 +1505,36 @@
         }
       }
 
+      // Apply exact resting frame immediately on mount
+      applyMorphFrame(0);
+
       return () => {
         document.documentElement.classList.remove('has-morph', 'bg-is-white');
         document.body.classList.remove('bg-is-white');
         morphProgress = 0;
         morphPinDistance = 0;
-        if (siteHeader) {
-          siteHeader.classList.remove('is-morphing');
-          siteHeader.style.removeProperty('--nav-role-x');
-        }
+        if (siteHeader) siteHeader.classList.remove('is-morphing');
+        if (navRoleSlot) navRoleSlot.style.transform = '';
         if (heroMorphEl) {
-          heroMorphEl.style.removeProperty('--cta-bottom');
-        }
-        if (heroMorphEl) {
-          [
-            '--col-r', '--row-t', '--hero-bg', '--hero-line', '--hero-cross',
-            '--hero-btn-bg', '--hero-btn-fg', '--hero-btn-rev-bg', '--hero-btn-rev-fg',
-            '--hero-ghost-bg', '--hero-ghost-fg', '--hero-ghost-rev-bg', '--hero-ghost-rev-fg'
-          ].forEach(prop => heroMorphEl.style.removeProperty(prop));
+          heroMorphEl.classList.remove('is-dark-lines', 'is-dark-cta');
           heroMorphEl.style.opacity = '';
           heroMorphEl.style.pointerEvents = '';
           heroMorphEl.style.visibility = '';
         }
+        if (heroCvBtn) heroCvBtn.classList.remove('is-compact');
+        if (heroClipEl) heroClipEl.style.opacity = '';
+        if (heroTopMaskEl) heroTopMaskEl.style.opacity = '';
+        if (heroVlineEl) heroVlineEl.style.transform = '';
+        if (heroHlineEl) heroHlineEl.style.transform = '';
+        if (heroCrosshairEl) heroCrosshairEl.style.transform = '';
         if (heroCtaRow) heroCtaRow.style.transform = '';
         if (heroIntro) heroIntro.style.opacity = '';
         if (heroHeadline) heroHeadline.style.opacity = '';
         if (heroKpis) heroKpis.style.opacity = '';
-        if (heroReel) heroReel.style.removeProperty('--reel-h');
+        if (heroReel) heroReel.style.transform = '';
         if (heroStreamTrack) heroStreamTrack.style.transform = '';
+        if (morphLeadEl) morphLeadEl.style.opacity = '';
         if (heroDarkRailSlot) { heroDarkRailSlot.style.opacity = ''; heroDarkRailSlot.style.transform = ''; }
-        collapseSpans.forEach(s => { s.style.width = ''; s.style.opacity = ''; });
       };
     });
 
@@ -1467,7 +1578,11 @@
       }
     });
 
-    // Refresh ScrollTrigger after fonts AND full window/image load!
+    ScrollTrigger.addEventListener('refresh', () => {
+      recalcOffsets();
+      updateScrollState();
+    });
+
     if (document.fonts?.ready) {
       document.fonts.ready.then(() => ScrollTrigger.refresh());
     }
@@ -1477,16 +1592,23 @@
   }
 
   let resizeTimer = 0;
-  addEventListener('scroll', scheduleFrame, { passive: true });
+  if (!lenis) {
+    addEventListener('scroll', updateScrollState, { passive: true });
+  }
   addEventListener('resize', () => {
-    scheduleFrame();
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(() => {
       scrambleRenderer?.resize();
+      refreshCursorMagCache();
       if (ScrollTrigger) ScrollTrigger.refresh();
+      else {
+        recalcOffsets();
+        updateScrollState();
+      }
     }, 140);
   }, { passive: true });
-  onFrame();
+  recalcOffsets();
+  updateScrollState();
 
   /* Smooth Internal Anchor Scrolling via Lenis ----------------------- */
   document.addEventListener('click', event => {
@@ -1593,7 +1715,11 @@
     });
     document.body.classList.add('drawer-open');
     syncScrollLock();
-    setTimeout(() => drawerClose?.focus(), 60);
+    setTimeout(() => {
+      drawerClose?.focus();
+      refreshCursorMagCache();
+    }, 60);
+    setTimeout(refreshCursorMagCache, 480);
   };
 
   const closeDrawer = (restoreFocus = true) => {
@@ -1601,6 +1727,7 @@
     drawer.classList.remove('is-open');
     drawerBackdrop?.classList.remove('is-open');
     document.body.classList.remove('drawer-open');
+    refreshCursorMagCache();
     syncScrollLock();
     setTimeout(() => {
       drawer.hidden = true;
@@ -1631,13 +1758,17 @@
     requestAnimationFrame(() => lightbox.classList.add('is-open'));
     document.body.classList.add('modal-open');
     syncScrollLock();
-    setTimeout(() => lightboxClose?.focus(), 60);
+    setTimeout(() => {
+      lightboxClose?.focus();
+      refreshCursorMagCache();
+    }, 80);
   }
 
   function closeLightbox(restoreFocus = true) {
     if (!lightbox || lightbox.hidden) return;
     lightbox.classList.remove('is-open');
     document.body.classList.remove('modal-open');
+    refreshCursorMagCache();
     syncScrollLock();
     setTimeout(() => { lightbox.hidden = true; }, 260);
     if (restoreFocus && lightboxOpener instanceof HTMLElement) lightboxOpener.focus();
