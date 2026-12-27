@@ -16,6 +16,11 @@
     .replace(/"/g, '&quot;');
 
   const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const smoothstep = (e0, e1, x) => {
+    const t = clamp((x - e0) / (e1 - e0), 0, 1);
+    return t * t * (3 - 2 * t);
+  };
 
   /* ========================================================================
      Media Slot Renderer (Supports Static WebP Today & Drop-In MP4/WebM Later)
@@ -64,56 +69,279 @@
   initFilmGrain();
 
   /* ========================================================================
-     Fixed 42x42px Difference-Blend Custom Cursor (Desktop Fine Pointer Only)
+     Exact 1:1 Baseline 7-State Difference-Blend Custom Cursor
+     (Idle 0.28 dot, 42px link arrow clip-path, 34px media grow, 62x26 details,
+      29px rotating FAQ chevron, 58x28 carousel < >, magnetic close pull)
      ======================================================================== */
   const initDiffCursor = () => {
     if (reducedMotion || !matchMedia('(hover: hover) and (pointer: fine)').matches) return;
-    const cursorEl = $('#diff-cursor');
-    const labelEl = $('#diff-cursor-label');
-    if (!cursorEl || !labelEl) return;
+    const wrap = $('#diff-cursor');
+    const shape = $('#diff-cursor-shape');
+    const arrowEl = $('#diff-cursor-arrow');
+    const chevEl = $('#diff-cursor-chevrons');
+    const faqEl = $('#diff-cursor-faq');
+    const detailsEl = $('#diff-cursor-details');
+    if (!wrap || !shape) return;
 
-    let tx = -100;
-    let ty = -100;
-    let cx = -100;
-    let cy = -100;
-    let moving = false;
+    const IDLE_SCALE = 0.28;
+    const CLIP_CLOSED = 'polygon(-1px 50%, calc(100% + 1px) 50%, calc(100% + 1px) 50%, -1px 50%)';
+    const CLIP_OPEN = 'polygon(-1px -1px, calc(100% + 1px) -1px, calc(100% + 1px) calc(100% + 1px), -1px calc(100% + 1px))';
+    const INTERACTIVE_SEL = 'a[href], button, [role="button"], [role="link"], input[type="submit"], input[type="button"], select, label[for]';
 
-    const tick = () => {
-      cx += (tx - cx) * 0.22;
-      cy += (ty - cy) * 0.22;
-      cursorEl.style.transform = `translate3d(${cx.toFixed(1)}px, ${cy.toFixed(1)}px, 0)`;
-      if (Math.abs(tx - cx) > 0.2 || Math.abs(ty - cy) > 0.2) {
-        requestAnimationFrame(tick);
+    let mouseX = -200;
+    let mouseY = -200;
+    let targetX = -200;
+    let targetY = -200;
+    let curX = -200;
+    let curY = -200;
+    let visible = false;
+    let lastMoveTime = 0;
+
+    // State flags
+    let isLink = false;
+    let isGrow = false;
+    let isDetails = false;
+    let isCarousel = false;
+    let faqDir = null; // 'down' | 'up' | null
+    let magEl = null;
+    let magHeld = false;
+    let magCenterX = 0;
+    let magCenterY = 0;
+    let magRadius = 48;
+    let magTargetX = 0;
+    let magTargetY = 0;
+    let magCurX = 0;
+    let magCurY = 0;
+    let magW = 42;
+    let magH = 42;
+
+    const applyVisualState = () => {
+      if (magHeld) {
+        shape.style.width = `${magW}px`;
+        shape.style.height = `${magH}px`;
+        shape.style.transform = 'translate(-50%, -50%) scale(1)';
+        arrowEl.style.clipPath = CLIP_CLOSED;
+        chevEl.style.opacity = '0';
+        faqEl.style.opacity = '0';
+        detailsEl.style.opacity = '0';
+        wrap.dataset.state = 'magnetic';
+      } else if (isCarousel) {
+        shape.style.width = '58px';
+        shape.style.height = '28px';
+        shape.style.transform = 'translate(-50%, -50%) scale(1)';
+        arrowEl.style.clipPath = CLIP_CLOSED;
+        chevEl.style.opacity = '1';
+        faqEl.style.opacity = '0';
+        detailsEl.style.opacity = '0';
+        wrap.dataset.state = 'carousel';
+      } else if (faqDir) {
+        shape.style.width = '42px';
+        shape.style.height = '42px';
+        shape.style.transform = 'translate(-50%, -50%) scale(0.7)';
+        arrowEl.style.clipPath = CLIP_CLOSED;
+        chevEl.style.opacity = '0';
+        faqEl.style.opacity = '1';
+        faqEl.style.transform = faqDir === 'up' ? 'rotate(180deg)' : 'rotate(0deg)';
+        detailsEl.style.opacity = '0';
+        wrap.dataset.state = `faq-${faqDir}`;
+      } else if (isDetails) {
+        shape.style.width = '62px';
+        shape.style.height = '26px';
+        shape.style.transform = 'translate(-50%, -50%) scale(1)';
+        arrowEl.style.clipPath = CLIP_CLOSED;
+        chevEl.style.opacity = '0';
+        faqEl.style.opacity = '0';
+        detailsEl.style.opacity = '1';
+        wrap.dataset.state = 'details';
+      } else if (isGrow) {
+        shape.style.width = '34px';
+        shape.style.height = '34px';
+        shape.style.transform = 'translate(-50%, -50%) scale(1)';
+        arrowEl.style.clipPath = CLIP_CLOSED;
+        chevEl.style.opacity = '0';
+        faqEl.style.opacity = '0';
+        detailsEl.style.opacity = '0';
+        wrap.dataset.state = 'grow';
+      } else if (isLink) {
+        shape.style.width = '42px';
+        shape.style.height = '42px';
+        shape.style.transform = 'translate(-50%, -50%) scale(1)';
+        arrowEl.style.clipPath = CLIP_OPEN;
+        chevEl.style.opacity = '0';
+        faqEl.style.opacity = '0';
+        detailsEl.style.opacity = '0';
+        wrap.dataset.state = 'link';
       } else {
-        moving = false;
+        shape.style.width = '42px';
+        shape.style.height = '42px';
+        shape.style.transform = `translate(-50%, -50%) scale(${IDLE_SCALE})`;
+        arrowEl.style.clipPath = CLIP_CLOSED;
+        chevEl.style.opacity = '0';
+        faqEl.style.opacity = '0';
+        detailsEl.style.opacity = '0';
+        wrap.dataset.state = 'idle';
       }
     };
 
-    document.addEventListener('pointermove', e => {
-      if (e.pointerType !== 'mouse') return;
-      tx = e.clientX;
-      ty = e.clientY;
-      if (cx < -50) {
-        cx = tx;
-        cy = ty;
+    const getUnshiftedCenter = el => {
+      const r = el.getBoundingClientRect();
+      let tx = 0;
+      let ty = 0;
+      if (el === magEl) {
+        const tr = getComputedStyle(el).translate;
+        if (tr && tr !== 'none') {
+          const parts = tr.split(' ');
+          tx = parseFloat(parts[0]) || 0;
+          ty = parseFloat(parts[1]) || 0;
+        }
       }
-      const target = e.target instanceof Element ? e.target.closest('[data-cursor]') : null;
-      if (target) {
-        const lbl = target.getAttribute('data-cursor') || 'inspect';
-        if (labelEl.textContent !== lbl) labelEl.textContent = lbl;
-        cursorEl.classList.add('is-visible', 'is-active');
-      } else {
-        cursorEl.classList.remove('is-visible', 'is-active');
+      return { x: r.left + r.width * 0.5 - tx, y: r.top + r.height * 0.5 - ty, w: r.width, h: r.height };
+    };
+
+    const hideCursor = () => {
+      visible = false;
+      wrap.style.opacity = '0';
+    };
+
+    const evaluateHover = target => {
+      if (!(target instanceof Element)) return;
+      if (target.tagName === 'IFRAME') {
+        hideCursor();
+        return;
       }
-      if (!moving) {
-        moving = true;
-        requestAnimationFrame(tick);
+      const faqBtn = target.closest('.faq-q-btn');
+      const nextFaq = faqBtn ? (faqBtn.getAttribute('aria-expanded') === 'true' ? 'up' : 'down') : null;
+      const nextCarousel = !!target.closest('[data-cursor-carousel]');
+      const nextDetails = !nextCarousel && !nextFaq && !!target.closest('[data-cursor="details"]');
+      const nextGrow = !nextCarousel && !nextFaq && !nextDetails && !!target.closest('[data-cursor-grow]');
+      const nextLink = !!target.closest(INTERACTIVE_SEL);
+
+      if (
+        nextFaq !== faqDir ||
+        nextCarousel !== isCarousel ||
+        nextDetails !== isDetails ||
+        nextGrow !== isGrow ||
+        nextLink !== isLink
+      ) {
+        faqDir = nextFaq;
+        isCarousel = nextCarousel;
+        isDetails = nextDetails;
+        isGrow = nextGrow;
+        isLink = nextLink;
+        applyVisualState();
       }
+    };
+
+    const tick = () => {
+      if (visible) {
+        // Magnetic detection for visible [data-cursor-close] targets (Drawer/Lightbox ×)
+        let best = null;
+        let bestDist = Infinity;
+        let bestInfo = null;
+        const magNodes = document.querySelectorAll('[data-cursor-close]');
+        for (let i = 0; i < magNodes.length; i++) {
+          const el = magNodes[i];
+          const rect = el.getBoundingClientRect();
+          if (rect.width === 0 || rect.height === 0) continue;
+          const info = getUnshiftedCenter(el);
+          const dist = Math.hypot(mouseX - info.x, mouseY - info.y);
+          const radius = Math.max(44, Math.max(info.w, info.h) * 1.15);
+          if (dist < radius && dist < bestDist) {
+            bestDist = dist;
+            best = el;
+            bestInfo = info;
+            magRadius = radius;
+          }
+        }
+
+        if (best && bestInfo) {
+          if (magEl !== best) {
+            if (magEl) magEl.style.translate = '';
+            magEl = best;
+            magCurX = 0;
+            magCurY = 0;
+          }
+          magCenterX = bestInfo.x;
+          magCenterY = bestInfo.y;
+          magW = Math.round(bestInfo.w) + 6;
+          magH = Math.round(bestInfo.h) + 6;
+          magTargetX = (mouseX - bestInfo.x) * 0.28;
+          magTargetY = (mouseY - bestInfo.y) * 0.28;
+          targetX = bestInfo.x + magTargetX;
+          targetY = bestInfo.y + magTargetY;
+          if (!magHeld) {
+            magHeld = true;
+            document.documentElement.setAttribute('data-cursor-held', '');
+            applyVisualState();
+          }
+        } else {
+          if (magHeld) {
+            magHeld = false;
+            document.documentElement.removeAttribute('data-cursor-held');
+            applyVisualState();
+          }
+          magTargetX = 0;
+          magTargetY = 0;
+          targetX = mouseX;
+          targetY = mouseY;
+        }
+
+        if (magEl) {
+          magCurX = lerp(magCurX, magTargetX, 0.28);
+          magCurY = lerp(magCurY, magTargetY, 0.28);
+          if ((!magHeld && Math.abs(magCurX) < 0.05 && Math.abs(magCurY) < 0.05) || !magEl.isConnected) {
+            magEl.style.translate = '';
+            magEl = null;
+          } else {
+            magEl.style.translate = `${magCurX.toFixed(2)}px ${magCurY.toFixed(2)}px`;
+          }
+        }
+
+        const nx = lerp(curX, targetX, 0.28);
+        const ny = lerp(curY, targetY, 0.28);
+        if (Math.abs(nx - curX) > 0.01 || Math.abs(ny - curY) > 0.01) {
+          curX = nx;
+          curY = ny;
+          wrap.style.transform = `translate3d(${curX.toFixed(2)}px, ${curY.toFixed(2)}px, 0)`;
+        }
+      }
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+
+    window.addEventListener('mousemove', e => {
+      const now = performance.now();
+      const jumped = now - lastMoveTime > 100 && Math.hypot(e.clientX - mouseX, e.clientY - mouseY) > 40;
+      lastMoveTime = now;
+      mouseX = e.clientX;
+      mouseY = e.clientY;
+      if (!visible || jumped) {
+        visible = true;
+        curX = targetX = mouseX;
+        curY = targetY = mouseY;
+        wrap.style.transform = `translate3d(${curX}px, ${curY}px, 0)`;
+        wrap.style.opacity = '1';
+      }
+      evaluateHover(e.target);
     }, { passive: true });
 
-    document.addEventListener('pointerleave', () => {
-      cursorEl.classList.remove('is-visible', 'is-active');
-    });
+    window.addEventListener('mouseover', e => evaluateHover(e.target), { passive: true });
+
+    // Relay clicks within magnetic hold radius + refresh FAQ chevron direction immediately on click
+    window.addEventListener('click', e => {
+      if (magHeld && magEl && !magEl.contains(e.target) && Math.hypot(e.clientX - magCenterX, e.clientY - magCenterY) < magRadius) {
+        e.preventDefault();
+        e.stopPropagation();
+        magEl.click();
+        return;
+      }
+      if (e.target instanceof Element && e.target.closest('.faq-q-btn')) {
+        requestAnimationFrame(() => evaluateHover(e.target));
+      }
+    }, true);
+
+    document.documentElement.addEventListener('mouseleave', hideCursor);
+    applyVisualState();
   };
   initDiffCursor();
 
@@ -308,10 +536,15 @@
     restartReel();
   }
 
-  /* 2. Hydrate Dark Obsidian Stage & Morph Preview Clone ------------- */
+  /* 2. Hydrate Dark Obsidian Stage & Word-Brightening Morph Preview -- */
+  const wrapLeadWords = text => text.split(/(\s+)/).map(tok =>
+    /^\s+$/.test(tok) ? tok : `<span class="dl-word">${esc(tok)}</span>`
+  ).join('');
+
   const morphRailPrev = $('#morph-rail-preview');
   const morphKpiPrev = $('#morph-kpi-preview');
   const morphLeadPrev = $('#morph-lead-preview');
+  let morphLeadWords = [];
 
   if (morphRailPrev) {
     morphRailPrev.innerHTML =
@@ -327,8 +560,9 @@
   }
   if (morphLeadPrev) {
     morphLeadPrev.innerHTML =
-      `<p class="dark-lead-strong">${esc(DATA.darkSection.leadStrong)}</p>` +
+      `<p class="dark-lead-strong">${wrapLeadWords(DATA.darkSection.leadStrong)}</p>` +
       `<p class="dark-lead-muted">${esc(DATA.darkSection.leadMuted)}</p>`;
+    morphLeadWords = $$('.dl-word', morphLeadPrev);
   }
 
   const darkLead = $('#dark-lead');
@@ -379,7 +613,7 @@
       `<h2 class="dark-transition-title reveal">${esc(DATA.darkSection.transitionTitle)}</h2>` +
       `<p class="dark-transition-note reveal">${esc(DATA.darkSection.transitionNote)}</p>` +
       `</div>` +
-      `<div class="dark-transition-photo reveal" data-img-reveal="${imgRevealInit}">${renderMedia(tp, ' decoding="async"')}</div>`;
+      `<div class="dark-transition-photo reveal" data-img-reveal="${imgRevealInit}" data-cursor-grow>${renderMedia(tp, ' decoding="async"')}</div>`;
   }
 
   const caseContainer = $('#work');
@@ -391,7 +625,6 @@
       const actionTag = cs.actionLightbox ? 'button' : 'a';
       const heroCls = cs.heroMedia.contain ? 'case-hero-media is-contain js-open-lightbox' : 'case-hero-media';
       const heroRole = cs.heroMedia.contain ? ' role="button" tabindex="0" aria-label="Inspect full visual study"' : '';
-      const cursorTag = cs.actionLightbox ? 'inspect' : (cs.actionHref?.startsWith('http') ? 'open' : 'view');
       const midImg = cs.gallery[0];
       const botImg = cs.gallery[1];
 
@@ -402,7 +635,7 @@
         `<${actionTag} ${actionAttr}>${esc(cs.actionLabel)}</${actionTag}>` +
         `</div>` +
         `<div class="case-top-row">` +
-        `<div class="${heroCls}" data-img-reveal="${imgRevealInit}" data-cursor="${cursorTag}"${heroRole}>${renderMedia(cs.heroMedia, ' decoding="async"')}</div>` +
+        `<div class="${heroCls}" data-img-reveal="${imgRevealInit}" data-cursor="details"${heroRole}>${renderMedia(cs.heroMedia, ' decoding="async"')}</div>` +
         `<div class="case-side-col">` +
         `<div class="case-tags">${cs.tags.map(t => `<span class="pill-outline-dark">${esc(t)}</span>`).join('')}</div>` +
         `<div class="case-copy-block">` +
@@ -410,11 +643,11 @@
         `<p class="case-copy-text">${esc(cs.challengeText)}</p>` +
         `</div></div></div>` +
         (midImg
-          ? `<div class="case-mid-gallery" data-img-reveal="${imgRevealInit}" data-cursor="${cursorTag}">${renderMedia(midImg, ' decoding="async"')}</div>`
+          ? `<div class="case-mid-gallery" data-img-reveal="${imgRevealInit}" data-cursor="details">${renderMedia(midImg, ' decoding="async"')}</div>`
           : '') +
         `<div class="case-bottom-split">` +
         (botImg
-          ? `<div class="case-bottom-photo" data-img-reveal="${imgRevealInit}" data-cursor="${cursorTag}">${renderMedia(botImg, ' decoding="async"')}</div>`
+          ? `<div class="case-bottom-photo" data-img-reveal="${imgRevealInit}" data-cursor="details">${renderMedia(botImg, ' decoding="async"')}</div>`
           : '') +
         `<div class="case-result-col">` +
         `<div class="case-copy-block"><span class="case-copy-label">${esc(cs.resultLabel)}</span><p class="case-copy-text">${esc(cs.resultText)}</p></div>` +
@@ -617,10 +850,10 @@
       if (step.cards) {
         return (
           `<article class="step-block reveal">` +
-          `<div class="step-two-head"><h3 class="step-title">${esc(step.title)}</h3><p class="step-desc">${esc(step.description)}</p></div>` +
+          `<div class="step-two-head"><span class="step-mobile-num" aria-hidden="true">${esc(step.number)}</span><h3 class="step-title">${esc(step.title)}</h3><p class="step-desc">${esc(step.description)}</p></div>` +
           `<div class="step-cards-grid">${step.cards.map(c =>
             `<div class="step-card">` +
-            `<div class="step-card-media aspect-${esc(c.aspect)}" data-img-reveal="${imgRevealInit}" data-cursor="explore">` +
+            `<div class="step-card-media aspect-${esc(c.aspect)}" data-img-reveal="${imgRevealInit}" data-cursor-grow>` +
             renderMedia({ src: c.image, alt: c.imageAlt, video: c.video, pos: c.imagePos }, ' decoding="async"') +
             `</div><h4>${esc(c.title)}</h4><p>${esc(c.description)}</p></div>`
           ).join('')}</div>` +
@@ -630,10 +863,10 @@
       }
       return (
         `<article class="step-block reveal"><div class="step-split">` +
-        `<div class="step-photo" data-img-reveal="${imgRevealInit}" data-cursor="explore">` +
+        `<div class="step-photo" data-img-reveal="${imgRevealInit}" data-cursor-grow>` +
         renderMedia({ src: step.image, alt: step.imageAlt, video: step.video, pos: step.imagePos }, ' decoding="async"') +
         `</div><div class="step-side">` +
-        `<div><h3 class="step-title">${esc(step.title)}</h3><p class="step-desc">${esc(step.description)}</p></div>` +
+        `<div><span class="step-mobile-num" aria-hidden="true">${esc(step.number)}</span><h3 class="step-title">${esc(step.title)}</h3><p class="step-desc">${esc(step.description)}</p></div>` +
         `<div class="step-footer-row"><div class="step-pills">${step.pills.map(p => `<span class="pill-outline-light">${esc(p)}</span>`).join('')}</div><span class="step-ghost-num" aria-hidden="true">${esc(step.number)}</span></div>` +
         `</div></div></article>`
       );
@@ -708,7 +941,7 @@
   }
   renderFaqItems(activeFaqCategory);
 
-  /* 6. Hydrate Original WebGL2 Glyph-Atlas Scramble Wall ------------- */
+  /* 6. Hydrate Original WebGL2 Scramble Wall -> Bold "KM" Monogram --- */
   const scrambleStage = $('#scramble-stage');
   const scrambleCanvas = $('#scramble-canvas');
   const scrambleSr = $('#scramble-sr');
@@ -724,7 +957,6 @@
     scrambleRenderer = window.createWebGLScramble(scrambleCanvas, {
       columns: DATA.scrambleWall.columns,
       anchorLine: DATA.scrambleWall.anchorLine,
-      photoSrc: 'assets/km/ARCH.webp',
       reducedMotion
     });
   }
@@ -735,7 +967,7 @@
     if (rect.bottom < -220 || rect.top > innerHeight + 220) return;
     const scrollable = Math.max(1, scrambleStage.offsetHeight - innerHeight);
     const p = clamp(-rect.top / scrollable, 0, 1);
-    const enterP = clamp((innerHeight * 0.88 - rect.top) / (innerHeight * 0.72), 0, 1);
+    const enterP = clamp((innerHeight * 0.90 - rect.top) / (innerHeight * 0.72), 0, 1);
     scrambleRenderer.render(p, enterP);
   };
 
@@ -797,8 +1029,9 @@
   /* Unified 60fps Scroll Loop ---------------------------------------- */
   const siteHeader = $('#site-header');
   const heroMorphEl = $('#hero-morph');
-  const heroClipEl = $('#hero-clip');
-  const heroEl = $('#top');
+  const heroCtaRow = $('#hero-cta-row');
+  const heroDarkRailSlot = $('#hero-dark-rail-slot');
+  const heroStreamTrack = $('#hero-stream-track');
   const darkStage = $('#experience');
   const whiteBridge = $('#credentials');
   const whiteSheet = $('#white-sheet');
@@ -810,7 +1043,7 @@
   const onFrame = () => {
     rafQueued = false;
     const vh = Math.max(1, innerHeight);
-    const desktop = innerWidth > 860;
+    const desktop = innerWidth >= 768;
 
     // 1. Zone-Aware Header State (hero -> dark -> light -> closing)
     if (siteHeader) {
@@ -820,14 +1053,14 @@
       let zone = 'hero';
       if (cr && cr.top < 220) zone = 'closing';
       else if (wr && wr.top < 110) zone = 'light';
-      else if ((dr && dr.top < 110) || (desktop && morphProgress > 0.92)) zone = 'dark';
+      else if ((dr && dr.top < 110) || (desktop && morphProgress > 0.94)) zone = 'dark';
       if (zone !== lastZone) {
         siteHeader.dataset.zone = zone;
         lastZone = zone;
       }
     }
 
-    // 2. Sticky Left Rail Sync with Case Studies on Desktop
+    // 2. Sticky Left Rail Sync with Case Studies on Desktop (>= 768px)
     if (caseContainer && desktop) {
       const workRect = caseContainer.getBoundingClientRect();
       if (workRect.top < vh * 0.62) {
@@ -847,8 +1080,30 @@
       }
     }
 
-    // 3. WebGL2 Glyph-Atlas Scramble & Halftone Wall
+    // 3. WebGL2 Scramble Wall -> Bold "KM" Monogram
     updateScrambleWall();
+
+    // 4. Deterministic Active Nav Scroll-Spy (100% accurate across pinned Hero & all sections)
+    if (desktopNav) {
+      const navLinks = $$('a[href^="#"]', desktopNav);
+      let activeId = '#top';
+      if (desktop && morphProgress < 0.88 && window.scrollY < Math.max(400, morphPinDistance * 0.88)) {
+        activeId = '#top';
+      } else {
+        const order = ['#experience', '#work', '#process', '#faq'];
+        const threshold = vh * 0.44;
+        for (let i = 0; i < order.length; i++) {
+          const el = $(order[i]);
+          if (el && el.getBoundingClientRect().top <= threshold) {
+            activeId = order[i];
+          }
+        }
+      }
+      navLinks.forEach(l => {
+        if (l.getAttribute('href') === activeId) l.setAttribute('aria-current', 'true');
+        else l.removeAttribute('aria-current');
+      });
+    }
   };
 
   const scheduleFrame = () => {
@@ -859,7 +1114,7 @@
   };
 
   /* ========================================================================
-     GSAP + ScrollTrigger + Lenis Synchronized Choreography
+     GSAP + ScrollTrigger + Lenis Synchronized Choreography (Baseline 1:1)
      ======================================================================== */
   const gsap = window.gsap;
   const ScrollTrigger = window.ScrollTrigger;
@@ -872,6 +1127,7 @@
       wheelMultiplier: 1,
       touchMultiplier: 1.4
     });
+    window.__lenis = lenis;
 
     lenis.on('scroll', () => {
       if (ScrollTrigger) ScrollTrigger.update();
@@ -896,17 +1152,25 @@
 
   if (gsap && ScrollTrigger && !reducedMotion) {
     gsap.registerPlugin(ScrollTrigger);
+    ScrollTrigger.config({ ignoreMobileResize: true });
     const mm = gsap.matchMedia();
 
-    /* DESKTOP (> 860px): Hero->Dark Pinned Crosshair Morph + Scale Sheet + Word Convergence */
-    mm.add('(min-width: 861px)', () => {
+    /* DESKTOP (>= 768px — matches Baseline md:768px!): Unified Hero->Dark Morph + Scale Sheet + Word Convergence */
+    mm.add('(min-width: 768px)', () => {
       document.documentElement.classList.add('has-morph');
 
-      const collapseSpans = $$('#hero-cv-btn .cta-collapse, #morph-cv-btn .cta-collapse');
+      const collapseSpans = $$('#hero-cv-btn .cta-collapse');
       const naturalWidths = collapseSpans.map(s => {
         s.style.width = '';
         return s.getBoundingClientRect().width || 24;
       });
+      let startCtaBottom = 212;
+      const measureCtaStart = () => {
+        if (!heroIntro) return;
+        const h = heroIntro.offsetHeight;
+        if (h > 40) startCtaBottom = h + 50; // 26px bottom pad + 24px gap above .hero-intro
+      };
+      measureCtaStart();
 
       const applyMorphFrame = p => {
         morphProgress = p;
@@ -914,37 +1178,57 @@
         const startRowT = 59.5;
         const endRowT = (152 / vh) * 100;
 
-        // 1. Live crosshair morph (55.5% -> 29.2% left width, crosshair bar rising to 152px)
-        const gT = clamp((p - 0.04) / 0.74, 0, 1);
-        const gEase = gT * gT * (3 - 2 * gT);
-        const colR = 44.5 + (70.8 - 44.5) * gEase;
-        const rowT = startRowT + (endRowT - startRowT) * gEase;
+        // 1. Crosshair Glide: 55.5% -> 29.2% left width, crosshair bar rising 59.5vh -> 152px (0.00 -> 0.50)
+        const gT = smoothstep(0.0, 0.50, p);
+        const colR = lerp(44.5, 70.8, gT);
+        const rowT = lerp(startRowT, endRowT, gT);
         if (heroMorphEl) {
           heroMorphEl.style.setProperty('--col-r', colR.toFixed(3));
           heroMorphEl.style.setProperty('--row-t', rowT.toFixed(3));
         }
 
-        // 2. Nav role slot rides the vertical crosshair smoothly
-        if (siteHeader) {
-          const morphing = p > 0.002 && p < 0.99;
-          siteHeader.classList.toggle('is-morphing', morphing);
-          if (p < 0.99) {
-            siteHeader.style.setProperty('--nav-role-x', `calc(${(100 - colR).toFixed(3)}vw + 24px)`);
-          } else {
-            siteHeader.style.removeProperty('--nav-role-x');
-          }
+        // 2. Smooth Unified Background & Rule Color Morph: #cdcdcd -> #6f6f6f -> #131313 (power3.in, 0.00 -> 0.48)
+        const bgRaw = clamp(p / 0.48, 0, 1);
+        const bgEase = bgRaw * bgRaw * bgRaw; // exact GSAP power3.in!
+        const bgV = Math.round(lerp(205, 19, bgEase));
+        const lineRgb = Math.round(lerp(0, 255, bgEase));
+        const lineA = lerp(0.16, 0.14, bgEase).toFixed(3);
+        const crossA = lerp(0.60, 0.78, bgEase).toFixed(3);
+        if (heroMorphEl) {
+          heroMorphEl.style.setProperty('--hero-bg', `rgb(${bgV}, ${bgV}, ${bgV})`);
+          heroMorphEl.style.setProperty('--hero-line', `rgba(${lineRgb}, ${lineRgb}, ${lineRgb}, ${lineA})`);
+          heroMorphEl.style.setProperty('--hero-cross', `rgba(${lineRgb}, ${lineRgb}, ${lineRgb}, ${crossA})`);
         }
 
-        // 3. Obsidian #131313 wipe via .hero-clip
-        if (heroClipEl) {
-          const wT = clamp(p / 0.52, 0, 1);
-          const wEase = 1 - Math.pow(1 - wT, 2.35);
-          heroClipEl.style.clipPath = `inset(${((1 - wEase) * 100).toFixed(2)}% 0 0 0)`;
+        // 3. Single Pair of Hero Buttons smoothly invert contrast (ref-morph-y360 mid-tone!), glide to bottom: 18px & collapse "full "
+        const btnT = smoothstep(0.24, 0.50, p);
+        const pBg = Math.round(lerp(20, 255, btnT));
+        const pFg = Math.round(lerp(255, 0, btnT));
+        const gRgb = Math.round(lerp(0, 255, btnT));
+        const gA = lerp(0.16, 0.20, btnT).toFixed(3);
+        if (heroMorphEl) {
+          heroMorphEl.style.setProperty('--hero-btn-bg', `rgb(${pBg}, ${pBg}, ${pBg})`);
+          heroMorphEl.style.setProperty('--hero-btn-fg', `rgb(${pFg}, ${pFg}, ${pFg})`);
+          heroMorphEl.style.setProperty('--hero-btn-rev-bg', `rgb(${pFg}, ${pFg}, ${pFg})`);
+          heroMorphEl.style.setProperty('--hero-btn-rev-fg', `rgb(${pBg}, ${pBg}, ${pBg})`);
+          heroMorphEl.style.setProperty('--hero-ghost-bg', `rgba(${gRgb}, ${gRgb}, ${gRgb}, ${gA})`);
+          heroMorphEl.style.setProperty('--hero-ghost-fg', `rgb(${gRgb}, ${gRgb}, ${gRgb})`);
+          heroMorphEl.style.setProperty('--hero-ghost-rev-bg', `rgb(${gRgb}, ${gRgb}, ${gRgb})`);
+          heroMorphEl.style.setProperty('--hero-ghost-rev-fg', `rgb(${255 - gRgb}, ${255 - gRgb}, ${255 - gRgb})`);
         }
 
-        // 4. Inline CTA label collapse ("View full CV" -> "View CV")
-        const cT = clamp((p - 0.14) / 0.46, 0, 1);
-        const cEase = cT * cT * (3 - 2 * cT);
+        // Anchor CTA row cleanly above the rising hairline: startCtaBottom -> exact 18px (matches .rail-top-bar 1:1, zero wordmark overlap!)
+        const ctaDropT = smoothstep(0.02, 0.44, p);
+        if (heroMorphEl) {
+          heroMorphEl.style.setProperty('--cta-bottom', `${lerp(startCtaBottom, 18, ctaDropT).toFixed(1)}px`);
+        }
+        if (heroCtaRow) {
+          const sc = lerp(1, 0.875, ctaDropT);
+          heroCtaRow.style.transform = ctaDropT > 0.001 ? `scale(${sc.toFixed(4)})` : '';
+        }
+
+        // Inline CTA collapse: "View full CV" -> "View CV"
+        const cEase = smoothstep(0.10, 0.40, p);
         collapseSpans.forEach((span, idx) => {
           if (cEase <= 0.001) {
             span.style.width = '';
@@ -955,26 +1239,58 @@
           }
         });
 
-        // 5. Recede grey concrete hero cleanly as dark wipe sweeps up
-        if (heroEl) {
-          const heroFade = clamp(1 - p / 0.40, 0, 1);
-          heroEl.style.opacity = heroFade.toFixed(3);
+        // 4. Live Nav Role Slot rides the vertical crosshair smoothly (823px -> 444px)
+        if (siteHeader) {
+          const morphing = p > 0.002 && p < 0.99;
+          siteHeader.classList.toggle('is-morphing', morphing);
+          if (p < 0.99) {
+            siteHeader.style.setProperty('--nav-role-x', `calc(${(100 - colR).toFixed(3)}vw + 24px)`);
+          } else {
+            siteHeader.style.removeProperty('--nav-role-x');
+          }
         }
 
-        // 6. Rise opening dark-rail & lead preview inside morphed frame (0.52 -> 0.88)
-        const dIn = clamp((p - 0.52) / 0.36, 0, 1);
-        const dEase = 1 - Math.pow(1 - dIn, 3);
-        const ty = ((1 - dEase) * 24).toFixed(1);
-        [morphRailPrev, morphKpiPrev, morphLeadPrev].forEach(el => {
-          if (!el) return;
-          el.style.opacity = dEase.toFixed(3);
-          el.style.transform = `translate3d(0, ${ty}px, 0)`;
-        });
+        // 5. Fade out hero intro, hero headline, and bottom-left hero KPIs cleanly
+        if (heroIntro) heroIntro.style.opacity = (1 - smoothstep(0.0, 0.14, p)).toFixed(3);
+        if (heroHeadline) heroHeadline.style.opacity = (1 - smoothstep(0.02, 0.24, p)).toFixed(3);
+        if (heroKpis) heroKpis.style.opacity = (1 - smoothstep(0.04, 0.26, p)).toFixed(3);
 
-        // 7. Seamless handoff onto live #experience at end of pin
+        // 6. Expand Hero Showcase Reel across growing 70.8vw right stage, then scroll up revealing Dark Lead!
+        const startReelH = Math.max(240, vh * (1 - startRowT / 100) - 48);
+        const expandedReelH = Math.max(360, (vh - 152 - 48) * 0.76);
+        const reelH = lerp(startReelH, expandedReelH, gT);
+        if (heroReel) {
+          heroReel.style.setProperty('--reel-h', `${Math.round(reelH)}px`);
+        }
+
+        // Scroll .hero-stream-track upward from p = 0.46 -> 0.96 so reel glides off top and Dark Lead lands at exact y = 196px
+        const trackT = smoothstep(0.46, 0.96, p);
+        const scrollUpDist = expandedReelH + 24; // exact reel height + top padding so lead sits at 44px below 152px crosshair!
+        if (heroStreamTrack) {
+          const ty = -trackT * scrollUpDist;
+          heroStreamTrack.style.transform = trackT > 0.001 ? `translate3d(0, ${ty.toFixed(1)}px, 0)` : '';
+        }
+
+        // Word-by-word Dark Lead Manifesto brightening (ref-morph-y560.png 1:1!)
+        if (morphLeadWords.length) {
+          const litProg = clamp((p - 0.50) / 0.36, 0, 1);
+          const litCount = Math.floor(litProg * (morphLeadWords.length + 1));
+          for (let i = 0; i < morphLeadWords.length; i++) {
+            morphLeadWords[i].classList.toggle('is-lit', i < litCount);
+          }
+        }
+
+        // 7. Rise Dark Rail intro + 2,000+ KPI cleanly into bottom-left 29.2% rail (p = 0.56 -> 0.86)
+        const railIn = smoothstep(0.56, 0.86, p);
+        if (heroDarkRailSlot) {
+          heroDarkRailSlot.style.opacity = railIn.toFixed(3);
+          heroDarkRailSlot.style.transform = `translate3d(0, ${((1 - railIn) * 18).toFixed(1)}px, 0)`;
+        }
+
+        // 8. Zero-seam handoff onto live #experience at p >= 0.97
         if (heroMorphEl) {
-          if (p >= 0.96) {
-            const out = clamp(1 - (p - 0.96) / 0.04, 0, 1);
+          if (p >= 0.97) {
+            const out = clamp(1 - (p - 0.97) / 0.03, 0, 1);
             heroMorphEl.style.opacity = out.toFixed(3);
             heroMorphEl.style.pointerEvents = p >= 0.99 ? 'none' : '';
             heroMorphEl.style.visibility = p >= 0.995 ? 'hidden' : '';
@@ -986,9 +1302,9 @@
         }
       };
 
-      if (heroMorphEl && heroClipEl) {
+      if (heroMorphEl) {
         const calcDist = () => {
-          morphPinDistance = Math.round(window.innerHeight * 1.15);
+          morphPinDistance = Math.round(window.innerHeight * 1.45);
           return morphPinDistance;
         };
         ScrollTrigger.create({
@@ -1004,6 +1320,7 @@
             scheduleFrame();
           },
           onRefresh: self => {
+            measureCtaStart();
             applyMorphFrame(self.progress);
           }
         });
@@ -1041,7 +1358,7 @@
         });
       }
 
-      // 3. Statement Horizontal Word Convergence (monotonic center-outward spread -> x: 0, zero collision)
+      // 3. Statement Horizontal Word Convergence (monotonic center-outward spread -> x: 0, clamped for zero edge clipping)
       if (statementEl && whiteBridge) {
         const words = $$('.about-word', statementEl);
         if (words.length) {
@@ -1050,7 +1367,7 @@
             return words.map(w => {
               const mid = w.offsetLeft + w.offsetWidth * 0.5;
               const norm = (mid - halfW) / halfW;
-              return Math.round(norm * 145);
+              return Math.round(clamp(norm * 88, -76, 76));
             });
           };
           let offsets = calcOffsets();
@@ -1087,20 +1404,47 @@
           siteHeader.style.removeProperty('--nav-role-x');
         }
         if (heroMorphEl) {
-          heroMorphEl.style.removeProperty('--col-r');
-          heroMorphEl.style.removeProperty('--row-t');
+          heroMorphEl.style.removeProperty('--cta-bottom');
+        }
+        if (heroMorphEl) {
+          [
+            '--col-r', '--row-t', '--hero-bg', '--hero-line', '--hero-cross',
+            '--hero-btn-bg', '--hero-btn-fg', '--hero-btn-rev-bg', '--hero-btn-rev-fg',
+            '--hero-ghost-bg', '--hero-ghost-fg', '--hero-ghost-rev-bg', '--hero-ghost-rev-fg'
+          ].forEach(prop => heroMorphEl.style.removeProperty(prop));
           heroMorphEl.style.opacity = '';
           heroMorphEl.style.pointerEvents = '';
           heroMorphEl.style.visibility = '';
         }
-        if (heroEl) heroEl.style.opacity = '';
-        if (heroClipEl) heroClipEl.style.clipPath = '';
+        if (heroCtaRow) heroCtaRow.style.transform = '';
+        if (heroIntro) heroIntro.style.opacity = '';
+        if (heroHeadline) heroHeadline.style.opacity = '';
+        if (heroKpis) heroKpis.style.opacity = '';
+        if (heroReel) heroReel.style.removeProperty('--reel-h');
+        if (heroStreamTrack) heroStreamTrack.style.transform = '';
+        if (heroDarkRailSlot) { heroDarkRailSlot.style.opacity = ''; heroDarkRailSlot.style.transform = ''; }
         collapseSpans.forEach(s => { s.style.width = ''; s.style.opacity = ''; });
       };
     });
 
-    /* MOBILE (<= 860px): Statement Word Opacity Scrub (0 -> 1, stagger 0.04) */
-    mm.add('(max-width: 860px)', () => {
+    /* MOBILE (<= 767px): Gentle White-Sheet Entry + Statement Word Opacity Scrub (0 -> 1, stagger 0.04) */
+    mm.add('(max-width: 767px)', () => {
+      if (whiteBridge && whiteSheet) {
+        gsap.fromTo(
+          whiteSheet,
+          { scale: 0.92 },
+          {
+            scale: 1,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: whiteBridge,
+              start: 'top bottom',
+              end: 'top 35%',
+              scrub: 0.5
+            }
+          }
+        );
+      }
       if (statementEl) {
         const words = $$('.about-word', statementEl);
         if (words.length) {
@@ -1123,9 +1467,13 @@
       }
     });
 
+    // Refresh ScrollTrigger after fonts AND full window/image load!
     if (document.fonts?.ready) {
       document.fonts.ready.then(() => ScrollTrigger.refresh());
     }
+    window.addEventListener('load', () => {
+      ScrollTrigger.refresh();
+    }, { once: true });
   }
 
   let resizeTimer = 0;
@@ -1152,12 +1500,12 @@
     closeMobileMenu();
     if (lenis) {
       let dest = target;
-      let offset = innerWidth > 860 ? -156 : -76;
+      let offset = innerWidth >= 768 ? -156 : -76;
       if (href === '#top') {
         dest = 0;
         offset = 0;
       } else if (href === '#experience' && document.documentElement.classList.contains('has-morph')) {
-        dest = morphPinDistance || Math.round(window.innerHeight * 1.15);
+        dest = morphPinDistance || Math.round(window.innerHeight * 1.45);
         offset = 0;
       }
       lenis.scrollTo(dest, { offset, duration: 1.15 });
@@ -1166,25 +1514,7 @@
     }
   });
 
-  /* Active Section Nav Scroll-Spy ------------------------------------ */
-  if ('IntersectionObserver' in window && desktopNav) {
-    const navLinks = $$('a[href^="#"]', desktopNav);
-    const tracked = navLinks
-      .map(link => ({ link, target: $(link.getAttribute('href')) }))
-      .filter(pair => pair.target);
-
-    const spy = new IntersectionObserver(entries => {
-      entries.forEach(entry => {
-        if (!entry.isIntersecting) return;
-        const id = `#${entry.target.id}`;
-        navLinks.forEach(l => {
-          if (l.getAttribute('href') === id) l.setAttribute('aria-current', 'true');
-          else l.removeAttribute('aria-current');
-        });
-      });
-    }, { rootMargin: '-35% 0px -55% 0px', threshold: 0 });
-    tracked.forEach(pair => spy.observe(pair.target));
-  }
+  /* Active Section Nav Scroll-Spy handled deterministically inside onFrame() */
 
   /* Progressive Text & Image Scale-Down Scroll Reveals --------------- */
   if ('IntersectionObserver' in window && !reducedMotion) {
@@ -1242,7 +1572,7 @@
     }
   });
   $$('a', mobileOverlay).forEach(a => a.addEventListener('click', () => closeMobileMenu()));
-  addEventListener('resize', () => { if (innerWidth > 860) closeMobileMenu(); }, { passive: true });
+  addEventListener('resize', () => { if (innerWidth >= 768) closeMobileMenu(); }, { passive: true });
 
   /* 774px Slide-Over Contact & Full CV Drawer ------------------------ */
   const drawer = $('#contact-drawer');

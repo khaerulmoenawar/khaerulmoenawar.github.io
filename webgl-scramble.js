@@ -1,12 +1,12 @@
 /**
- * Original WebGL2 Instanced Glyph-Atlas Scramble Wall Renderer
+ * Original WebGL2 Instanced Glyph-Atlas Scramble Wall Renderer -> Bold "KM" Monogram
  * (with graceful Canvas 2D fallback & prefers-reduced-motion support)
  *
  * 4-Phase Scroll Choreography:
- *   0.00 -> 0.22 : Center anchor sentence reveals & shifts into electric cobalt (#1358e1)
- *   0.18 -> 0.46 : 5 editorial philosophy columns materialize cleanly around the anchor
- *   0.46 -> 0.72 : Deterministic per-glyph ASCII scramble wavefront with cobalt sparks
- *   0.70 -> 1.00 : Full-bleed architectural ASCII halftone silhouette sampled from ARCH.webp
+ *   0.00 -> 0.24 : Center anchor sentence reveals & sweeps left-to-right into #1358e1 cobalt
+ *   0.18 -> 0.46 : Full-height 5-column philosophy field materializes around anchor
+ *   0.44 -> 0.72 : Kinetic ASCII scramble wavefront with electric cobalt (#1358e1) sparks
+ *   0.64 -> 1.00 : Monumental bold architectural "KM" monogram crystallizes in ASCII halftone
  */
 (() => {
   'use strict';
@@ -20,6 +20,130 @@
     const t = clamp((x - e0) / (e1 - e0), 0, 1);
     return t * t * (3 - 2 * t);
   };
+
+  function hash2(a, b) {
+    const h = Math.sin(a * 127.1 + b * 311.7) * 43758.5453123;
+    return h - Math.floor(h);
+  }
+
+  /* Procedural High-Res "KM" Monogram SDF/Luminance Texture (Zero Network Latency)
+     R = Solid crisp KM monogram fill + architectural baseline bar
+     G = Razor-sharp monogram edge/contour highlight (cobalt #1358e1 rim!)
+     B = Soft atmospheric outer halo for delicate breathing marks */
+  function buildKMMonogramTexture() {
+    const W = 1024;
+    const H = 640;
+
+    const drawKM = (ctx, fillStyle) => {
+      ctx.save();
+      // Scale 64x64 architectural KM geometry cleanly into centered 1024x640 canvas
+      // Letterform bounding box in 64-unit space: x=10..54 (44u), y=15..52.5 (37.5u)
+      const scale = 13.8; // 44*13.8 = 607px wide, 37.5*13.8 = 517px tall
+      const ox = (W - 44 * scale) * 0.5 - 10 * scale;
+      const oy = (H - 37.5 * scale) * 0.54 - 15 * scale;
+      ctx.translate(ox, oy);
+      ctx.scale(scale, scale);
+      ctx.fillStyle = fillStyle;
+
+      // Bold architectural Swiss K
+      ctx.beginPath();
+      ctx.moveTo(10, 15);
+      ctx.lineTo(15.4, 15);
+      ctx.lineTo(15.4, 27.6);
+      ctx.lineTo(24.2, 15);
+      ctx.lineTo(30.8, 15);
+      ctx.lineTo(20.0, 29.4);
+      ctx.lineTo(31.2, 45);
+      ctx.lineTo(24.4, 45);
+      ctx.lineTo(15.4, 31.8);
+      ctx.lineTo(15.4, 45);
+      ctx.lineTo(10, 45);
+      ctx.closePath();
+      ctx.fill();
+
+      // Bold architectural Swiss M
+      ctx.beginPath();
+      ctx.moveTo(33.4, 15);
+      ctx.lineTo(39.2, 15);
+      ctx.lineTo(43.7, 30.0);
+      ctx.lineTo(48.2, 15);
+      ctx.lineTo(54, 15);
+      ctx.lineTo(54, 45);
+      ctx.lineTo(48.8, 45);
+      ctx.lineTo(48.8, 25.8);
+      ctx.lineTo(45.1, 38.0);
+      ctx.lineTo(42.3, 38.0);
+      ctx.lineTo(38.6, 25.8);
+      ctx.lineTo(38.6, 45);
+      ctx.lineTo(33.4, 45);
+      ctx.closePath();
+      ctx.fill();
+
+      // Signature architectural baseline bar under KM
+      ctx.fillRect(10, 48.8, 44, 3.8);
+      ctx.restore();
+    };
+
+    const solidC = document.createElement('canvas');
+    solidC.width = W;
+    solidC.height = H;
+    const sCtx = solidC.getContext('2d');
+    sCtx.clearRect(0, 0, W, H);
+    drawKM(sCtx, '#ffffff');
+    const solidData = sCtx.getImageData(0, 0, W, H).data;
+
+    const edgeC = document.createElement('canvas');
+    edgeC.width = W;
+    edgeC.height = H;
+    const eCtx = edgeC.getContext('2d');
+    eCtx.filter = 'blur(8px)';
+    drawKM(eCtx, '#ffffff');
+    const edgeData = eCtx.getImageData(0, 0, W, H).data;
+
+    const haloC = document.createElement('canvas');
+    haloC.width = W;
+    haloC.height = H;
+    const hCtx = haloC.getContext('2d');
+    hCtx.filter = 'blur(32px)';
+    drawKM(hCtx, '#ffffff');
+    const haloData = hCtx.getImageData(0, 0, W, H).data;
+
+    const packedC = document.createElement('canvas');
+    packedC.width = W;
+    packedC.height = H;
+    const pCtx = packedC.getContext('2d');
+    const out = pCtx.createImageData(W, H);
+    const d = out.data;
+
+    for (let i = 0; i < d.length; i += 4) {
+      const solid = solidData[i + 3];
+      const blur = edgeData[i + 3];
+      const halo = haloData[i + 3];
+      // Contour band peaks right along the crisp boundary of K, M, and the baseline bar
+      const edge = Math.min(255, Math.abs(solid - blur) * 2.4);
+      d[i] = solid;
+      d[i + 1] = edge;
+      d[i + 2] = halo;
+      d[i + 3] = 255;
+    }
+    pCtx.putImageData(out, 0, 0);
+
+    // Compact sample grid for Canvas 2D fallback
+    const sw = 160;
+    const sh = 100;
+    const sampleC = document.createElement('canvas');
+    sampleC.width = sw;
+    sampleC.height = sh;
+    const smCtx = sampleC.getContext('2d');
+    smCtx.drawImage(packedC, 0, 0, sw, sh);
+
+    return {
+      canvas: packedC,
+      w: W,
+      h: H,
+      sample: { data: smCtx.getImageData(0, 0, sw, sh).data, w: sw, h: sh }
+    };
+  }
 
   function buildGlyphAtlas(chars, fontFamily) {
     const unique = [];
@@ -50,7 +174,7 @@
       const row = Math.floor(idx / ATLAS_COLS);
       const isAscii = idx < ASCII_RAMP.length;
       ctx.font = isAscii
-        ? `500 40px "DM Mono", monospace`
+        ? `500 42px "DM Mono", monospace`
         : `500 42px ${fontFamily}`;
       ctx.fillText(ch, col * CELL_PX + CELL_PX * 0.5, row * CELL_PX + CELL_PX * 0.52);
     });
@@ -82,15 +206,10 @@
     return lines;
   }
 
-  function hash2(a, b) {
-    const h = Math.sin(a * 127.1 + b * 311.7) * 43758.5453123;
-    return h - Math.floor(h);
-  }
-
   function buildSceneInstances(width, height, columns, anchorLine, glyphMap, fontFamily) {
-    const desktop = width > 860;
+    const desktop = width >= 768;
     const edge = desktop ? clamp(14.5 + width * 0.00665, 17, 26) : 16;
-    const topPad = desktop ? 156 : 86;
+    const topPad = desktop ? 156 : 84;
     const colCount = desktop ? columns.length : 2;
     const colGap = desktop ? 24 : 16;
     const colW = (width - edge * 2 - colGap * (colCount - 1)) / colCount;
@@ -98,24 +217,23 @@
     const measureCanvas = document.createElement('canvas');
     const mctx = measureCanvas.getContext('2d');
 
-    const bodySize = desktop ? clamp(width * 0.0087, 11.5, 13.2) : 11.5;
-    const lineH = bodySize * 1.54;
-    const anchorSize = desktop ? clamp(width * 0.022, 24, 34) : clamp(width * 0.056, 20, 26);
+    const bodySize = desktop ? clamp(width * 0.0088, 11.5, 13.4) : 11.5;
+    const lineH = bodySize * 1.52;
+    const anchorSize = desktop ? clamp(width * 0.0215, 24, 33) : clamp(width * 0.054, 19, 25);
 
-    const anchorCenterY = height * 0.52;
-    const haloTop = anchorCenterY - anchorSize * 1.6;
-    const haloBot = anchorCenterY + anchorSize * 1.6;
+    const anchorCenterY = height * 0.51;
+    const haloTop = anchorCenterY - anchorSize * 1.65;
+    const haloBot = anchorCenterY + anchorSize * 1.65;
 
-    // Interleaved float buffer per instance (8 floats):
-    // [x, y, size, glyphIdx, layer(0=halftone,1=colText,2=anchor), hash, frac, extra]
+    // 8 floats per instance: [x, y, size, glyphIdx, layer(0=KM halftone,1=colText,2=anchor), hash, frac, extra]
     const raw = [];
     const pushInst = (x, y, size, glyphIdx, layer, h, frac, extra) => {
       raw.push(x, y, size, glyphIdx, layer, h, frac, extra);
     };
 
-    // 1. Layer 0: Full-bleed architectural halftone ASCII grid
-    const cellW = desktop ? clamp(Math.round(width / 96), 13, 18) : 12;
-    const cellH = Math.round(cellW * 1.28);
+    // Layer 0: Crisp high-density ASCII grid for bold "KM" Monogram crystallization
+    const cellW = desktop ? clamp(Math.round(width / 104), 12, 16) : 8;
+    const cellH = Math.round(cellW * 1.24);
     const gridCols = Math.ceil(width / cellW);
     const gridRows = Math.ceil(height / cellH);
     for (let r = 0; r < gridRows; r++) {
@@ -123,22 +241,23 @@
       for (let c = 0; c < gridCols; c++) {
         const cx = c * cellW + cellW * 0.5;
         const h = hash2(c + 3.1, r + 7.7);
-        pushInst(cx, cy, cellH * 1.05, 0, 0, h, c / Math.max(1, gridCols - 1), r / Math.max(1, gridRows - 1));
+        pushInst(cx, cy, cellH * 1.06, 0, 0, h, c / Math.max(1, gridCols - 1), r / Math.max(1, gridRows - 1));
       }
     }
 
-    // 2. Layer 1: 5-column proportional editorial philosophy text
+    // Layer 1: Full-height 5-column proportional editorial text (cycles smoothly to fill vertical rhythm like ref-d-5)
     mctx.font = `500 ${bodySize}px ${fontFamily}`;
     const bodyGlyphQuad = bodySize * 1.52;
     for (let ci = 0; ci < colCount; ci++) {
       const xStart = edge + ci * (colW + colGap);
-      const lines = wrapLines(mctx, columns[ci] || '', colW);
+      const baseText = columns[ci] || '';
+      const nextText = columns[(ci + 2) % columns.length] || baseText;
+      const lines = wrapLines(mctx, `${baseText}\n\n${nextText}`, colW);
       let y = topPad;
       for (let li = 0; li < lines.length; li++) {
         const line = lines[li];
-        // Leave clean architectural breathing band around centered cobalt anchor sentence
         if (y + lineH > haloTop && y < haloBot) {
-          y = haloBot + lineH * 0.45;
+          y = haloBot + lineH * 0.5;
         }
         if (y > height - 24) break;
         let x = xStart;
@@ -158,7 +277,7 @@
       }
     }
 
-    // 3. Layer 2: Centered anchor sentence ("So let's work with intention.")
+    // Layer 2: Centered anchor sentence ("So let's work with intention.")
     mctx.font = `600 ${anchorSize}px ${fontFamily}`;
     const totalAnchorW = mctx.measureText(anchorLine).width;
     let ax = (width - totalAnchorW) * 0.5;
@@ -179,9 +298,7 @@
 
     return {
       data: new Float32Array(raw),
-      count: raw.length / 8,
-      cellW,
-      cellH
+      count: raw.length / 8
     };
   }
 
@@ -197,16 +314,15 @@ uniform vec2 u_atlasGrid;
 uniform float u_progress;
 uniform float u_enter;
 uniform float u_asciiCount;
-uniform sampler2D u_photo;
-uniform vec4 u_cover; // sx, sy, ox, oy for aspect-cover photo UV
+uniform sampler2D u_mask;
+uniform vec4 u_fit; // sx, sy, ox, oy mapping screen UV -> KM monogram mask UV
 
 out vec2 v_uv;
 out vec4 v_color;
-flat out float v_glyph;
 
 const vec3 INK_BLACK = vec3(0.05, 0.05, 0.05);
-const vec3 INK_SOFT  = vec3(0.10, 0.10, 0.10);
-const vec3 INK_BLUE  = vec3(0.0745, 0.3451, 0.8824); // #1358e1
+const vec3 INK_SOFT  = vec3(0.11, 0.11, 0.11);
+const vec3 INK_BLUE  = vec3(0.0745, 0.3451, 0.8824); // Exact Baseline #1358e1
 
 float sstep(float e0, float e1, float x) {
   float t = clamp((x - e0) / (e1 - e0), 0.0, 1.0);
@@ -226,80 +342,83 @@ void main() {
   float outGlyph = glyph;
 
   if (layer > 1.5) {
-    // Layer 2: Centered Anchor Sentence
-    float rev = sstep(frac * 0.55, frac * 0.55 + 0.32, u_enter);
-    float fadeOut = 1.0 - sstep(0.68, 0.86, u_progress);
-    float blueMix = sstep(0.45, 0.85, u_enter);
+    // Layer 2: Centered Anchor Sentence with progressive left-to-right #1358e1 ink sweep (ref-d-4.png!)
+    float rev = sstep(frac * 0.42, frac * 0.42 + 0.28, u_enter);
+    float fadeOut = 1.0 - sstep(0.62, 0.78, u_progress);
+    float inkFront = clamp(u_enter * 0.55 + u_progress * 2.6, 0.0, 1.35);
+    float blueSweep = sstep(frac - 0.06, frac + 0.08, inkFront);
     center.y += (1.0 - rev) * 14.0;
     alpha = rev * fadeOut;
-    color = mix(INK_BLACK, INK_BLUE, blueMix);
+    color = mix(INK_BLACK, INK_BLUE, blueSweep);
 
-    // Subtle scramble of anchor as halftone takes over
-    float sc = sstep(0.58, 0.82, u_progress);
-    if (sc > hash * 0.9 && sc > 0.05) {
-      float idx = floor(mod(hash * 29.0 + floor(u_progress * 18.0), u_asciiCount - 1.0)) + 1.0;
-      outGlyph = idx;
+    float sc = sstep(0.54, 0.76, u_progress);
+    if (sc > hash * 0.88 && sc > 0.04) {
+      outGlyph = floor(mod(hash * 29.0 + floor(u_progress * 18.0), u_asciiCount - 1.0)) + 1.0;
     }
   } else if (layer > 0.5) {
-    // Layer 1: 5 Editorial Philosophy Columns
-    float colIn = sstep(0.14 + frac * 0.08, 0.36 + frac * 0.08, u_progress);
-    float colOut = 1.0 - sstep(0.64, 0.84, u_progress);
-    alpha = colIn * colOut * 0.46;
+    // Layer 1: Full-Height 5 Editorial Philosophy Columns
+    float colIn = sstep(0.16 + frac * 0.06, 0.36 + frac * 0.06, u_progress);
+    float colOut = 1.0 - sstep(0.58, 0.78, u_progress);
+    alpha = colIn * colOut * 0.44;
     color = INK_SOFT;
 
-    // Scramble wavefront (0.44 -> 0.72)
-    float wave = sstep(0.42, 0.74, u_progress);
+    // Kinetic ASCII Scramble Wavefront (0.40 -> 0.70)
+    float wave = sstep(0.38, 0.70, u_progress);
     if (wave > hash) {
       float spark = 1.0 - sstep(0.0, 0.14, abs(wave - hash));
-      float stepSeed = floor(u_progress * 16.0);
-      float aIdx = floor(mod(hash * 41.0 + stepSeed, u_asciiCount - 1.0)) + 1.0;
-      outGlyph = aIdx;
-      color = mix(INK_BLACK, INK_BLUE, spark * 0.92);
-      alpha = colIn * colOut * (0.52 + spark * 0.36);
+      float stepSeed = floor(u_progress * 18.0);
+      outGlyph = floor(mod(hash * 41.0 + stepSeed, u_asciiCount - 1.0)) + 1.0;
+      color = mix(INK_BLACK, INK_BLUE, spark * 0.94);
+      alpha = colIn * colOut * (0.50 + spark * 0.38);
     }
   } else {
-    // Layer 0: Full-bleed Architectural Halftone ASCII Silhouette (ARCH.webp)
-    float reveal = sstep(0.54 + hash * 0.16, 0.78 + hash * 0.16, u_progress);
+    // Layer 0: Monumental Bold "KM" Monogram ASCII Halftone Crystallization
+    float reveal = sstep(0.52 + hash * 0.16, 0.76 + hash * 0.16, u_progress);
     if (reveal > 0.005) {
       vec2 screenUv = center / u_res;
-      vec2 photoUv = screenUv * u_cover.xy + u_cover.zw;
-      vec3 texel = texture(u_photo, clamp(photoUv, 0.001, 0.999)).rgb;
+      vec2 maskUv = (screenUv - u_fit.zw) / u_fit.xy;
 
-      float lum = dot(texel, vec3(0.299, 0.587, 0.114));
-      float maxC = max(texel.r, max(texel.g, texel.b));
-      float minC = min(texel.r, min(texel.g, texel.b));
-      float chroma = maxC - minC;
+      // Subtle atmospheric grain across paper outside monogram, razor-crisp bold KM inside
+      float inBounds = step(0.0, maskUv.x) * step(maskUv.x, 1.0) * step(0.0, maskUv.y) * step(maskUv.y, 1.0);
+      vec3 m = inBounds > 0.5 ? texture(u_mask, clamp(maskUv, 0.001, 0.999)).rgb : vec3(0.0);
 
-      // Sculptural architectural tone mapping for nocturnal ARCH.webp on white paper:
-      // Illuminated tower structure & windows carry strong ink + cobalt #1358e1;
-      // deep night sky & edges fall back to airy delicate marks so the building stands out crisply.
-      float towerSignal = smoothstep(0.09, 0.48, lum);
-      float windowGlow  = smoothstep(0.07, 0.24, chroma) * smoothstep(0.10, 0.42, lum);
-      float skyGrain    = (1.0 - towerSignal) * smoothstep(0.02, 0.11, lum) * 0.34;
-      float density     = clamp(towerSignal * 0.88 + windowGlow * 0.35 + skyGrain, 0.0, 1.0);
+      float solid = m.r; // 1.0 inside crisp bold K, M, and baseline bar
+      float edge  = m.g; // Peak along letterform borders
+      float halo  = m.b; // Soft outer echo
 
-      // Gentle radial + top header breathing fade so fixed desktop nav remains razor-legible
-      float topFade = smoothstep(0.11, 0.22, screenUv.y);
-      float edgeFade = smoothstep(0.0, 0.06, screenUv.x) * smoothstep(0.0, 0.06, 1.0 - screenUv.x);
-      float spatialMask = mix(0.28, 1.0, topFade) * mix(0.45, 1.0, edgeFade);
+      // Keep top nav band airy and legible
+      float topClear = smoothstep(0.13, 0.21, screenUv.y);
 
-      float rampIdx = floor(density * (u_asciiCount - 1.0) + 0.5);
-      outGlyph = clamp(rampIdx, 0.0, u_asciiCount - 1.0);
+      // Subtle wave shimmer inside the KM monogram as it locks in
+      float shimmer = sin(screenUv.x * 16.0 - u_progress * 10.0 + hash * 6.28) * 0.5 + 0.5;
 
-      // Blend crisp obsidian architectural mass with electric cobalt (#1358e1) lit facades/windows
-      float blueStrength = clamp(windowGlow * 1.25 + smoothstep(0.32, 0.62, lum) * 0.55, 0.0, 1.0);
-      color = mix(INK_BLACK, INK_BLUE, blueStrength);
-
-      float inkAlpha = (0.14 + density * 0.78) * spatialMask;
-      alpha = reveal * clamp(inkAlpha, 0.0, 0.94);
+      if (solid > 0.35) {
+        // Inside bold KM strokes: dense authoritative glyphs (@, #, %, *, +)
+        float density = clamp(0.70 + solid * 0.25 + shimmer * 0.08 - edge * 0.12, 0.0, 1.0);
+        outGlyph = clamp(floor(density * (u_asciiCount - 1.0) + 0.5), 6.0, u_asciiCount - 1.0);
+        // Electric cobalt #1358e1 along crisp monogram edges + sweeping diagonal sheen
+        float cobaltAccent = clamp(edge * 1.15 + smoothstep(0.76, 0.96, shimmer) * 0.55, 0.0, 1.0);
+        color = mix(INK_BLACK, INK_BLUE, cobaltAccent);
+        alpha = reveal * (0.86 + solid * 0.14);
+      } else if (halo > 0.08) {
+        // Delicate outer architectural echo around KM
+        float d = clamp(halo * 0.55 + edge * 0.45, 0.0, 0.65);
+        outGlyph = clamp(floor(d * (u_asciiCount - 1.0) + 0.5), 1.0, 5.0);
+        color = mix(INK_SOFT, INK_BLUE, smoothstep(0.12, 0.48, edge) * 0.85);
+        alpha = reveal * clamp((halo * 0.34 + edge * 0.45) * topClear, 0.0, 0.58);
+      } else if (hash > 0.84) {
+        // Sparse Swiss paper grid dust far from monogram
+        outGlyph = 1.0 + floor(mod(hash * 23.0, 2.0)); // '.' or ','
+        color = INK_SOFT;
+        alpha = reveal * 0.12 * topClear;
+      }
     }
   }
 
-  if (alpha <= 0.004 || outGlyph < 0.5 && layer < 0.5) {
+  if (alpha <= 0.004 || (outGlyph < 0.5 && layer < 0.5)) {
     gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
     v_uv = vec2(0.0);
     v_color = vec4(0.0);
-    v_glyph = 0.0;
     return;
   }
 
@@ -312,7 +431,6 @@ void main() {
   float gRow = floor(outGlyph / u_atlasGrid.x);
   v_uv = (vec2(gCol, gRow) + cellUv) / u_atlasGrid;
   v_color = vec4(color, alpha);
-  v_glyph = outGlyph;
 }
 `;
 
@@ -323,7 +441,6 @@ uniform sampler2D u_atlas;
 
 in vec2 v_uv;
 in vec4 v_color;
-flat in float v_glyph;
 
 out vec4 fragColor;
 
@@ -346,24 +463,33 @@ void main() {
     return sh;
   }
 
-  function computeCover(viewW, viewH, imgW, imgH) {
-    if (!imgW || !imgH) return [1, 1, 0, 0];
-    const viewRatio = viewW / viewH;
-    const imgRatio = imgW / imgH;
-    if (viewRatio > imgRatio) {
-      const sy = imgRatio / viewRatio;
-      return [1, sy, 0, (1 - sy) * 0.5];
+  // Fit KM monogram cleanly inside viewport (contain-centered with generous top nav clearance)
+  function computeMonogramFit(viewW, viewH, maskW, maskH) {
+    const desktop = viewW >= 768;
+    const targetFracW = desktop ? 0.78 : 0.96;
+    const targetFracH = desktop ? 0.74 : 0.52;
+    const maskAspect = maskW / maskH;
+    let drawW = viewW * targetFracW;
+    let drawH = drawW / maskAspect;
+    if (drawH > viewH * targetFracH) {
+      drawH = viewH * targetFracH;
+      drawW = drawH * maskAspect;
     }
-    const sx = viewRatio / imgRatio;
-    return [sx, 1, (1 - sx) * 0.5, 0];
+    const sx = drawW / viewW;
+    const sy = drawH / viewH;
+    const ox = (1 - sx) * 0.5;
+    // Shift slightly below center on desktop so top 152px header has crisp gallery margin
+    const oy = (1 - sy) * (desktop ? 0.58 : 0.52);
+    return [sx, sy, ox, oy];
   }
 
   function createWebGLScramble(canvas, opts) {
-    const { columns, anchorLine, photoSrc, reducedMotion } = opts;
+    const { columns, anchorLine, reducedMotion } = opts;
     const fontFamily = '"Inter", ui-sans-serif, system-ui, sans-serif';
     const allChars = `${anchorLine}\n${columns.join('\n')}`;
 
     let atlas = null;
+    let kmMask = null;
     let scene = null;
     let gl = null;
     let ctx2d = null;
@@ -372,10 +498,7 @@ void main() {
     let vao = null;
     let instBuf = null;
     let atlasTex = null;
-    let photoTex = null;
-    let photoPixels = null;
-    let photoW = 0;
-    let photoH = 0;
+    let maskTex = null;
     let uniforms = {};
     let viewW = 1;
     let viewH = 1;
@@ -383,9 +506,6 @@ void main() {
     let lastProgress = -1;
     let lastEnter = -1;
     let disposed = false;
-
-    const photoImg = new Image();
-    photoImg.decoding = 'async';
 
     const initWebGL = () => {
       try {
@@ -419,8 +539,8 @@ void main() {
         enter: gl.getUniformLocation(prog, 'u_enter'),
         asciiCount: gl.getUniformLocation(prog, 'u_asciiCount'),
         atlas: gl.getUniformLocation(prog, 'u_atlas'),
-        photo: gl.getUniformLocation(prog, 'u_photo'),
-        cover: gl.getUniformLocation(prog, 'u_cover')
+        mask: gl.getUniformLocation(prog, 'u_mask'),
+        fit: gl.getUniformLocation(prog, 'u_fit')
       };
 
       vao = gl.createVertexArray();
@@ -456,48 +576,20 @@ void main() {
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, atlas.canvas);
 
-      // Placeholder 1x1 dark texture until ARCH.webp finishes decoding
-      photoTex = gl.createTexture();
+      // Upload procedural bold KM monogram SDF/mask texture
+      maskTex = gl.createTexture();
       gl.activeTexture(gl.TEXTURE1);
-      gl.bindTexture(gl.TEXTURE_2D, photoTex);
+      gl.bindTexture(gl.TEXTURE_2D, maskTex);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-      gl.texImage2D(
-        gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE,
-        new Uint8Array([36, 36, 40, 255])
-      );
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, kmMask.canvas);
 
       gl.enable(gl.BLEND);
       gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
       mode = 'webgl2';
       return true;
-    };
-
-    const uploadPhoto = () => {
-      if (!photoImg.naturalWidth) return;
-      photoW = photoImg.naturalWidth;
-      photoH = photoImg.naturalHeight;
-
-      if (mode === 'webgl2' && gl && photoTex) {
-        gl.activeTexture(gl.TEXTURE1);
-        gl.bindTexture(gl.TEXTURE_2D, photoTex);
-        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, photoImg);
-      }
-
-      // Also build compact 160x100 pixel buffer for Canvas 2D fallback
-      const sampleW = 160;
-      const sampleH = Math.max(60, Math.round((photoH / photoW) * sampleW));
-      const off = document.createElement('canvas');
-      off.width = sampleW;
-      off.height = sampleH;
-      const octx = off.getContext('2d');
-      octx.drawImage(photoImg, 0, 0, sampleW, sampleH);
-      photoPixels = { data: octx.getImageData(0, 0, sampleW, sampleH).data, w: sampleW, h: sampleH };
-
-      lastProgress = -1;
-      render(Math.max(0, lastProgress), Math.max(0, lastEnter), true);
     };
 
     const rebuildLayout = () => {
@@ -515,11 +607,11 @@ void main() {
         gl.bufferData(gl.ARRAY_BUFFER, scene.data, gl.STATIC_DRAW);
       }
       lastProgress = -1;
-      render(reducedMotion ? 0.34 : Math.max(0, lastProgress), reducedMotion ? 1 : Math.max(0, lastEnter), true);
+      render(reducedMotion ? 0.92 : Math.max(0, lastProgress), reducedMotion ? 1 : Math.max(0, lastEnter), true);
     };
 
     const render2D = (progress, enter) => {
-      if (!ctx2d || !scene) return;
+      if (!ctx2d || !scene || !kmMask) return;
       ctx2d.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx2d.fillStyle = '#ffffff';
       ctx2d.fillRect(0, 0, viewW, viewH);
@@ -527,7 +619,8 @@ void main() {
       const d = scene.data;
       const n = scene.count;
       const asciiLen = ASCII_RAMP.length;
-      const cov = computeCover(viewW, viewH, photoW || 160, photoH || 100);
+      const fit = computeMonogramFit(viewW, viewH, kmMask.w, kmMask.h);
+      const sm = kmMask.sample;
 
       ctx2d.textAlign = 'center';
       ctx2d.textBaseline = 'middle';
@@ -547,43 +640,50 @@ void main() {
         let outIdx = gIdx;
 
         if (layer === 2) {
-          const rev = smoothstep(frac * 0.55, frac * 0.55 + 0.32, enter);
-          const fadeOut = 1 - smoothstep(0.68, 0.86, progress);
+          const rev = smoothstep(frac * 0.42, frac * 0.42 + 0.28, enter);
+          const fadeOut = 1 - smoothstep(0.62, 0.78, progress);
+          const inkFront = clamp(enter * 0.55 + progress * 2.6, 0, 1.35);
           cy += (1 - rev) * 14;
           alpha = rev * fadeOut;
-          fill = enter > 0.65 ? '#1358e1' : '#0d0d0d';
+          fill = inkFront > frac ? '#1358e1' : '#0d0d0d';
         } else if (layer === 1) {
-          const colIn = smoothstep(0.14 + frac * 0.08, 0.36 + frac * 0.08, progress);
-          const colOut = 1 - smoothstep(0.64, 0.84, progress);
-          alpha = colIn * colOut * 0.46;
-          const wave = smoothstep(0.42, 0.74, progress);
+          const colIn = smoothstep(0.16 + frac * 0.06, 0.36 + frac * 0.06, progress);
+          const colOut = 1 - smoothstep(0.58, 0.78, progress);
+          alpha = colIn * colOut * 0.44;
+          const wave = smoothstep(0.38, 0.70, progress);
           if (wave > hash) {
-            outIdx = Math.floor((hash * 41 + Math.floor(progress * 16)) % (asciiLen - 1)) + 1;
-            fill = Math.abs(wave - hash) < 0.12 ? '#1358e1' : '#111111';
+            outIdx = Math.floor((hash * 41 + Math.floor(progress * 18)) % (asciiLen - 1)) + 1;
+            fill = Math.abs(wave - hash) < 0.14 ? '#1358e1' : '#111111';
             alpha = colIn * colOut * 0.65;
           }
-        } else if (photoPixels) {
-          const reveal = smoothstep(0.54 + hash * 0.16, 0.78 + hash * 0.16, progress);
+        } else {
+          const reveal = smoothstep(0.52 + hash * 0.16, 0.76 + hash * 0.16, progress);
           if (reveal > 0.02) {
-            const u = clamp((cx / viewW) * cov[0] + cov[2], 0, 0.999);
-            const v = clamp((cy / viewH) * cov[1] + cov[3], 0, 0.999);
-            const px = Math.floor(u * photoPixels.w);
-            const py = Math.floor(v * photoPixels.h);
-            const pi = (py * photoPixels.w + px) * 4;
-            const r = photoPixels.data[pi] / 255;
-            const g = photoPixels.data[pi + 1] / 255;
-            const b = photoPixels.data[pi + 2] / 255;
-            const lum = 0.299 * r + 0.587 * g + 0.114 * b;
-            const chroma = Math.max(r, g, b) - Math.min(r, g, b);
-            const tower = smoothstep(0.09, 0.48, lum);
-            const win = smoothstep(0.07, 0.24, chroma) * smoothstep(0.1, 0.42, lum);
-            const sky = (1 - tower) * smoothstep(0.02, 0.11, lum) * 0.34;
-            const density = clamp(tower * 0.88 + win * 0.35 + sky, 0, 1);
-            outIdx = Math.round(density * (asciiLen - 1));
-            if (outIdx < 1) continue;
-            const topFade = smoothstep(0.11, 0.22, cy / viewH);
-            fill = win > 0.22 || lum > 0.34 ? '#1358e1' : '#111111';
-            alpha = reveal * clamp((0.14 + density * 0.78) * (0.28 + 0.72 * topFade), 0, 0.94);
+            const su = cx / viewW;
+            const sv = cy / viewH;
+            const mu = (su - fit[2]) / fit[0];
+            const mv = (sv - fit[3]) / fit[1];
+            const topClear = smoothstep(0.13, 0.21, sv);
+            let solid = 0;
+            let edge = 0;
+            let halo = 0;
+            if (mu >= 0 && mu <= 1 && mv >= 0 && mv <= 1) {
+              const px = Math.min(sm.w - 1, Math.floor(mu * sm.w));
+              const py = Math.min(sm.h - 1, Math.floor(mv * sm.h));
+              const pi = (py * sm.w + px) * 4;
+              solid = sm.data[pi] / 255;
+              edge = sm.data[pi + 1] / 255;
+              halo = sm.data[pi + 2] / 255;
+            }
+            if (solid > 0.35) {
+              outIdx = Math.min(asciiLen - 1, Math.max(6, Math.round((0.72 + solid * 0.26) * (asciiLen - 1))));
+              fill = edge > 0.32 ? '#1358e1' : '#0d0d0d';
+              alpha = reveal * 0.94;
+            } else if (halo > 0.08) {
+              outIdx = Math.max(1, Math.min(5, Math.round((halo * 0.55 + edge * 0.45) * (asciiLen - 1))));
+              fill = edge > 0.25 ? '#1358e1' : '#1c1c1c';
+              alpha = reveal * clamp((halo * 0.34 + edge * 0.45) * topClear, 0, 0.58);
+            }
           }
         }
 
@@ -604,7 +704,7 @@ void main() {
 
     const render = (progress, enter, force = false) => {
       if (disposed || !scene) return;
-      const p = reducedMotion ? 0.34 : clamp(progress, 0, 1);
+      const p = reducedMotion ? 0.92 : clamp(progress, 0, 1);
       const e = reducedMotion ? 1 : clamp(enter, 0, 1);
       if (!force && Math.abs(p - lastProgress) < 0.0008 && Math.abs(e - lastEnter) < 0.0008) return;
       lastProgress = p;
@@ -623,9 +723,9 @@ void main() {
         gl.uniform1f(uniforms.enter, e);
         gl.uniform1f(uniforms.asciiCount, ASCII_RAMP.length);
         gl.uniform1i(uniforms.atlas, 0);
-        gl.uniform1i(uniforms.photo, 1);
-        const cov = computeCover(viewW, viewH, photoW, photoH);
-        gl.uniform4f(uniforms.cover, cov[0], cov[1], cov[2], cov[3]);
+        gl.uniform1i(uniforms.mask, 1);
+        const fit = computeMonogramFit(viewW, viewH, kmMask.w, kmMask.h);
+        gl.uniform4f(uniforms.fit, fit[0], fit[1], fit[2], fit[3]);
 
         gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, scene.count);
         gl.bindVertexArray(null);
@@ -634,20 +734,15 @@ void main() {
       }
     };
 
-    // Bootstrap atlas + WebGL2 (or Canvas 2D fallback)
     atlas = buildGlyphAtlas(allChars, fontFamily);
+    kmMask = buildKMMonogramTexture();
     if (!initWebGL()) {
       ctx2d = canvas.getContext('2d');
       mode = ctx2d ? '2d' : 'none';
     }
 
-    photoImg.onload = uploadPhoto;
-    photoImg.src = photoSrc;
-    if (photoImg.complete && photoImg.naturalWidth) uploadPhoto();
-
     rebuildLayout();
 
-    // Rebuild crisp atlas once Inter / DM Mono finish loading
     if (document.fonts?.ready) {
       document.fonts.ready.then(() => {
         if (disposed) return;
@@ -662,6 +757,7 @@ void main() {
     }
 
     canvas.dataset.renderer = mode;
+    document.documentElement.dataset.scrambleRenderer = mode;
 
     return {
       mode,

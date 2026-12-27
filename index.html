@@ -19,9 +19,9 @@
   <meta name="twitter:title" content="Khaerul Moenawar — HR Generalist & IO Psychology">
   <meta name="twitter:description" content="HR Operations, Payroll Administration, HRIS, High-Volume Assessment, Writing & Photography.">
   <meta name="twitter:image" content="https://khaerulmoenawar.github.io/pfp.webp">
-  <link rel="icon" href="favicon.ico" sizes="48x48">
   <link rel="icon" href="favicon.svg" type="image/svg+xml" sizes="any">
-  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
   <link rel="manifest" href="site.webmanifest">
   <link rel="canonical" href="https://khaerulmoenawar.github.io/">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -43,14 +43,24 @@
     <canvas class="grain-canvas" id="grain-canvas"></canvas>
   </div>
 
-  <!-- Fixed 42x42px Difference-Blend Custom Cursor -->
+  <!-- Exact 1:1 Baseline 7-State Difference-Blend Custom Cursor -->
   <div class="diff-cursor" id="diff-cursor" aria-hidden="true">
-    <span class="diff-cursor-pill" id="diff-cursor-pill">
-      <span class="diff-cursor-label" id="diff-cursor-label">inspect</span>
-    </span>
+    <div class="diff-cursor-shape" id="diff-cursor-shape">
+      <div class="diff-cursor-arrow" id="diff-cursor-arrow">
+        <svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M1.5 8.5L8.5 1.5M2.5 1.5H8.5V7.5" stroke="#000" stroke-width="1.6" stroke-linecap="square"/></svg>
+      </div>
+      <div class="diff-cursor-chevrons" id="diff-cursor-chevrons">
+        <svg width="7" height="11" viewBox="0 0 7 11" fill="none"><path d="M5.5 1L1 5.5L5.5 10" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <svg width="7" height="11" viewBox="0 0 7 11" fill="none"><path d="M1.5 1L6 5.5L1.5 10" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <div class="diff-cursor-faq" id="diff-cursor-faq">
+        <svg width="11" height="7" viewBox="0 0 11 7" fill="none"><path d="M1 1L5.5 6L10 1" stroke="#000" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <span class="diff-cursor-details" id="diff-cursor-details">details</span>
+    </div>
   </div>
 
-  <!-- Fixed Difference-Blend Navigation (16px / -0.04em, Zone-Aware Glide) -->
+  <!-- Fixed Difference-Blend Navigation (16px / -0.04em, Live Crosshair Glide) -->
   <header class="site-header" id="site-header" data-zone="hero">
     <nav class="nav-grid" aria-label="Main navigation">
       <div class="nav-left">
@@ -119,7 +129,7 @@
   </div>
 
   <main id="main">
-    <!-- Section 01: Concrete Crosshair Hero (#CDCDCD) + Pinned GSAP Hero->Dark Crosshair Morph -->
+    <!-- Section 01: Single Unified Concrete -> Obsidian Pinned Crosshair Morph (Zero Duplicate Buttons) -->
     <div class="hero-shell" id="hero-morph">
       <section class="hero hero-play" id="top" aria-labelledby="hero-headline">
         <span class="hero-vline" aria-hidden="true"></span>
@@ -127,9 +137,9 @@
         <span class="hero-crosshair" aria-hidden="true"></span>
 
         <div class="hero-top-left">
-          <div class="hero-cta-row hero-rise" style="--rise:1">
-            <a class="btn btn-dark" id="hero-cv-btn" href="assets/cv.pdf" target="_blank" rel="noopener noreferrer" data-btn-label="View full CV" data-btn-collapse="full " data-btn-icon="diag">View full CV</a>
-            <button class="btn btn-muted js-open-drawer" id="hero-msg-btn" type="button" data-btn-label="Send a message" data-btn-icon="diag">Send a message</button>
+          <div class="hero-cta-row hero-rise" id="hero-cta-row" style="--rise:1">
+            <a class="btn btn-morph-primary" id="hero-cv-btn" href="assets/cv.pdf" target="_blank" rel="noopener noreferrer" data-btn-label="View full CV" data-btn-collapse="full " data-btn-icon="diag">View full CV</a>
+            <button class="btn btn-morph-secondary js-open-drawer" id="hero-msg-btn" type="button" data-btn-label="Send a message" data-btn-icon="diag">Send a message</button>
           </div>
           <div class="hero-intro hero-rise" id="hero-intro" style="--rise:2">
             <p>Industrial &amp; Organizational Psychology graduate (GPA 3.81) with hands-on experience in HR operations, multi-entity payroll, BPJS reconciliation, and high-volume assessment.</p>
@@ -146,35 +156,19 @@
 
         <div class="hero-bottom-left">
           <div class="hero-kpis hero-rise" id="hero-kpis" style="--rise:3"></div>
-        </div>
-
-        <div class="hero-bottom-right">
-          <div class="hero-reel" id="hero-reel" data-cursor="next" aria-label="Curated portfolio showcase"></div>
-        </div>
-      </section>
-
-      <!-- Pinned Dark Obsidian Wipe Layer (.hero-clip) Morphing Directly Into Section 02 -->
-      <div class="hero-clip" id="hero-clip" aria-hidden="true">
-        <span class="hero-clip-vline"></span>
-        <span class="hero-clip-hline"></span>
-        <span class="hero-clip-crosshair"></span>
-
-        <div class="hero-clip-tl">
-          <div class="hero-clip-ctas">
-            <a class="btn btn-white btn-sm" id="morph-cv-btn" href="assets/cv.pdf" target="_blank" rel="noopener noreferrer" tabindex="-1" data-btn-label="View full CV" data-btn-collapse="full " data-btn-icon="diag">View full CV</a>
-            <button class="btn btn-dark-ghost btn-sm js-open-drawer" type="button" tabindex="-1" data-btn-label="Send a message" data-btn-icon="diag">Send a message</button>
+          <div class="hero-dark-rail-slot" id="hero-dark-rail-slot" aria-hidden="true">
+            <div class="hero-rail-preview" id="morph-rail-preview"></div>
+            <div class="hero-kpi-preview" id="morph-kpi-preview"></div>
           </div>
         </div>
 
-        <div class="hero-clip-bl">
-          <div class="hero-clip-rail-preview" id="morph-rail-preview"></div>
-          <div class="hero-clip-kpi-preview" id="morph-kpi-preview"></div>
+        <div class="hero-bottom-right" id="hero-bottom-right">
+          <div class="hero-stream-track" id="hero-stream-track">
+            <div class="hero-reel" id="hero-reel" data-cursor-grow aria-label="Curated portfolio showcase"></div>
+            <div class="hero-lead-preview" id="morph-lead-preview" aria-hidden="true"></div>
+          </div>
         </div>
-
-        <div class="hero-clip-br">
-          <div class="hero-clip-lead-preview" id="morph-lead-preview"></div>
-        </div>
-      </div>
+      </section>
     </div>
 
     <!-- Section 02: Dark Obsidian Split Stage (#131313) -->
@@ -191,7 +185,7 @@
 
         <div class="rail-bottom">
           <!-- KPI Auto-Playing Carousel (6s linear bar, pauses on hover) -->
-          <div class="rail-kpi-panel" id="rail-kpi-panel">
+          <div class="rail-kpi-panel" id="rail-kpi-panel" data-cursor-carousel>
             <div class="rail-controls">
               <div class="rail-arrows">
                 <button class="rail-arrow-btn" id="rail-kpi-prev" type="button" aria-label="Previous metric">←</button>
@@ -250,7 +244,7 @@
 
         <div class="spotlight-grid">
           <div class="spotlight-copy" id="spotlight-copy"></div>
-          <div class="spotlight-card" id="spotlight-card">
+          <div class="spotlight-card" id="spotlight-card" data-cursor-carousel>
             <div class="spotlight-controls">
               <div class="spotlight-arrows">
                 <button class="spotlight-arrow-btn" id="spotlight-prev" type="button" aria-label="Previous highlight">←</button>
@@ -289,14 +283,14 @@ One clear baseline.</h2>
           <h2 class="faq-heading" id="faq-heading">The things worth asking before we work together.</h2>
 
           <aside class="faq-sidebar">
-            <div class="faq-card-nav">
+            <div class="faq-card-nav" data-cursor-carousel>
               <div class="spotlight-arrows">
                 <button class="spotlight-arrow-btn" id="faq-card-prev" type="button" aria-label="Previous note">←</button>
                 <button class="spotlight-arrow-btn" id="faq-card-next" type="button" aria-label="Next note">→</button>
               </div>
               <span id="faq-card-count">1/4</span>
             </div>
-            <div class="faq-card-photo">
+            <div class="faq-card-photo" data-cursor-grow>
               <img src="pfp.webp" alt="Portrait of Khaerul Moenawar" width="296" height="296" decoding="async">
             </div>
             <p class="faq-card-caption" id="faq-card-caption"></p>
@@ -339,7 +333,7 @@ Let’s get it cleared up.</p>
       </div>
     </section>
 
-    <!-- Section 06: Original WebGL2 Glyph-Atlas Scramble & Halftone Wall (#FFFFFF) -->
+    <!-- Section 06: Original WebGL2 Glyph-Atlas Scramble Wall -> Bold "KM" Monogram -->
     <section class="scramble-stage" id="scramble-stage" aria-label="Personal philosophy">
       <div class="sr-only" id="scramble-sr"></div>
       <div class="scramble-sticky">
@@ -347,7 +341,7 @@ Let’s get it cleared up.</p>
       </div>
     </section>
 
-    <!-- Section 07: Full-Bleed Dark Photo Curtain CTA (Ambient Ken Burns Drift) -->
+    <!-- Section 07: Full-Bleed Dark Photo Curtain CTA (Ambient Ken Burns Motion) -->
     <section class="closing-cta" id="contact" aria-labelledby="closing-headline">
       <div class="closing-bg" id="closing-bg" aria-hidden="true">
         <img id="closing-bg-img" src="assets/km/ARCH.webp" alt="" decoding="async">
@@ -430,7 +424,7 @@ add value to your team</h2>
     </div>
   </footer>
 
-  <!-- Right Slide-Over Contact & Full CV Drawer (Matches Baseline min(774px, 100vw) Sheet) -->
+  <!-- Right Slide-Over Contact & Full CV Drawer (Matches Baseline min(774px, 100vw)) -->
   <div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
   <aside class="contact-drawer" id="contact-drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title" data-lenis-prevent hidden>
     <div class="drawer-head">
@@ -438,7 +432,7 @@ add value to your team</h2>
         <h2 class="drawer-title" id="drawer-title">Send me a message.</h2>
         <p class="drawer-sub">Tell me about the role, team, or collaboration — I usually reply within 24 hours.</p>
       </div>
-      <button class="drawer-close" id="drawer-close" type="button" aria-label="Close contact drawer">×</button>
+      <button class="drawer-close" id="drawer-close" type="button" data-cursor-close aria-label="Close contact drawer">×</button>
     </div>
     <div class="drawer-body">
       <div class="drawer-cv-box">
@@ -502,7 +496,7 @@ add value to your team</h2>
         <img src="design.webp" alt="Editorial collage poster: Critical Thinking — Watch Your Mouth" width="669" height="946">
       </div>
       <div class="lightbox-info">
-        <button class="lightbox-close" id="lightbox-close" type="button" aria-label="Close visual study">×</button>
+        <button class="lightbox-close" id="lightbox-close" type="button" data-cursor-close aria-label="Close visual study">×</button>
         <div>
           <p class="lightbox-kicker">EVIDENTIA · VISUAL COMMUNICATION STUDY</p>
           <h2 id="lightbox-title">Critical Thinking: Watch Your Mouth!</h2>
