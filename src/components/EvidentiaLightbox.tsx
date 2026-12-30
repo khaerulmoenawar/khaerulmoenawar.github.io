@@ -63,7 +63,7 @@ export function EvidentiaLightbox() {
               loading="eager"
               priority
               sizes="(max-width: 768px) 94vw, 896px"
-              className="object-contain p-4 grayscale contrast-105"
+              className="object-contain p-4"
             />
           </div>
 

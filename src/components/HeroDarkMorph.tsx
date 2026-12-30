@@ -338,7 +338,7 @@ export function HeroDarkMorph() {
                   fill
                   priority
                   sizes="45vw"
-                  className="object-cover grayscale contrast-110"
+                  className="object-cover"
                   style={{ objectPosition: HERO.photo.objectPosition }}
                 />
               </div>
@@ -445,7 +445,7 @@ export function HeroDarkMorph() {
                     alt="Management Assessment Center session backdrop at Badan Kepegawaian Negara"
                     fill
                     sizes="42vw"
-                    className="object-cover grayscale contrast-110"
+                    className="object-cover"
                     style={{ objectPosition: "center 38%" }}
                   />
                 </div>
@@ -548,7 +548,7 @@ export function HeroDarkMorph() {
               fill
               priority
               sizes="100vw"
-              className="object-cover grayscale contrast-110"
+              className="object-cover"
               style={{ objectPosition: HERO.photo.objectPosition }}
             />
           </div>
@@ -759,7 +759,7 @@ export function HeroDarkMorph() {
                                 fill
                                 loading="eager"
                                 sizes="(max-width: 768px) 100vw, 48vw"
-                                className="object-contain p-3 grayscale contrast-105"
+                                className="object-contain p-3"
                               />
                             </div>
                           </button>
@@ -781,7 +781,7 @@ export function HeroDarkMorph() {
                                 alt={project.preview.alt}
                                 fill
                                 sizes="(max-width: 768px) 100vw, 48vw"
-                                className="object-cover grayscale contrast-110"
+                                className="object-cover"
                                 style={
                                   project.preview.objectPosition
                                     ? { objectPosition: project.preview.objectPosition }
@@ -804,7 +804,7 @@ export function HeroDarkMorph() {
                                 alt={plate.alt}
                                 fill
                                 sizes="(max-width: 768px) 50vw, 24vw"
-                                className="object-cover grayscale contrast-110 transition-transform duration-700 ease-[cubic-bezier(0.19,1,0.22,1)] hover:scale-[1.04]"
+                                className="object-cover transition-transform duration-700 ease-[cubic-bezier(0.19,1,0.22,1)] hover:scale-[1.04]"
                               />
                             </div>
                           ))}

@@ -67,14 +67,14 @@ export function ClosingFooter() {
           <div className="kb-drift-alt relative h-full w-full">
             <Image
               src="/images/km/ARCH3.webp"
-              alt="Monochrome twilight architectural backdrop"
+              alt="Twilight architectural backdrop"
               fill
               sizes="100vw"
-              className="object-cover opacity-32 grayscale contrast-110"
+              className="object-cover opacity-50"
             />
           </div>
           <div className="closing-grid-lines absolute inset-0" />
-          <div className="absolute inset-0 bg-gradient-to-b from-[#101010]/72 via-[#101010]/52 to-[#101010]" />
+          <div className="absolute inset-0 bg-gradient-to-b from-[#101010]/60 via-[#101010]/38 to-[#101010]" />
         </div>
 
         <div className="relative z-10 flex max-w-[960px] flex-col items-center">

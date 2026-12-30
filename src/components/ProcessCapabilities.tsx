@@ -50,7 +50,7 @@ export function ProcessCapabilities() {
                   alt={step1.imageAlt}
                   fill
                   sizes="(max-width: 768px) 100vw, 66vw"
-                  className="object-cover grayscale contrast-110"
+                  className="object-cover"
                 />
               </div>
             </div>
@@ -135,7 +135,7 @@ export function ProcessCapabilities() {
                   alt={frame.alt}
                   fill
                   sizes="(max-width: 768px) 100vw, 32vw"
-                  className="object-cover grayscale contrast-110"
+                  className="object-cover"
                 />
               </div>
             </div>
@@ -154,7 +154,7 @@ export function ProcessCapabilities() {
                   alt={step3.imageAlt}
                   fill
                   sizes="(max-width: 768px) 100vw, 66vw"
-                  className="object-cover grayscale contrast-110"
+                  className="object-cover"
                 />
               </div>
             </div>

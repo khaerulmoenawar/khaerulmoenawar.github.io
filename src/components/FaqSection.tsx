@@ -53,7 +53,7 @@ export function FaqSection() {
                 alt={`Portrait of ${PERSON.fullName}`}
                 fill
                 sizes="148px"
-                className="object-cover grayscale contrast-110"
+                className="object-cover"
               />
             </div>
 
