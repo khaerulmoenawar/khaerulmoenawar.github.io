@@ -17,7 +17,6 @@ export interface ProjectImage {
   src: string;
   alt: string;
   objectPosition?: string;
-  contain?: boolean;
 }
 
 export interface ProjectItem {
@@ -37,7 +36,6 @@ export interface ProjectItem {
   metrics: MetricItem[];
   actionLabel: string;
   actionHref: string;
-  actionExternal?: boolean;
   actionLightbox?: boolean;
 }
 
@@ -53,7 +51,6 @@ export interface CapabilityStep {
   pills: string[];
   image: string;
   imageAlt: string;
-  imagePos?: string;
 }
 
 export interface ExperienceItem {
@@ -75,10 +72,9 @@ export interface FaqEntry {
 }
 
 export const PERSON = {
-  brand: "Khaerul",
   brandFull: "Khaerul Moenawar",
   fullName: "Muhammad Khoerul Umam Ramdani",
-  roleTag: "(HR Generalist & IO Psychology)",
+  roleLines: ["(HR Generalist &", "IO Psychology)"] as const,
   statusText: "Open to HR & creative roles",
   location: "Bogor / Jakarta, Indonesia",
   timezone: "Asia/Jakarta",
@@ -90,7 +86,6 @@ export const PERSON = {
   formAction: "https://formsubmit.co/khaerulramdanipsi@gmail.com",
   formAjaxAction: "https://formsubmit.co/ajax/khaerulramdanipsi@gmail.com",
   portrait: "/images/pfp.webp",
-  candidPortrait: "/images/abouts.webp",
 } as const;
 
 export const NAV_ITEMS: NavItem[] = [
@@ -116,7 +111,7 @@ export const HERO = {
     "Industrial & Organizational Psychology graduate (GPA 3.81) with hands-on experience in HR operations, multi-entity payroll, BPJS reconciliation, and high-volume assessment.",
   introStrong: "Accurate records keep operations on schedule.",
   introTail:
-    "Outside HR, I explore writing, photography, and visual communication — turning careful observation into structured, human work.",
+    "Outside HR, I write essays, shoot documentary photography, and make editorial collage work grounded in close observation.",
   kpis: [
     { value: "3.81", label: "IO Psychology GPA · UNJ" },
     { value: "2,000+", label: "Applicants assessed" },
@@ -124,7 +119,7 @@ export const HERO = {
   ] satisfies MetricItem[],
   photo: {
     src: "/images/abouts.webp",
-    alt: "Candid monochrome portrait of Muhammad Khoerul Umam Ramdani (Khaerul Moenawar) in window light",
+    alt: "Portrait of Muhammad Khoerul Umam Ramdani (Khaerul Moenawar) by a window",
     caption: "01 / KHAERUL MOENAWAR · BOGOR & JAKARTA",
     objectPosition: "68% 22%",
   },
@@ -132,9 +127,9 @@ export const HERO = {
 
 export const STATEMENT = {
   leadStrong:
-    "I’ve worked inside corporate HR teams, state civil service assessment centers, and independent digital operations. Every organization depends on details that rarely make noise until they break.",
+    "I’ve worked inside corporate HR teams, state civil service assessment centers, and independent digital operations. Most workplace friction starts with small operational details nobody tracks until something breaks.",
   leadMuted:
-    "Payroll cut-offs, BPJS reconciliations, clean contracts, and fair candidate evaluation look effortless only when the system behind them is built with care. I bring behavioral insight and structured trackers together so nothing slips through.",
+    "Payroll cut-offs, BPJS reconciliations, clean contracts, and fair candidate evaluation only run smoothly when the system underneath is well maintained. I pair IO psychology training with structured trackers so nothing slips through.",
   orgs: [
     "Ricky Putra Globalindo",
     "AEON Sentul City",
@@ -155,7 +150,7 @@ export const PROJECTS: ProjectItem[] = [
     year: "2023 – 2026",
     category: "HR Ops & Assessment",
     summary:
-      "End-to-end HR operations across parent and subsidiary companies — uniting monthly payroll accuracy, BPJS reconciliation, HRIS auditing, and structured behavioral assessment for 2,000+ applicants.",
+      "End-to-end HR operations across parent and subsidiary companies: monthly payroll, BPJS reconciliation, HRIS audits, and behavioral assessment for 2,000+ applicants.",
     tags: [
       "payroll administration",
       "bpjs reconciliation",
@@ -171,19 +166,19 @@ export const PROJECTS: ProjectItem[] = [
     gallery: [
       {
         src: "/images/km/ARCH4.webp",
-        alt: "Institutional architecture photograph representing structured organizational environments",
+        alt: "Multi-story institutional building exterior in afternoon light",
       },
       {
         src: "/images/km/ARCH5.webp",
-        alt: "Monochrome architectural skyline study",
+        alt: "Rooftop domes beneath heavy clouds",
       },
     ],
     scopeLabel: "The scope",
     scopeText:
-      "Keep multi-entity payroll cycles, BPJS Kesehatan & Ketenagakerjaan reconciliations, employment contracts, and pre-cut-off HRIS attendance records completely accurate — while supporting mass recruitment and executive assessment centers.",
+      "Keep multi-entity payroll cycles, BPJS Kesehatan and Ketenagakerjaan reconciliations, employment contracts, and pre-cut-off HRIS attendance records accurate, while supporting mass recruitment and executive assessment centers.",
     approachLabel: "The approach",
     approachText:
-      "Built structured Excel & Google Sheets verification trackers, enforced policy compliance across contracts and personnel files, and paired standardized psychological testing with competency-based interviews.",
+      "Built Excel and Google Sheets verification trackers, enforced policy compliance across contracts and personnel files, and paired standardized psychological testing with competency-based interviews.",
     metrics: [
       { value: "2,000+", label: "Applicants screened & coordinated across mass-hiring batches" },
       { value: "2+ Entities", label: "Parent & subsidiary monthly payroll and BPJS reconciliation" },
@@ -191,7 +186,6 @@ export const PROJECTS: ProjectItem[] = [
     ],
     actionLabel: "Full CV (PDF)",
     actionHref: "/cv.pdf",
-    actionExternal: true,
   },
   {
     index: "02",
@@ -200,28 +194,28 @@ export const PROJECTS: ProjectItem[] = [
     year: "2024 – Present",
     category: "Writing & Photography",
     summary:
-      "A live personal publication combining Eloquentia (essays, reflections, and poetry) and Lucentia (documentary photography series exploring architecture, nature, and urban stillness).",
+      "A personal online publication combining Eloquentia (essays, reflections, and poetry) and Lucentia (documentary photography series covering architecture, nature, and city streets).",
     tags: ["eloquentia · writing", "lucentia · photography", "editorial curation", "web build"],
     preview: {
       src: "/images/km/ARCH.webp",
-      alt: "Architectural Obscura featured night skyline plate from Lucentia",
+      alt: "Nighttime office tower skyline from the Lucentia photography series",
     },
     gallery: [
       {
         src: "/images/km/HUMAN.webp",
-        alt: "Human Void concrete corridor portrait study",
+        alt: "Silhouette standing inside a concrete corridor",
       },
       {
         src: "/images/poto.webp",
-        alt: "High-contrast shadow study from Lucentia photography collection",
+        alt: "Shadow study from the Lucentia photography collection",
       },
     ],
     scopeLabel: "The practice",
     scopeText:
-      "Through lens and pen, slow down enough to preserve what is essential. Eloquentia gathers 11 written pieces on life and love; Lucentia documents four visual series across light, shadow, and stillness.",
+      "Slow down enough to notice what usually gets overlooked. Eloquentia collects 11 written pieces on life and relationships; Lucentia organizes four visual series around light, architecture, and quiet places.",
     approachLabel: "Live archive",
     approachText:
-      "Designed, written, photographed, and published as a cohesive interactive exhibition room with index browsing, theme filtering, and contact sheets at kmarchive.vercel.app.",
+      "Designed, written, photographed, and published as a browsable online archive with index views, theme filters, and contact sheets at kmarchive.vercel.app.",
     metrics: [
       { value: "11", label: "Published essays, reflections & poems in Eloquentia" },
       { value: "04", label: "Curated visual photography series in Lucentia" },
@@ -229,7 +223,6 @@ export const PROJECTS: ProjectItem[] = [
     ],
     actionLabel: "Open Archive",
     actionHref: "https://kmarchive.vercel.app/",
-    actionExternal: true,
   },
   {
     index: "03",
@@ -238,7 +231,7 @@ export const PROJECTS: ProjectItem[] = [
     year: "2022 – Present",
     category: "Visual Comm & Ops",
     summary:
-      "Ongoing visual communication studies alongside freelance workflow systems, operational research reports, spreadsheet trackers, and bespoke web builds for digital ventures.",
+      "Visual communication studies alongside freelance workflow trackers, research summaries, spreadsheet tools, and lightweight websites for independent clients.",
     tags: [
       "visual communication",
       "editorial collage",
@@ -249,24 +242,23 @@ export const PROJECTS: ProjectItem[] = [
     preview: {
       src: "/images/design.webp",
       alt: "Editorial collage poster titled Critical Thinking: Watch Your Mouth by Khaerul Moenawar",
-      contain: true,
     },
     gallery: [
       {
         src: "/images/km/NATURE2.webp",
-        alt: "Misty forest road atmosphere study by Khaerul Moenawar",
+        alt: "Misty pine forest road at dusk",
       },
       {
         src: "/images/km/NATURE3.webp",
-        alt: "Twilight horizon atmosphere study by Khaerul Moenawar",
+        alt: "Sunset clouds above a mountain ridge",
       },
     ],
     scopeLabel: "The discipline",
     scopeText:
-      "Bridge analytical clarity with visual form — building operational calculation sheets, client reports, and simple websites while exploring poster collage and conceptual restraint in Evidentia.",
+      "Pair practical calculation sheets, client reports, and small websites with editorial poster collage studies in Evidentia.",
     approachLabel: "The outcome",
     approachText:
-      "Delivered recurring financial trackers, research summaries, digital assets, and 6+ months of public brand activation events with end-to-end operational ownership.",
+      "Delivered recurring financial trackers, research summaries, digital assets, and six months of public psychology events with end-to-end operational ownership.",
     metrics: [
       { value: "100+", label: "Committee members coordinated for National Essay Competition" },
       { value: "6 mos", label: "Monthly psychology public activations led at Rumah Konsul" },
@@ -278,18 +270,17 @@ export const PROJECTS: ProjectItem[] = [
   },
 ];
 
-export const CAPABILITIES_HEADING = "Three pillars. One clear baseline.";
+export const CAPABILITIES_HEADING = "Three steps. One steady process.";
 
 export const CAPABILITIES: CapabilityStep[] = [
   {
     number: "01",
     title: "Understand the people before the process.",
     description:
-      "Every strong workplace system begins with careful observation. Rooted in Industrial & Organizational Psychology, I evaluate behavior fairly, listen closely to team needs, and spot friction before it turns into turnover or error.",
+      "Good HR systems start with paying attention. Grounded in Industrial & Organizational Psychology, I evaluate behavior fairly, listen closely to team needs, and spot friction before it turns into turnover or reporting errors.",
     pills: ["IO Psychology", "Competency Assessment"],
     image: "/images/km/HUMAN.webp",
-    imageAlt: "Atmospheric monochrome silhouette representing human observation",
-    imagePos: "center center",
+    imageAlt: "Silhouette standing inside a concrete corridor",
   },
   {
     number: "02",
@@ -298,18 +289,16 @@ export const CAPABILITIES: CapabilityStep[] = [
       "Accuracy comes from structure. I pair verified HRIS attendance logs, Excel calculation trackers, and compliant documentation with clear written and visual communication so every stakeholder stays aligned.",
     pills: ["HRIS & Payroll", "Policy Compliance", "Excel & Sheets"],
     image: "/images/km/NATURE2.webp",
-    imageAlt: "Misty forest road study representing structured operational pathways",
-    imagePos: "center center",
+    imageAlt: "Misty pine forest road at dusk",
   },
   {
     number: "03",
     title: "Deliver on schedule, every single cycle.",
     description:
-      "Payroll dates, hiring batches, and client deadlines do not wait. Bilingual in Bahasa Indonesia and English, I keep files audit-ready, communicate clearly across departments, and follow through from kickoff to handover.",
+      "Payroll dates, hiring batches, and client deadlines do not wait. Fluent in Bahasa Indonesia and English, I keep files audit-ready, communicate clearly across departments, and follow through from kickoff to handover.",
     pills: ["Bogor / Jakarta", "On-site & Remote", "ID / EN Fluent"],
     image: "/images/km/ARCH3.webp",
-    imageAlt: "Moonlit architectural silhouette representing calm reliable execution",
-    imagePos: "center center",
+    imageAlt: "Moonlit clouds above a hillside roofline",
   },
 ];
 
@@ -322,12 +311,12 @@ export const DISCIPLINES: CapabilitySubItem[] = [
   {
     title: "The words",
     description:
-      "Employment policies, competency assessment reports, operational SOPs, research summaries — plus reflective essays and poetry published in Eloquentia.",
+      "Employment policies, competency assessment reports, operational SOPs, research summaries, plus reflective essays and poetry published in Eloquentia.",
   },
   {
     title: "The visual form",
     description:
-      "Documentary street and architectural photography in Lucentia, conceptual editorial collage in Evidentia, and clean static web builds.",
+      "Documentary street and architectural photography in Lucentia, editorial collage in Evidentia, and fast static web builds.",
   },
 ];
 
@@ -456,25 +445,25 @@ export const FAQ_ITEMS: Record<FaqCategory, FaqEntry[]> = {
   General: [
     {
       q: "Who is Khaerul and what roles are you focused on?",
-      a: "I’m Muhammad Khoerul Umam Ramdani (Khaerul Moenawar), an Industrial & Organizational Psychology graduate from Universitas Negeri Jakarta (GPA 3.81/4.00) focused on Human Resources Generalist, HR Operations, Payroll & HRIS Administration, People & Culture, and Talent Acquisition roles — alongside selective freelance operations and creative collaborations.",
+      a: "I’m Muhammad Khoerul Umam Ramdani (Khaerul Moenawar), an Industrial & Organizational Psychology graduate from Universitas Negeri Jakarta (GPA 3.81/4.00). I focus on Human Resources Generalist, HR Operations, Payroll & HRIS Administration, People & Culture, and Talent Acquisition roles, alongside freelance operations and editorial projects.",
     },
     {
       q: "Where can I view or download your complete CV?",
-      a: "My full, original two-page CV PDF is hosted directly on this site at /cv.pdf. You can view it in your browser or download it immediately from the top bar, hero actions, experience header, or contact drawer — no forms or sign-ups required.",
+      a: "My original two-page CV PDF is hosted directly at /cv.pdf. You can view it in your browser or download it immediately from the top bar, hero actions, experience section, or contact drawer without any sign-up.",
     },
     {
       q: "How does your psychology degree shape your HR work?",
-      a: "My Industrial & Organizational Psychology training grounds my daily operations in evidence-based behavioral observation, standardized psychological testing, competency-based interviewing, and fair employee relations — bridging policy compliance with genuine empathy.",
+      a: "Industrial & Organizational Psychology grounds my work in structured behavioral observation, standardized psychological testing, competency-based interviewing, and fair employee relations, combining policy compliance with consistent day-to-day treatment.",
     },
     {
       q: "What makes your profile distinct from a typical generalist?",
-      a: "I combine operational rigor (multi-entity payroll, BPJS billing reconciliation, pre-cut-off HRIS verification, Excel trackers) with strong writing, editorial clarity, and visual communication skills — meaning policies, onboarding decks, reports, and internal communications are both accurate and easy for people to understand.",
+      a: "I pair hands-on administration (multi-entity payroll, BPJS billing reconciliation, pre-cut-off HRIS checks, Excel trackers) with clear writing and visual layout, so policies, onboarding decks, reports, and internal notices are accurate and easy to follow.",
     },
   ],
   "HR & Ops": [
     {
       q: "What payroll and BPJS administration experience do you have?",
-      a: "At Ricky Putra Globalindo, I processed monthly payroll calculations — allowances, statutory deductions, and overtime — across the parent company and multiple subsidiary entities, while reconciling monthly BPJS Ketenagakerjaan, BPJS Kesehatan, and corporate insurance enrollments, member updates, and billing statements.",
+      a: "At Ricky Putra Globalindo, I processed monthly payroll calculations (allowances, statutory deductions, and overtime) across the parent company and multiple subsidiary entities, while reconciling monthly BPJS Ketenagakerjaan, BPJS Kesehatan, and corporate insurance enrollments, member updates, and billing statements.",
     },
     {
       q: "Have you handled high-volume recruitment and assessment?",
@@ -482,50 +471,49 @@ export const FAQ_ITEMS: Record<FaqCategory, FaqEntry[]> = {
     },
     {
       q: "Which HR, spreadsheet, and workplace tools do you use?",
-      a: "HRIS Administration platforms, Payroll & BPJS Portals, Microsoft Office (Excel, Word, PowerPoint, Teams), Google Workspace (Sheets, Docs, Drive), Zoom, Google Meet, plus HTML/CSS/JS for lightweight internal web tools and documentation.",
+      a: "HRIS Administration platforms, Payroll & BPJS Portals, Microsoft Office (Excel, Word, PowerPoint, Teams), Google Workspace (Sheets, Docs, Drive), Zoom, Google Meet, plus HTML, CSS, and JavaScript for lightweight internal web tools and documentation.",
     },
     {
       q: "What employee lifecycle documents have you managed?",
-      a: "Employment contracts, internal transfer letters, salary adjustment notices, disciplinary notices, attendance and leave reconciliation logs, and internal audit-ready personnel files.",
+      a: "Employment contracts, internal transfer letters, salary adjustment notices, disciplinary notices, attendance and leave reconciliation logs, and audit-ready personnel files.",
     },
   ],
   Creative: [
     {
       q: "What are Eloquentia, Lucentia, and Evidentia?",
-      a: "They are the three pillars of my personal creative archive. Eloquentia gathers 11 essays, reflections, and poems; Lucentia curates 4 documentary photography series (27 plates) hosted at kmarchive.vercel.app; and Evidentia is my ongoing visual communication and editorial collage study.",
+      a: "They are the three sections of my personal archive. Eloquentia gathers 11 essays, reflections, and poems; Lucentia curates 4 documentary photography series (27 plates) at kmarchive.vercel.app; and Evidentia is my ongoing visual communication and editorial collage work.",
     },
     {
       q: "Do you take on freelance operations or web/visual projects?",
-      a: "Yes. Since November 2024 I’ve worked independently building Excel/Google Sheets financial and project trackers, operational documentation, research summaries, digital assets, and clean responsive websites.",
+      a: "Yes. Since November 2024 I’ve worked independently building Excel and Google Sheets financial and project trackers, operational documentation, research summaries, digital assets, and clean responsive websites.",
     },
     {
       q: "Where can I read your writing or view more photography?",
-      a: "Explore the full interactive archive at kmarchive.vercel.app (both Eloquentia and Lucentia), read articles on Medium (@khaerulmoenawar), or inspect my ongoing visual collage study directly in the Evidentia viewer inside Selected Works.",
+      a: "Visit the full archive at kmarchive.vercel.app (both Eloquentia and Lucentia), read essays on Medium (@khaerulmoenawar), or open the Evidentia poster viewer inside Selected Works.",
     },
   ],
   Logistics: [
     {
       q: "Where are you based and how do you work?",
-      a: "I’m based in Bogor / Jakarta, Indonesia (WIB / UTC+7), and I’m comfortable working on-site in Jabodetabek, hybrid, or fully remote with distributed teams.",
+      a: "I’m based in Bogor / Jakarta, Indonesia (WIB / UTC+7), and work on-site across Jabodetabek, hybrid, or fully remote.",
     },
     {
       q: "What languages do you work in?",
-      a: "Bahasa Indonesia (Native) and English (Professional Working Proficiency) — comfortable writing HR policies, competency reports, business correspondence, and editorial work in both.",
+      a: "Bahasa Indonesia (Native) and English (Professional Working Proficiency), writing HR policies, competency reports, business correspondence, and essays in both.",
     },
     {
       q: "What is the fastest way to reach you?",
-      a: "Email khaerulramdanipsi@gmail.com, send a message via the contact drawer, call or WhatsApp +62 851-2805-0512, or connect on LinkedIn at linkedin.com/in/khaerulmoenawar.",
+      a: "Email khaerulramdanipsi@gmail.com, send a message through the contact drawer, call or WhatsApp +62 851-2805-0512, or connect on LinkedIn at linkedin.com/in/khaerulmoenawar.",
     },
   ],
 };
 
 export const FOOTER = {
-  ctaHeading: "Let’s build clarity that holds up.",
-  availableTitle: "Available now.",
+  ctaLines: ["Ready when", "your team is."] as const,
   availableText:
-    "Open to Human Resources Generalist, HR Operations, Payroll & HRIS, Talent Acquisition roles in Bogor / Jakarta or remote — plus thoughtful creative collaborations.",
+    "Open to Human Resources Generalist, HR Operations, Payroll & HRIS, and Talent Acquisition roles in Bogor / Jakarta or remote, plus select freelance operations or editorial projects.",
   philosophyTitle: "Philosophy",
   philosophyText:
-    "The world gets more interesting when you pay attention. Whether building trustworthy HR systems or framing words and light, my goal is to make clarity felt before it has to be explained.",
+    "Good work starts with paying attention — whether auditing a payroll sheet before cut-off or framing a quiet street after rain.",
   legalLine: "© 2026 Muhammad Khoerul Umam Ramdani (Khaerul)",
 } as const;

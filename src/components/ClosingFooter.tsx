@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import { FOOTER, NAV_ITEMS, PERSON, SOCIALS } from "@/data/portfolio";
+import { copyToClipboard } from "@/lib/clipboard";
 import { BrandMark } from "./BrandMark";
 import {
   ArrowUpIcon,
@@ -48,12 +49,10 @@ export function ClosingFooter() {
   }, []);
 
   const handleCopyEmail = async () => {
-    try {
-      await navigator.clipboard.writeText(PERSON.email);
+    const ok = await copyToClipboard(PERSON.email);
+    if (ok) {
       setCopied(true);
       window.setTimeout(() => setCopied(false), 2000);
-    } catch {
-      setCopied(false);
     }
   };
 
@@ -87,11 +86,11 @@ export function ClosingFooter() {
               letterSpacing: "-0.07em",
             }}
           >
-            Let’s build clarity
+            {FOOTER.ctaLines[0]}
             <br />
-            that holds up.
+            {FOOTER.ctaLines[1]}
           </h2>
-          <p className="mt-6 max-w-[50ch] text-[15px] leading-[1.58] text-white/62">
+          <p className="mt-6 max-w-[50ch] text-[15px] leading-[1.58] text-white/72">
             {FOOTER.availableText}
           </p>
 
@@ -159,7 +158,7 @@ export function ClosingFooter() {
           <a
             href="#top"
             data-cursor="grow"
-            className="inline-flex items-center gap-1.5 font-mono text-[11px] tracking-[0.05em] text-white/55 uppercase transition-colors hover:text-white"
+            className="inline-flex items-center gap-1.5 font-mono text-[11px] tracking-[0.05em] text-white/65 uppercase transition-colors hover:text-white"
           >
             <span>Back to top</span>
             <ArrowUpIcon className="h-3 w-3" />
@@ -169,7 +168,7 @@ export function ClosingFooter() {
         <div className="grid grid-cols-1 gap-x-10 gap-y-10 py-11 sm:grid-cols-2 lg:grid-cols-4">
           <div className="grid grid-cols-[96px_1fr] gap-4">
             <h3 className="font-serif-editorial text-[15px] text-white">navigation</h3>
-            <ul className="flex flex-col gap-1.5 text-[14px] text-white/55">
+            <ul className="flex flex-col gap-1.5 text-[14px] text-white/65">
               <li>
                 <a href="#top" data-cursor="grow" className="transition-colors hover:text-white">
                   Back at the top
@@ -191,7 +190,7 @@ export function ClosingFooter() {
 
           <div className="grid grid-cols-[96px_1fr] gap-4">
             <h3 className="font-serif-editorial text-[15px] text-white">socials</h3>
-            <ul className="flex flex-col gap-1.5 text-[14px] text-white/55">
+            <ul className="flex flex-col gap-1.5 text-[14px] text-white/65">
               {SOCIALS.map((social) => (
                 <li key={social.href}>
                   <a
@@ -210,7 +209,7 @@ export function ClosingFooter() {
 
           <div className="grid grid-cols-[96px_1fr] gap-4">
             <h3 className="font-serif-editorial text-[15px] text-white">location</h3>
-            <div className="flex flex-col gap-1 text-[14px] text-white/55">
+            <div className="flex flex-col gap-1 text-[14px] text-white/65">
               <span>{PERSON.fullName}</span>
               <span>Bogor / Jakarta</span>
               <span>Indonesia</span>
@@ -220,7 +219,7 @@ export function ClosingFooter() {
           <div className="flex flex-col gap-6">
             <div className="grid grid-cols-[96px_1fr] gap-4">
               <h3 className="font-serif-editorial text-[15px] text-white">documents</h3>
-              <div className="flex flex-col gap-1.5 text-[14px] text-white/55">
+              <div className="flex flex-col gap-1.5 text-[14px] text-white/65">
                 <a
                   href={PERSON.cvPath}
                   target="_blank"
@@ -243,11 +242,11 @@ export function ClosingFooter() {
 
             <div className="grid grid-cols-[96px_1fr] gap-4">
               <h3 className="font-serif-editorial text-[15px] text-white">contact</h3>
-              <div className="flex flex-col items-start gap-2 text-[14px] text-white/55">
+              <div className="flex flex-col items-start gap-2 text-[14px] text-white/65">
                 <a
                   href={`mailto:${PERSON.email}`}
                   data-cursor="grow"
-                  className="break-all text-white/80 transition-colors hover:text-white"
+                  className="break-all text-white/85 transition-colors hover:text-white"
                 >
                   {PERSON.email}
                 </a>
@@ -263,6 +262,7 @@ export function ClosingFooter() {
                   onClick={handleCopyEmail}
                   data-cursor="grow"
                   data-testid="copy-email-button"
+                  aria-live="polite"
                   className="mt-1 inline-flex items-center gap-1.5 border border-white/20 px-2.5 py-1 font-mono text-[10.5px] text-white/85 uppercase transition-colors hover:bg-white hover:text-black"
                 >
                   {copied ? (
@@ -287,7 +287,7 @@ export function ClosingFooter() {
             <h3 className="font-serif-editorial text-[16px] text-white">
               {FOOTER.philosophyTitle}
             </h3>
-            <p className="mt-3 max-w-[38ch] text-[14px] leading-[1.6] text-white/55">
+            <p className="mt-3 max-w-[38ch] text-[14px] leading-[1.6] text-white/65">
               {FOOTER.philosophyText}
             </p>
           </div>
@@ -297,7 +297,7 @@ export function ClosingFooter() {
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-5 font-mono text-[11px] text-white/45">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-5 font-mono text-[11px] text-white/55">
           <span>{FOOTER.legalLine}</span>
           <span>IO Psychology · Human Resources · Creative Archive</span>
         </div>

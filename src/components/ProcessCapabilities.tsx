@@ -4,15 +4,15 @@ import { CAPABILITIES, CAPABILITIES_HEADING, DISCIPLINES } from "@/data/portfoli
 const STEP_2_TRIPTYCH = [
   {
     src: "/images/km/NATURE2.webp",
-    alt: "Misty forest road study representing structured operational pathways",
+    alt: "Misty pine forest road at dusk",
   },
   {
     src: "/images/km/ARCH4.webp",
-    alt: "Architectural elevation representing policy structure and consistency",
+    alt: "Multi-story institutional building facade in afternoon light",
   },
   {
     src: "/images/km/NATURE3.webp",
-    alt: "Twilight atmosphere study representing deliberate pacing",
+    alt: "Sunset clouds above a distant ridge",
   },
 ] as const;
 
@@ -28,7 +28,7 @@ export function ProcessCapabilities() {
       className="relative z-[2] w-full scroll-mt-24 bg-white px-[17px] pt-[72px] pb-[72px] text-[#131313] md:px-[26px] md:pt-[150px] md:pb-[120px]"
     >
       <div className="border-t border-black/10 pt-8">
-        <span className="font-mono text-[11px] tracking-[0.06em] text-black/45 uppercase">
+        <span className="font-mono text-[11px] tracking-[0.06em] text-black/55 uppercase">
           04 / Core Capabilities
         </span>
         <h2
@@ -39,7 +39,6 @@ export function ProcessCapabilities() {
         </h2>
       </div>
 
-      {/* STEP 01 */}
       <div className="mt-10 border-t border-black/10 pt-7 md:mt-14">
         <div className="grid grid-cols-1 gap-6 md:grid-cols-12 md:items-stretch">
           <div className="md:col-span-8">
@@ -61,7 +60,7 @@ export function ProcessCapabilities() {
               <h3 className="font-tight text-[24px] leading-[1.06] font-semibold tracking-[-0.03em] text-black md:text-[30px]">
                 {step1.title}
               </h3>
-              <p className="mt-3 text-[15px] leading-[1.48] tracking-[-0.015em] text-black/48">
+              <p className="mt-3 text-[15px] leading-[1.48] tracking-[-0.015em] text-black/62">
                 {step1.description}
               </p>
             </div>
@@ -88,14 +87,13 @@ export function ProcessCapabilities() {
         </div>
       </div>
 
-      {/* STEP 02 */}
       <div className="mt-14 border-t border-black/10 pt-8 md:mt-20">
         <div className="flex flex-wrap items-end justify-between gap-6">
           <div className="max-w-[46ch]">
             <h3 className="font-tight text-[24px] leading-[1.06] font-semibold tracking-[-0.03em] text-black md:text-[30px]">
               {step2.title}
             </h3>
-            <p className="mt-2.5 text-[15px] leading-[1.48] tracking-[-0.015em] text-black/48">
+            <p className="mt-2.5 text-[15px] leading-[1.48] tracking-[-0.015em] text-black/62">
               {step2.description}
             </p>
           </div>
@@ -124,7 +122,6 @@ export function ProcessCapabilities() {
           {STEP_2_TRIPTYCH.map((frame, i) => (
             <div
               key={frame.src}
-              data-cursor="drag"
               className="relative aspect-[4/3] w-full overflow-hidden bg-[#131313]"
             >
               <div
@@ -143,7 +140,6 @@ export function ProcessCapabilities() {
         </div>
       </div>
 
-      {/* STEP 03 */}
       <div className="mt-14 border-t border-black/10 pt-8 md:mt-20">
         <div className="grid grid-cols-1 gap-6 md:grid-cols-12 md:items-stretch">
           <div className="md:col-span-8">
@@ -165,7 +161,7 @@ export function ProcessCapabilities() {
               <h3 className="font-tight text-[24px] leading-[1.06] font-semibold tracking-[-0.03em] text-black md:text-[30px]">
                 {step3.title}
               </h3>
-              <p className="mt-3 text-[15px] leading-[1.48] tracking-[-0.015em] text-black/48">
+              <p className="mt-3 text-[15px] leading-[1.48] tracking-[-0.015em] text-black/62">
                 {step3.description}
               </p>
             </div>

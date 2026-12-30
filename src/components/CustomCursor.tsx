@@ -6,14 +6,6 @@ const IDLE_SCALE = 8 / 42; // 0.19047619 -> crisp 8px dot inside 42x42px circle
 
 type CursorMode = "idle" | "action" | "chevron" | "drag" | "label";
 
-/**
- * 1:1 Baseline.agency 42x42px mix-blend-mode: difference Custom Cursor:
- * - Frame-rate-independent smooth lerp (auto-pauses rAF at rest -> 0% idle CPU/iGPU burn).
- * - Subtle 0.28 magnetic pull on [data-cursor-magnetic] controls.
- * - 5 exact states: idle (8px), action (42px + polygon arrow wipe), accordion chevron (29px / 0.7),
- *   gallery drag (56x42px dual < >), and contextual labels ("details" / "open" / "view" 68x42px).
- * - Zero React state on mousemove; disabled automatically on touch/coarse pointers.
- */
 export function CustomCursor() {
   const outerRef = useRef<HTMLDivElement>(null);
   const circleRef = useRef<HTMLDivElement>(null);
@@ -36,7 +28,10 @@ export function CustomCursor() {
     let curY = -120;
     let targetX = -120;
     let targetY = -120;
+    let lastClientX = -120;
+    let lastClientY = -120;
     let rafId = 0;
+    let scrollSyncRaf = 0;
     let lastTs = 0;
 
     const applyVisual = (
@@ -140,6 +135,28 @@ export function CustomCursor() {
       return { mode: "idle" as CursorMode, label: "", chevronOpen: false, magneticEl };
     };
 
+    const syncUnderPointer = () => {
+      scrollSyncRaf = 0;
+      if (!active || !visible || lastClientX < 0 || lastClientY < 0) return;
+      const under = document.elementFromPoint(lastClientX, lastClientY);
+      const next = resolveTarget(under);
+      if (
+        next.mode !== mode ||
+        next.label !== labelText ||
+        next.chevronOpen !== chevronOpen
+      ) {
+        mode = next.mode;
+        labelText = next.label;
+        chevronOpen = next.chevronOpen;
+        applyVisual(mode, labelText, chevronOpen);
+      }
+    };
+
+    const schedulePointerSync = () => {
+      if (!active || !visible || scrollSyncRaf) return;
+      scrollSyncRaf = window.requestAnimationFrame(syncUnderPointer);
+    };
+
     const tickLerp = (ts: number) => {
       const outer = outerRef.current;
       if (!outer || !active) {
@@ -150,7 +167,6 @@ export function CustomCursor() {
       const dt = lastTs ? Math.min(0.05, (ts - lastTs) / 1000) : 1 / 60;
       lastTs = ts;
 
-      // Snappy frame-rate-independent lerp (~200Hz buttery glide, zero sluggish drag)
       const alpha = 1 - Math.exp(-28 * dt);
       curX += (targetX - curX) * alpha;
       curY += (targetY - curY) * alpha;
@@ -191,6 +207,9 @@ export function CustomCursor() {
       if (!active || event.pointerType === "touch") return;
       const outer = outerRef.current;
       if (!outer) return;
+
+      lastClientX = event.clientX;
+      lastClientY = event.clientY;
 
       const next = resolveTarget(event.target);
 
@@ -237,16 +256,21 @@ export function CustomCursor() {
 
     const onPointerUp = (event: PointerEvent) => {
       if (!active || event.pointerType === "touch") return;
+      lastClientX = event.clientX;
+      lastClientY = event.clientY;
       const next = resolveTarget(event.target);
       mode = next.mode;
       labelText = next.label;
       chevronOpen = next.chevronOpen;
       applyVisual(mode, labelText, chevronOpen, false);
+      schedulePointerSync();
     };
 
     const onLeave = () => {
       visible = false;
       mode = "idle";
+      labelText = "";
+      chevronOpen = false;
       if (outerRef.current) outerRef.current.style.opacity = "0";
       applyVisual("idle", "", false);
       if (rafId) {
@@ -258,6 +282,7 @@ export function CustomCursor() {
     window.addEventListener("pointermove", onPointerMove, { passive: true });
     window.addEventListener("pointerdown", onPointerDown, { passive: true });
     window.addEventListener("pointerup", onPointerUp, { passive: true });
+    window.addEventListener("scroll", schedulePointerSync, { passive: true });
     document.addEventListener("mouseleave", onLeave, { passive: true });
     window.addEventListener("blur", onLeave);
     finePointer.addEventListener("change", syncEnabled);
@@ -268,11 +293,13 @@ export function CustomCursor() {
       window.removeEventListener("pointermove", onPointerMove);
       window.removeEventListener("pointerdown", onPointerDown);
       window.removeEventListener("pointerup", onPointerUp);
+      window.removeEventListener("scroll", schedulePointerSync);
       document.removeEventListener("mouseleave", onLeave);
       window.removeEventListener("blur", onLeave);
       finePointer.removeEventListener("change", syncEnabled);
       reducedMotion.removeEventListener("change", syncEnabled);
       if (rafId) window.cancelAnimationFrame(rafId);
+      if (scrollSyncRaf) window.cancelAnimationFrame(scrollSyncRaf);
     };
   }, []);
 

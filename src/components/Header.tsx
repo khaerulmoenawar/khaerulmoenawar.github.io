@@ -28,6 +28,27 @@ export function Header() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  useEffect(() => {
+    if (!mobileOpen) return;
+
+    window.__kmLenis?.stop();
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setMobileOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.__kmLenis?.start();
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [mobileOpen]);
+
   return (
     <>
       <header
@@ -49,7 +70,8 @@ export function Header() {
           <div className="hidden md:block">
             <div
               data-testid="header-status-line"
-              className={`fixed top-[32px] left-[40.5vw] flex items-center gap-[9px] text-[15.3px] font-bold tracking-[-0.04em] text-white transition-opacity duration-500 ease-[cubic-bezier(0.19,1,0.22,1)] ${
+              aria-hidden={!showStatusPill}
+              className={`fixed top-[32px] left-[40.5vw] flex items-center gap-[9px] text-[15.3px] font-bold tracking-[-0.04em] text-white transition-opacity duration-300 ease-[cubic-bezier(0.19,1,0.22,1)] ${
                 showStatusPill ? "opacity-100" : "opacity-0"
               }`}
             >
@@ -60,13 +82,14 @@ export function Header() {
 
           <div className="hidden items-start gap-[clamp(24px,4.8vw,86px)] text-[15.5px] leading-[1.18] tracking-[-0.04em] md:flex">
             <div
-              className={`w-[185px] font-bold text-white transition-opacity duration-400 ${
+              aria-hidden={showStatusPill}
+              className={`w-[185px] font-bold text-white transition-opacity duration-300 ${
                 showStatusPill ? "opacity-0" : "opacity-100"
               }`}
             >
-              (HR Generalist &amp;
+              {PERSON.roleLines[0]}
               <br />
-              IO Psychology)
+              {PERSON.roleLines[1]}
             </div>
 
             <div className="flex items-start gap-[clamp(22px,3.2vw,54px)]">

@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { EXPERIENCES, PERSON, SOCIALS } from "@/data/portfolio";
+import { copyToClipboard } from "@/lib/clipboard";
 import {
   ArrowUpRightIcon,
   CheckIcon,
@@ -23,6 +24,7 @@ const TOPICS = [
 
 export function ContactDrawer() {
   const { drawerOpen, drawerTab, setDrawerTab, closeDrawer } = useSiteOverlay();
+  const closeBtnRef = useRef<HTMLButtonElement>(null);
   const [topic, setTopic] = useState<string>(TOPICS[0]);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -32,13 +34,28 @@ export function ContactDrawer() {
   const [feedback, setFeedback] = useState("");
   const [copied, setCopied] = useState(false);
 
+  useEffect(() => {
+    if (!drawerOpen) return;
+    const prevFocus = document.activeElement as HTMLElement | null;
+    const timer = window.setTimeout(() => closeBtnRef.current?.focus(), 50);
+    return () => {
+      window.clearTimeout(timer);
+      prevFocus?.focus?.();
+    };
+  }, [drawerOpen]);
+
+  const clearFeedback = () => {
+    if (status === "success" || status === "error") {
+      setStatus("idle");
+      setFeedback("");
+    }
+  };
+
   const handleCopyEmail = async () => {
-    try {
-      await navigator.clipboard.writeText(PERSON.email);
+    const ok = await copyToClipboard(PERSON.email);
+    if (ok) {
       setCopied(true);
       window.setTimeout(() => setCopied(false), 2000);
-    } catch {
-      setCopied(false);
     }
   };
 
@@ -99,6 +116,7 @@ export function ContactDrawer() {
           />
 
           <motion.aside
+            data-lenis-prevent
             initial={{ x: "100%" }}
             animate={{ x: "0%" }}
             exit={{ x: "100%" }}
@@ -106,28 +124,34 @@ export function ContactDrawer() {
             className="relative z-10 flex h-full w-[min(774px,100vw)] flex-col overflow-y-auto bg-[#f4f4f4] text-[#131313]"
           >
             <div className="sticky top-0 z-10 flex items-center justify-between border-b border-black/12 bg-[#f4f4f4] px-6 py-5 md:px-9">
-              <div className="flex items-center gap-6">
+              <div role="tablist" aria-label="Drawer sections" className="flex items-center gap-6">
                 <button
                   type="button"
+                  role="tab"
+                  aria-selected={drawerTab === "message"}
                   onClick={() => setDrawerTab("message")}
                   data-cursor="grow"
                   className={`text-[15px] tracking-[-0.03em] transition-opacity ${
                     drawerTab === "message"
                       ? "font-semibold text-black"
-                      : "font-medium text-black/40 hover:text-black"
+                      : "font-medium text-black/45 hover:text-black"
                   }`}
                 >
                   Send a message
                 </button>
-                <span className="text-black/20">/</span>
+                <span aria-hidden="true" className="text-black/20">
+                  /
+                </span>
                 <button
                   type="button"
+                  role="tab"
+                  aria-selected={drawerTab === "cv"}
                   onClick={() => setDrawerTab("cv")}
                   data-cursor="grow"
                   className={`text-[15px] tracking-[-0.03em] transition-opacity ${
                     drawerTab === "cv"
                       ? "font-semibold text-black"
-                      : "font-medium text-black/40 hover:text-black"
+                      : "font-medium text-black/45 hover:text-black"
                   }`}
                 >
                   Full CV &amp; Credentials
@@ -135,6 +159,7 @@ export function ContactDrawer() {
               </div>
 
               <button
+                ref={closeBtnRef}
                 type="button"
                 onClick={closeDrawer}
                 data-cursor="grow"
@@ -148,18 +173,22 @@ export function ContactDrawer() {
             </div>
 
             {drawerTab === "message" ? (
-              <div className="flex flex-1 flex-col justify-between gap-8 px-6 py-8 md:px-9 md:py-10">
+              <div
+                role="tabpanel"
+                aria-label="Send a message"
+                className="flex flex-1 flex-col justify-between gap-8 px-6 py-8 md:px-9 md:py-10"
+              >
                 <div>
                   <h2 className="font-tight text-[clamp(2rem,3.4vw,3.1rem)] leading-[0.98] font-semibold tracking-[-0.04em] text-black">
                     Let’s talk about the role or system you’re building.
                   </h2>
-                  <p className="mt-3 max-w-[54ch] text-[15px] leading-[1.55] tracking-[-0.02em] text-black/60">
-                    Direct inbox for HR Generalist, HR Operations, Payroll &amp; HRIS, Assessment, and freelance operations or editorial collaborations.
+                  <p className="mt-3 max-w-[54ch] text-[15px] leading-[1.55] tracking-[-0.02em] text-black/62">
+                    Direct inbox for HR Generalist, HR Operations, Payroll &amp; HRIS, Assessment, and freelance operations or editorial projects.
                   </p>
 
                   <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-y border-black/12 py-4">
                     <div>
-                      <div className="font-mono text-[11px] tracking-[0.04em] text-black/45 uppercase">
+                      <div className="font-mono text-[11px] tracking-[0.04em] text-black/50 uppercase">
                         Direct Email
                       </div>
                       <a
@@ -174,6 +203,7 @@ export function ContactDrawer() {
                       type="button"
                       onClick={handleCopyEmail}
                       data-cursor="grow"
+                      aria-live="polite"
                       className="inline-flex items-center gap-2 border border-black/20 px-3 py-1.5 font-mono text-[11px] tracking-[0.04em] uppercase transition-colors hover:bg-black hover:text-white"
                     >
                       {copied ? (
@@ -208,7 +238,7 @@ export function ContactDrawer() {
                     />
 
                     <div>
-                      <span className="block font-mono text-[11px] tracking-[0.04em] text-black/50 uppercase">
+                      <span className="block font-mono text-[11px] tracking-[0.04em] text-black/55 uppercase">
                         Subject Scope
                       </span>
                       <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -218,13 +248,16 @@ export function ContactDrawer() {
                             <button
                               key={item}
                               type="button"
-                              onClick={() => setTopic(item)}
+                              onClick={() => {
+                                setTopic(item);
+                                clearFeedback();
+                              }}
                               data-cursor="grow"
                               aria-pressed={active}
                               className={`border px-3 py-2 text-left font-mono text-[11px] tracking-[0.02em] uppercase transition-colors ${
                                 active
                                   ? "border-black bg-black text-white"
-                                  : "border-black/15 bg-transparent text-black/65 hover:border-black hover:text-black"
+                                  : "border-black/15 bg-transparent text-black/68 hover:border-black hover:text-black"
                               }`}
                             >
                               {item}
@@ -236,7 +269,7 @@ export function ContactDrawer() {
 
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                       <label className="flex flex-col gap-1.5">
-                        <span className="font-mono text-[11px] tracking-[0.04em] text-black/50 uppercase">
+                        <span className="font-mono text-[11px] tracking-[0.04em] text-black/55 uppercase">
                           Name
                         </span>
                         <input
@@ -244,13 +277,16 @@ export function ContactDrawer() {
                           name="name"
                           required
                           value={name}
-                          onChange={(e) => setName(e.target.value)}
+                          onChange={(e) => {
+                            setName(e.target.value);
+                            clearFeedback();
+                          }}
                           placeholder="Your name or company"
-                          className="border border-black/18 bg-white px-3.5 py-2.5 text-[14px] text-black placeholder:text-black/35 focus:border-black focus:outline-none"
+                          className="border border-black/18 bg-white px-3.5 py-2.5 text-[14px] text-black placeholder:text-black/40 focus:border-black focus:outline-none"
                         />
                       </label>
                       <label className="flex flex-col gap-1.5">
-                        <span className="font-mono text-[11px] tracking-[0.04em] text-black/50 uppercase">
+                        <span className="font-mono text-[11px] tracking-[0.04em] text-black/55 uppercase">
                           Email
                         </span>
                         <input
@@ -258,15 +294,18 @@ export function ContactDrawer() {
                           name="email"
                           required
                           value={email}
-                          onChange={(e) => setEmail(e.target.value)}
+                          onChange={(e) => {
+                            setEmail(e.target.value);
+                            clearFeedback();
+                          }}
                           placeholder="you@company.com"
-                          className="border border-black/18 bg-white px-3.5 py-2.5 text-[14px] text-black placeholder:text-black/35 focus:border-black focus:outline-none"
+                          className="border border-black/18 bg-white px-3.5 py-2.5 text-[14px] text-black placeholder:text-black/40 focus:border-black focus:outline-none"
                         />
                       </label>
                     </div>
 
                     <label className="flex flex-col gap-1.5">
-                      <span className="font-mono text-[11px] tracking-[0.04em] text-black/50 uppercase">
+                      <span className="font-mono text-[11px] tracking-[0.04em] text-black/55 uppercase">
                         Message
                       </span>
                       <textarea
@@ -274,9 +313,12 @@ export function ContactDrawer() {
                         rows={4}
                         required
                         value={message}
-                        onChange={(e) => setMessage(e.target.value)}
+                        onChange={(e) => {
+                          setMessage(e.target.value);
+                          clearFeedback();
+                        }}
                         placeholder="Share role scope, team context, or project details..."
-                        className="resize-y border border-black/18 bg-white px-3.5 py-2.5 text-[14px] leading-[1.55] text-black placeholder:text-black/35 focus:border-black focus:outline-none"
+                        className="resize-y border border-black/18 bg-white px-3.5 py-2.5 text-[14px] leading-[1.55] text-black placeholder:text-black/40 focus:border-black focus:outline-none"
                       />
                     </label>
 
@@ -370,7 +412,11 @@ export function ContactDrawer() {
                 </div>
               </div>
             ) : (
-              <div className="flex flex-1 flex-col justify-between gap-8 px-6 py-8 md:px-9 md:py-10">
+              <div
+                role="tabpanel"
+                aria-label="Full CV and Credentials"
+                className="flex flex-1 flex-col justify-between gap-8 px-6 py-8 md:px-9 md:py-10"
+              >
                 <div>
                   <div className="flex flex-wrap items-start justify-between gap-4 border-b border-black/12 pb-6">
                     <div>

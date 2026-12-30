@@ -2,10 +2,6 @@
 
 import { useEffect, useRef } from "react";
 
-/**
- * Generates a static 1024x1024 Canvas 2D film grain buffer (alpha = 5) once via
- * requestIdleCallback and animates it via GPU-cheap CSS steps(1, end) jump.
- */
 export function FilmGrain() {
   const layerRef = useRef<HTMLDivElement>(null);
 

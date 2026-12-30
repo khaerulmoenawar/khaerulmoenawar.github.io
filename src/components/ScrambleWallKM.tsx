@@ -242,6 +242,7 @@ export function ScrambleWallKM() {
     let useWebGL = false;
     let program: WebGLProgram | null = null;
     let vao: WebGLVertexArrayObject | null = null;
+    let quadBuf: WebGLBuffer | null = null;
     let cellBuf: WebGLBuffer | null = null;
     let glyphBuf: WebGLBuffer | null = null;
     let uGridLoc: WebGLUniformLocation | null = null;
@@ -270,13 +271,14 @@ export function ScrambleWallKM() {
     const setupWebGLBuffers = () => {
       if (!gl || !program) return;
       if (vao) gl.deleteVertexArray(vao);
+      if (quadBuf) gl.deleteBuffer(quadBuf);
       if (cellBuf) gl.deleteBuffer(cellBuf);
       if (glyphBuf) gl.deleteBuffer(glyphBuf);
 
       vao = gl.createVertexArray();
       gl.bindVertexArray(vao);
 
-      const quadBuf = gl.createBuffer();
+      quadBuf = gl.createBuffer();
       gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
       gl.bufferData(
         gl.ARRAY_BUFFER,
@@ -457,7 +459,7 @@ export function ScrambleWallKM() {
     };
 
     const onScrollSync = () => {
-      if (isVisible) renderFrame(performance.now());
+      if (isVisible && !rafId) renderFrame(performance.now());
     };
     window.addEventListener("scroll", onScrollSync, { passive: true });
 
@@ -487,6 +489,7 @@ export function ScrambleWallKM() {
       if (gl) {
         if (tex) gl.deleteTexture(tex);
         if (vao) gl.deleteVertexArray(vao);
+        if (quadBuf) gl.deleteBuffer(quadBuf);
         if (cellBuf) gl.deleteBuffer(cellBuf);
         if (glyphBuf) gl.deleteBuffer(glyphBuf);
         if (program) gl.deleteProgram(program);
@@ -521,22 +524,22 @@ export function ScrambleWallKM() {
           className="pointer-events-none absolute inset-0 z-[6] flex items-center justify-center px-6 text-center"
         >
           <p className="text-[clamp(1.65rem,2.6vw,2.5rem)] leading-[1.1] font-semibold tracking-[-0.04em] text-[#131313]">
-            <span className="text-[#1358e1]">So let’s build</span> lasting clarity.
+            <span className="text-[#1358e1]">Built to hold up</span> every cycle.
           </p>
         </div>
 
         <div className="sr-only">
-          Coherence across Industrial &amp; Organizational Psychology, HR Operations,
-          and Visual Communication — Khaerul Moenawar (KM).
+          Industrial &amp; Organizational Psychology, HR Operations, and Visual Communication —
+          Khaerul Moenawar (KM).
         </div>
 
         <div className="relative z-10 flex flex-wrap items-end justify-between gap-4 border-t border-black/10 bg-white/92 pt-4">
           <div className="flex flex-col gap-1">
             <span className="font-mono text-[10px] tracking-[0.06em] text-[#1358e1] uppercase">
-              06 / Coherence Signal · KM Monogram
+              06 / Index · KM
             </span>
             <p className="font-tight text-[clamp(1.25rem,2.2vw,2rem)] leading-[1.08] font-semibold tracking-[-0.03em] text-black">
-              Not louder. Just unmistakable clarity.
+              Quiet systems. Reliable records.
             </p>
           </div>
           <span className="font-mono text-[11px] tracking-[0.05em] text-black/55 uppercase">

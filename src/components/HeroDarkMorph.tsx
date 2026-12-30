@@ -46,9 +46,9 @@ export function HeroDarkMorph() {
 
     mm.add("(min-width: 768px) and (prefers-reduced-motion: no-preference)", () => {
       const state = {
-        colR: 44.5, // exact Baseline 44.5vw right -> 55.5vw left
-        rowT: 59.76, // exact Baseline 59.76vh top -> 40.24vh bottom letterbox
-        wipe: 100, // clip-path top inset 100% -> 0%
+        colR: 44.5,
+        rowT: 59.76,
+        wipe: 100,
       };
 
       const applyGrid = () => {
@@ -201,15 +201,11 @@ export function HeroDarkMorph() {
 
   return (
     <div id="top" className="relative w-full">
-      {/* =====================================================================
-          DESKTOP PINNED HERO (#cdcdcd) -> DARK STAGE (#131313) CROSSHAIR MORPH
-         ===================================================================== */}
       <div
         ref={pinStageRef}
         data-testid="hero-pinned-stage"
         className="relative hidden h-screen w-full overflow-hidden bg-[#cdcdcd] md:block"
       >
-        {/* LAYER A: LIGHT HERO STAGE (#cdcdcd) */}
         <div
           ref={gridVarsRef}
           className="absolute inset-0 grid h-full w-full"
@@ -407,10 +403,10 @@ export function HeroDarkMorph() {
             style={{ gridArea: "3 / 1" }}
           >
             <p className="text-[clamp(15px,1.15vw,19px)] leading-[1.24] font-semibold tracking-[-0.03em] text-white">
-              I’ve worked inside corporate HR teams, state civil service assessment centers, and independent digital operations.
+              {STATEMENT.leadStrong}
             </p>
             <p className="mt-4 text-[clamp(14px,1.05vw,17px)] leading-[1.3] font-medium tracking-[-0.025em] text-white/62">
-              Every organization depends on details that rarely make noise until they break. Payroll cut-offs, BPJS reconciliations, clean contracts, and fair candidate evaluation look effortless only when the system behind them is built with care.
+              {STATEMENT.leadMuted}
             </p>
           </div>
 
@@ -426,18 +422,20 @@ export function HeroDarkMorph() {
               >
                 Built for
                 <br />
-                operational clarity.
+                daily operations.
               </h2>
 
               <p className="max-w-[29ch] self-end text-[15px] leading-[1.35] font-medium tracking-[-0.025em] text-white/68">
-                I bring behavioral insight from Industrial &amp; Organizational Psychology together with structured HRIS &amp; spreadsheet systems — so nothing slips through.
+                Industrial &amp; Organizational Psychology paired with structured HRIS and spreadsheet trackers — keeping records clean and teams aligned.
               </p>
             </div>
 
             <div className="col-span-7 flex flex-col justify-between">
-              <div
+              <a
+                href="#case-hr-operations"
                 data-cursor-label="details"
-                className="relative aspect-[16/10] w-full overflow-hidden border border-white/12 bg-black"
+                aria-label="Jump to People & HR Operations case study"
+                className="relative block aspect-[16/10] w-full overflow-hidden border border-white/12 bg-black"
               >
                 <div className="kb-drift-alt relative h-full w-full">
                   <Image
@@ -449,9 +447,9 @@ export function HeroDarkMorph() {
                     style={{ objectPosition: "center 38%" }}
                   />
                 </div>
-              </div>
+              </a>
 
-              <div className="flex items-center justify-between border-t border-white/12 pt-3 font-mono text-[11px] tracking-[0.05em] text-white/50 uppercase">
+              <div className="flex items-center justify-between border-t border-white/12 pt-3 font-mono text-[11px] tracking-[0.05em] text-white/55 uppercase">
                 <span>Selected Systems · Archive · Experience</span>
                 <span>Scroll to inspect ↓</span>
               </div>
@@ -486,9 +484,6 @@ export function HeroDarkMorph() {
         </div>
       </div>
 
-      {/* =====================================================================
-          MOBILE HERO (#cdcdcd)
-         ===================================================================== */}
       <section className="bg-[#cdcdcd] px-[16px] pt-[98px] pb-[44px] text-[#131313] md:hidden">
         <h1 className="max-w-[360px] text-[36px] leading-[0.95] font-bold tracking-[-0.035em] text-[#131313]/52">
           {HERO.headlineMuted}{" "}
@@ -555,20 +550,13 @@ export function HeroDarkMorph() {
         </div>
       </section>
 
-      {/* =====================================================================
-          DARK STAGE CONTINUATION (#131313):
-          Sticky 146px Solid Dark Crosshair Header Rail (Zero Nav Overlap — 1:1 with ref-desktop-15.png!)
-          + 29.18% Sticky Left Spotlight + 70.82% Scrolling Cases (3) & Experience (6)
-         ===================================================================== */}
       <section
         id="work"
         aria-label="Selected works and experience"
         className="relative z-[1] w-full bg-[#131313] text-white"
       >
         <div className="flex flex-col md:flex-row">
-          {/* LEFT UNIFIED STICKY RAIL (29.18% x 100vh — top 146px CTA cell + crosshair + spotlight move together with zero clipping) */}
           <aside className="hidden border-r border-white/14 md:sticky md:top-0 md:z-30 md:flex md:h-screen md:w-[29.18%] md:shrink-0 md:flex-col">
-            {/* Top 146px Crosshair Cell */}
             <div className="relative h-[146px] shrink-0 border-b border-white/14 bg-[#131313]">
               <div className="absolute bottom-[16px] left-[26px] flex items-center gap-2.5">
                 <a
@@ -688,7 +676,6 @@ export function HeroDarkMorph() {
             </div>
           </aside>
 
-          {/* RIGHT STREAM (70.82% — Sticky 146px Top Header Mask + Exact 3 Existing Projects + Exact 6 Existing Experience Entries) */}
           <div className="w-full md:w-[70.82%]">
             <div
               aria-hidden="true"
@@ -697,16 +684,16 @@ export function HeroDarkMorph() {
 
             <div className="px-[16px] pt-[48px] pb-[120px] md:px-[34px] md:pt-[48px] md:pb-[160px]">
               <div className="mb-12 md:hidden">
-              <span className="font-mono text-[11px] tracking-[0.06em] text-white/45 uppercase">
-                01 / Selected Works
-              </span>
-              <h2 className="mt-3 text-[34px] leading-[1.06] font-bold tracking-[-0.035em] text-white">
-                Built for operational clarity.
-              </h2>
-              <p className="mt-4 text-[15px] leading-[1.5] text-white/68">
-                {STATEMENT.leadStrong}
-              </p>
-            </div>
+                <span className="font-mono text-[11px] tracking-[0.06em] text-white/50 uppercase">
+                  01 / Selected Works
+                </span>
+                <h2 className="mt-3 text-[34px] leading-[1.06] font-bold tracking-[-0.035em] text-white">
+                  Built for daily operations.
+                </h2>
+                <p className="mt-4 text-[15px] leading-[1.5] text-white/68">
+                  {STATEMENT.leadStrong}
+                </p>
+              </div>
 
             <div className="flex flex-col gap-[84px] md:gap-[120px]">
               {PROJECTS.map((project, idx) => {
@@ -725,7 +712,7 @@ export function HeroDarkMorph() {
                   >
                     <div className="flex flex-wrap items-baseline justify-between gap-4">
                       <div className="flex items-baseline gap-4">
-                        <span className="font-mono text-[12px] tracking-[0.05em] text-white/40 tabular-nums">
+                        <span className="font-mono text-[12px] tracking-[0.05em] text-white/45 tabular-nums">
                           {project.index}
                         </span>
                         <h3 className="font-tight text-[clamp(1.75rem,3vw,2.85rem)] leading-[1.02] font-semibold tracking-[-0.035em] text-white">
@@ -796,7 +783,6 @@ export function HeroDarkMorph() {
                           {project.gallery.map((plate) => (
                             <div
                               key={plate.src}
-                              data-cursor="drag"
                               className="relative aspect-[16/10] w-full overflow-hidden border border-white/12 bg-black"
                             >
                               <Image

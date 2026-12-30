@@ -33,10 +33,10 @@ const CONVERGENCE_LINES: StatementWord[][] = [
     { text: "& 11 essays", strong: true, offsetX: 145 },
   ],
   [
-    { text: "— bringing", strong: false, offsetX: -120 },
-    { text: "clarity", strong: true, offsetX: -35 },
-    { text: "to every", strong: false, offsetX: 35 },
-    { text: "operation.", strong: true, offsetX: 120 },
+    { text: "— keeping", strong: false, offsetX: -120 },
+    { text: "every", strong: false, offsetX: -35 },
+    { text: "cycle on", strong: true, offsetX: 35 },
+    { text: "schedule.", strong: true, offsetX: 120 },
   ],
 ];
 

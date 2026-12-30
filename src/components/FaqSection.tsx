@@ -108,19 +108,34 @@ export function FaqSection() {
           >
             {FAQ_CATEGORIES.map((category, idx) => {
               const isSelected = activeTab === category;
+              const onTabKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>) => {
+                if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
+                event.preventDefault();
+                const delta = event.key === "ArrowRight" ? 1 : -1;
+                const nextIdx = (idx + delta + FAQ_CATEGORIES.length) % FAQ_CATEGORIES.length;
+                const nextCat = FAQ_CATEGORIES[nextIdx];
+                handleSelectTab(nextCat);
+                const nextBtn = document.querySelector<HTMLButtonElement>(
+                  `[data-testid="faq-tab-${nextCat}"]`
+                );
+                nextBtn?.focus();
+              };
+
               return (
                 <div key={category} className="inline-flex items-baseline gap-3">
                   <button
                     type="button"
                     role="tab"
+                    tabIndex={isSelected ? 0 : -1}
                     aria-selected={isSelected}
                     data-cursor="grow"
                     data-testid={`faq-tab-${category}`}
                     onClick={() => handleSelectTab(category)}
+                    onKeyDown={onTabKeyDown}
                     className={`relative pb-1.5 text-[clamp(1.35rem,2.2vw,1.95rem)] leading-none tracking-[-0.03em] transition-colors ${
                       isSelected
                         ? "font-serif-editorial text-black"
-                        : "font-sans font-medium text-black/28 hover:text-black/65"
+                        : "font-sans font-medium text-black/42 hover:text-black/75"
                     }`}
                   >
                     <span>{category}</span>
@@ -135,7 +150,7 @@ export function FaqSection() {
                   {idx < FAQ_CATEGORIES.length - 1 ? (
                     <span
                       aria-hidden="true"
-                      className="text-[clamp(1.2rem,1.9vw,1.7rem)] text-black/20 select-none"
+                      className="text-[clamp(1.2rem,1.9vw,1.7rem)] text-black/22 select-none"
                     >
                       /
                     </span>
@@ -181,7 +196,7 @@ export function FaqSection() {
                     className="accordion-grid"
                   >
                     <div className="accordion-inner">
-                      <p className="max-w-[66ch] px-5 pb-6 text-[14.5px] leading-[1.64] text-black/62">
+                      <p className="max-w-[66ch] px-5 pb-6 text-[14.5px] leading-[1.64] text-black/68">
                         {entry.a}
                       </p>
                     </div>

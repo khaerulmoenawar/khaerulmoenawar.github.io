@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
 import { CloseIcon } from "./Icons";
@@ -9,6 +10,17 @@ const EASE = [0.19, 1, 0.22, 1] as const;
 
 export function EvidentiaLightbox() {
   const { lightboxOpen, closeLightbox } = useSiteOverlay();
+  const closeBtnRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!lightboxOpen) return;
+    const prevFocus = document.activeElement as HTMLElement | null;
+    const timer = window.setTimeout(() => closeBtnRef.current?.focus(), 40);
+    return () => {
+      window.clearTimeout(timer);
+      prevFocus?.focus?.();
+    };
+  }, [lightboxOpen]);
 
   return (
     <AnimatePresence>
@@ -30,7 +42,7 @@ export function EvidentiaLightbox() {
             className="flex items-center justify-between border-b border-white/14 pb-4"
           >
             <div className="flex items-center gap-4">
-              <span className="font-mono text-[11px] tracking-[0.06em] text-white/50 uppercase">
+              <span className="font-mono text-[11px] tracking-[0.06em] text-white/55 uppercase">
                 03 / Evidentia Study
               </span>
               <span className="hidden text-[15px] font-medium tracking-[-0.02em] sm:inline">
@@ -39,6 +51,7 @@ export function EvidentiaLightbox() {
             </div>
 
             <button
+              ref={closeBtnRef}
               type="button"
               onClick={closeLightbox}
               data-cursor="grow"
