@@ -65,11 +65,12 @@ export function ClosingFooter() {
         <div aria-hidden="true" className="absolute inset-0 overflow-hidden">
           <div className="kb-drift-alt relative h-full w-full">
             <Image
-              src="/images/km/ARCH3.webp"
-              alt="Twilight architectural backdrop"
+              src="/images/km/ARCH5.webp"
+              alt="Rooftop domes beneath moody twilight clouds"
               fill
               sizes="100vw"
               className="object-cover opacity-50"
+              style={{ objectPosition: "50% 40%" }}
             />
           </div>
           <div className="closing-grid-lines absolute inset-0" />

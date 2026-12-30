@@ -51,6 +51,7 @@ export interface CapabilityStep {
   pills: string[];
   image: string;
   imageAlt: string;
+  objectPosition?: string;
 }
 
 export interface ExperienceItem {
@@ -121,7 +122,7 @@ export const HERO = {
     src: "/images/abouts.webp",
     alt: "Portrait of Muhammad Khoerul Umam Ramdani (Khaerul Moenawar) by a window",
     caption: "01 / KHAERUL MOENAWAR · BOGOR & JAKARTA",
-    objectPosition: "68% 22%",
+    objectPosition: "68% 24%",
   },
 } as const;
 
@@ -161,16 +162,18 @@ export const PROJECTS: ProjectItem[] = [
     preview: {
       src: "/images/write.webp",
       alt: "Management Assessment Center session backdrop at Badan Kepegawaian Negara",
-      objectPosition: "center 38%",
+      objectPosition: "50% 42%",
     },
     gallery: [
       {
         src: "/images/km/ARCH4.webp",
         alt: "Multi-story institutional building exterior in afternoon light",
+        objectPosition: "50% 44%",
       },
       {
         src: "/images/km/ARCH5.webp",
         alt: "Rooftop domes beneath heavy clouds",
+        objectPosition: "50% 46%",
       },
     ],
     scopeLabel: "The scope",
@@ -199,15 +202,18 @@ export const PROJECTS: ProjectItem[] = [
     preview: {
       src: "/images/km/ARCH.webp",
       alt: "Nighttime office tower skyline from the Lucentia photography series",
+      objectPosition: "50% 44%",
     },
     gallery: [
       {
         src: "/images/km/HUMAN.webp",
-        alt: "Silhouette standing inside a concrete corridor",
+        alt: "Silhouette standing beneath a hanging lantern in a concrete corridor",
+        objectPosition: "48% 46%",
       },
       {
         src: "/images/poto.webp",
         alt: "Shadow study from the Lucentia photography collection",
+        objectPosition: "50% 50%",
       },
     ],
     scopeLabel: "The practice",
@@ -247,10 +253,12 @@ export const PROJECTS: ProjectItem[] = [
       {
         src: "/images/km/NATURE2.webp",
         alt: "Misty pine forest road at dusk",
+        objectPosition: "50% 42%",
       },
       {
         src: "/images/km/NATURE3.webp",
         alt: "Sunset clouds above a mountain ridge",
+        objectPosition: "50% 62%",
       },
     ],
     scopeLabel: "The discipline",
@@ -270,7 +278,7 @@ export const PROJECTS: ProjectItem[] = [
   },
 ];
 
-export const CAPABILITIES_HEADING = "Three steps. One steady process.";
+export const CAPABILITIES_HEADING_LINES = ["Three steps.", "One steady process."] as const;
 
 export const CAPABILITIES: CapabilityStep[] = [
   {
@@ -279,8 +287,9 @@ export const CAPABILITIES: CapabilityStep[] = [
     description:
       "Good HR systems start with paying attention. Grounded in Industrial & Organizational Psychology, I evaluate behavior fairly, listen closely to team needs, and spot friction before it turns into turnover or reporting errors.",
     pills: ["IO Psychology", "Competency Assessment"],
-    image: "/images/km/HUMAN.webp",
-    imageAlt: "Silhouette standing inside a concrete corridor",
+    image: "/images/km/ARCH4.webp",
+    imageAlt: "Multi-story institutional building exterior in afternoon light",
+    objectPosition: "50% 48%",
   },
   {
     number: "02",
@@ -290,6 +299,7 @@ export const CAPABILITIES: CapabilityStep[] = [
     pills: ["HRIS & Payroll", "Policy Compliance", "Excel & Sheets"],
     image: "/images/km/NATURE2.webp",
     imageAlt: "Misty pine forest road at dusk",
+    objectPosition: "50% 44%",
   },
   {
     number: "03",
@@ -297,8 +307,9 @@ export const CAPABILITIES: CapabilityStep[] = [
     description:
       "Payroll dates, hiring batches, and client deadlines do not wait. Fluent in Bahasa Indonesia and English, I keep files audit-ready, communicate clearly across departments, and follow through from kickoff to handover.",
     pills: ["Bogor / Jakarta", "On-site & Remote", "ID / EN Fluent"],
-    image: "/images/km/ARCH3.webp",
-    imageAlt: "Moonlit clouds above a hillside roofline",
+    image: "/images/km/ARCH.webp",
+    imageAlt: "Nighttime office tower skyline from the Lucentia photography series",
+    objectPosition: "50% 42%",
   },
 ];
 

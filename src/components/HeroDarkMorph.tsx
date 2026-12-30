@@ -16,6 +16,48 @@ import { useSiteOverlay } from "./SiteOverlayContext";
 
 gsap.registerPlugin(ScrollTrigger);
 
+function MaskedWords({ text, className = "" }: { text: string; className?: string }) {
+  const words = text.trim().split(/\s+/);
+  return (
+    <>
+      {words.map((word, idx) => (
+        <span key={`${idx}-${word}`}>
+          <span className="inline-block overflow-hidden align-bottom leading-[inherit] py-[0.06em] my-[-0.06em] pr-[0.04em] mr-[-0.04em]">
+            <span className={`wi inline-block will-change-transform ${className}`}>{word}</span>
+          </span>
+          {idx < words.length - 1 ? " " : ""}
+        </span>
+      ))}
+    </>
+  );
+}
+
+function BlurChars({ text }: { text: string }) {
+  return (
+    <>
+      {Array.from(text).map((ch, idx) => (
+        <span key={idx} className="li inline-block whitespace-pre will-change-transform">
+          {ch}
+        </span>
+      ))}
+    </>
+  );
+}
+
+function ScrollWords({ text }: { text: string }) {
+  const words = text.trim().split(/\s+/);
+  return (
+    <>
+      {words.map((word, idx) => (
+        <span key={`${idx}-${word}`} className="sw">
+          {word}
+          {idx < words.length - 1 ? " " : ""}
+        </span>
+      ))}
+    </>
+  );
+}
+
 export function HeroDarkMorph() {
   const { openDrawer, openLightbox } = useSiteOverlay();
   const pinStageRef = useRef<HTMLDivElement>(null);
@@ -26,6 +68,10 @@ export function HeroDarkMorph() {
   const crossTickRef = useRef<HTMLDivElement>(null);
   const ctaCollapseRef = useRef<HTMLSpanElement>(null);
   const heroLightContentRef = useRef<HTMLDivElement>(null);
+  const heroHeadlineRef = useRef<HTMLHeadingElement>(null);
+  const heroIntroRef = useRef<HTMLDivElement>(null);
+  const heroKpisRef = useRef<HTMLDListElement>(null);
+  const heroPhotoFrameRef = useRef<HTMLButtonElement>(null);
   const darkLeftCopyRef = useRef<HTMLDivElement>(null);
   const darkRightStageRef = useRef<HTMLDivElement>(null);
 
@@ -45,6 +91,71 @@ export function HeroDarkMorph() {
     const mm = gsap.matchMedia();
 
     mm.add("(min-width: 768px) and (prefers-reduced-motion: no-preference)", () => {
+      const introTweens: gsap.core.Tween[] = [];
+
+      if (window.scrollY <= 40) {
+        if (heroHeadlineRef.current) {
+          const h1Words = heroHeadlineRef.current.querySelectorAll(".wi");
+          gsap.set(h1Words, { yPercent: 110, opacity: 0 });
+          introTweens.push(
+            gsap.to(h1Words, {
+              yPercent: 0,
+              opacity: 1,
+              ease: "power2.out",
+              duration: 0.65,
+              stagger: 0.045,
+              delay: 0.12,
+            })
+          );
+        }
+
+        if (heroIntroRef.current) {
+          const introWords = heroIntroRef.current.querySelectorAll(".wi");
+          gsap.set(introWords, { yPercent: 110, opacity: 0 });
+          introTweens.push(
+            gsap.to(introWords, {
+              yPercent: 0,
+              opacity: 1,
+              ease: "power2.out",
+              duration: 0.55,
+              stagger: 0.015,
+              delay: 0.28,
+            })
+          );
+        }
+
+        if (heroKpisRef.current) {
+          const kpiGroups = Array.from(heroKpisRef.current.querySelectorAll("[data-kpi-group]"));
+          kpiGroups.forEach((group, gIdx) => {
+            const chars = group.querySelectorAll(".li");
+            gsap.set(chars, { x: -12, opacity: 0, filter: "blur(5px)" });
+            introTweens.push(
+              gsap.to(chars, {
+                x: 0,
+                opacity: 1,
+                filter: "blur(0px)",
+                ease: "power2.out",
+                duration: 0.28,
+                stagger: 0.022,
+                delay: 0.4 + 0.1 * gIdx,
+              })
+            );
+          });
+        }
+
+        if (heroPhotoFrameRef.current) {
+          gsap.set(heroPhotoFrameRef.current, { clipPath: "inset(100% 100% 0% 0%)" });
+          introTweens.push(
+            gsap.to(heroPhotoFrameRef.current, {
+              clipPath: "inset(0% 0% 0% 0%)",
+              ease: "power3.out",
+              duration: 1.05,
+              delay: 0.3,
+            })
+          );
+        }
+      }
+
       const state = {
         colR: 44.5,
         rowT: 59.76,
@@ -133,12 +244,21 @@ export function HeroDarkMorph() {
       }
 
       if (darkLeftCopyRef.current) {
+        const scrollWords = darkLeftCopyRef.current.querySelectorAll(".sw");
         tl.fromTo(
           darkLeftCopyRef.current,
-          { opacity: 0, y: 26 },
-          { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" },
-          0.48
+          { opacity: 0, y: 18 },
+          { opacity: 1, y: 0, duration: 0.2, ease: "power2.out" },
+          0.42
         );
+        if (scrollWords.length > 0) {
+          tl.fromTo(
+            scrollWords,
+            { opacity: 0.14 },
+            { opacity: 1, ease: "none", duration: 0.34, stagger: 0.008 },
+            0.46
+          );
+        }
       }
 
       if (darkRightStageRef.current) {
@@ -151,6 +271,7 @@ export function HeroDarkMorph() {
       }
 
       return () => {
+        introTweens.forEach((tw) => tw.kill());
         tl.scrollTrigger?.kill();
         tl.kill();
       };
@@ -270,13 +391,18 @@ export function HeroDarkMorph() {
                 </button>
               </div>
 
-              <div className="flex flex-col gap-3.5 text-[15px] leading-[1.32] tracking-[-0.03em]">
-                <p className="font-medium text-[#131313]/58">{HERO.introMuted}</p>
+              <div
+                ref={heroIntroRef}
+                className="flex flex-col gap-3.5 text-[15px] leading-[1.32] tracking-[-0.03em]"
+              >
+                <p className="font-medium text-[#131313]/58">
+                  <MaskedWords text={HERO.introMuted} />
+                </p>
                 <p className="font-medium text-[#131313]/58">
                   <strong className="font-bold text-[#131313]">
-                    {HERO.introStrong}
+                    <MaskedWords text={HERO.introStrong} />
                   </strong>{" "}
-                  {HERO.introTail}
+                  <MaskedWords text={HERO.introTail} />
                 </p>
               </div>
             </div>
@@ -285,30 +411,36 @@ export function HeroDarkMorph() {
           {/* Top-Right Quadrant */}
           <div className="relative min-h-0 min-w-0" style={{ gridArea: "1 / 3" }}>
             <h1
+              ref={heroHeadlineRef}
               className="absolute right-[26px] bottom-[24px] left-[23px] font-bold tracking-[-0.03em] text-[#131313]/52"
               style={{
                 fontSize: "calc(var(--u) * 53.5)",
                 lineHeight: 0.95,
               }}
             >
-              {HERO.headlineMuted}{" "}
-              <span className="text-[#131313]">{HERO.headlineStrong}</span>
+              <MaskedWords text={HERO.headlineMuted} />{" "}
+              <span className="text-[#131313]">
+                <MaskedWords text={HERO.headlineStrong} />
+              </span>
             </h1>
           </div>
 
           {/* Bottom-Left Quadrant */}
           <div className="relative min-h-0 min-w-0" style={{ gridArea: "3 / 1" }}>
-            <dl className="absolute bottom-[26px] left-[26px] flex flex-wrap items-end gap-[clamp(32px,4.8vw,78px)] pr-6">
+            <dl
+              ref={heroKpisRef}
+              className="absolute bottom-[26px] left-[26px] flex flex-wrap items-end gap-[clamp(32px,4.8vw,78px)] pr-6"
+            >
               {HERO.kpis.map((item) => (
-                <div key={item.label} className="flex flex-col gap-1.5">
+                <div key={item.label} data-kpi-group="true" className="flex flex-col gap-1.5">
                   <dd
                     className="font-serif-editorial font-normal tracking-[-0.03em] text-[#131313] tabular-nums"
                     style={{ fontSize: "calc(var(--u) * 35)", lineHeight: 0.95 }}
                   >
-                    {item.value}
+                    <BlurChars text={item.value} />
                   </dd>
                   <dt className="text-[13px] font-semibold tracking-[-0.03em] text-[#131313]/85">
-                    {item.label}
+                    <BlurChars text={item.label} />
                   </dt>
                 </div>
               ))}
@@ -321,6 +453,7 @@ export function HeroDarkMorph() {
             style={{ gridArea: "3 / 3" }}
           >
             <button
+              ref={heroPhotoFrameRef}
               type="button"
               onClick={() => openDrawer("cv")}
               data-cursor-label="view"
@@ -403,10 +536,10 @@ export function HeroDarkMorph() {
             style={{ gridArea: "3 / 1" }}
           >
             <p className="text-[clamp(15px,1.15vw,19px)] leading-[1.24] font-semibold tracking-[-0.03em] text-white">
-              {STATEMENT.leadStrong}
+              <ScrollWords text={STATEMENT.leadStrong} />
             </p>
             <p className="mt-4 text-[clamp(14px,1.05vw,17px)] leading-[1.3] font-medium tracking-[-0.025em] text-white/62">
-              {STATEMENT.leadMuted}
+              <ScrollWords text={STATEMENT.leadMuted} />
             </p>
           </div>
 
@@ -435,7 +568,7 @@ export function HeroDarkMorph() {
                 href="#case-hr-operations"
                 data-cursor-label="details"
                 aria-label="Jump to People & HR Operations case study"
-                className="relative block aspect-[16/10] w-full overflow-hidden border border-white/12 bg-black"
+                className="relative block aspect-[4/3] max-h-[56vh] w-full overflow-hidden border border-white/12 bg-black"
               >
                 <div className="kb-drift-alt relative h-full w-full">
                   <Image
@@ -444,7 +577,7 @@ export function HeroDarkMorph() {
                     fill
                     sizes="42vw"
                     className="object-cover"
-                    style={{ objectPosition: "center 38%" }}
+                    style={{ objectPosition: "50% 42%" }}
                   />
                 </div>
               </a>
@@ -535,7 +668,7 @@ export function HeroDarkMorph() {
           ))}
         </dl>
 
-        <div className="relative mt-7 aspect-[4/5] w-full overflow-hidden bg-[#131313]">
+        <div className="relative mt-7 aspect-[4/3] w-full overflow-hidden bg-[#131313]">
           <div className="kb-drift relative h-full w-full">
             <Image
               src={HERO.photo.src}
@@ -737,7 +870,7 @@ export function HeroDarkMorph() {
                             data-cursor-label="view"
                             data-testid="evidentia-lightbox-trigger"
                             aria-label="Inspect Evidentia full-plate poster"
-                            className="group relative block aspect-[16/10] w-full overflow-hidden border border-white/14 bg-[#dcdcdc] text-left"
+                            className="group relative block aspect-[4/3] w-full overflow-hidden border border-white/14 bg-[#dcdcdc] text-left"
                           >
                             <div className="kb-drift relative h-full w-full">
                               <Image
@@ -756,7 +889,9 @@ export function HeroDarkMorph() {
                             target="_blank"
                             rel="noopener noreferrer"
                             data-cursor-label={cursorLabel}
-                            className="group relative block aspect-[16/10] w-full overflow-hidden border border-white/14 bg-black"
+                            className={`group relative block w-full overflow-hidden border border-white/14 bg-black ${
+                              project.id === "km-archive" ? "aspect-[16/10]" : "aspect-[4/3]"
+                            }`}
                           >
                             <div
                               className={`${
@@ -780,20 +915,33 @@ export function HeroDarkMorph() {
                         )}
 
                         <div className="mt-4 grid grid-cols-2 gap-4">
-                          {project.gallery.map((plate) => (
-                            <div
-                              key={plate.src}
-                              className="relative aspect-[16/10] w-full overflow-hidden border border-white/12 bg-black"
-                            >
-                              <Image
-                                src={plate.src}
-                                alt={plate.alt}
-                                fill
-                                sizes="(max-width: 768px) 50vw, 24vw"
-                                className="object-cover transition-transform duration-700 ease-[cubic-bezier(0.19,1,0.22,1)] hover:scale-[1.04]"
-                              />
-                            </div>
-                          ))}
+                          {project.gallery.map((plate) => {
+                            const galleryAspect =
+                              project.id === "evidentia-builds"
+                                ? "aspect-[4/5]"
+                                : project.id === "km-archive"
+                                  ? "aspect-square"
+                                  : "aspect-[4/3]";
+                            return (
+                              <div
+                                key={plate.src}
+                                className={`relative w-full overflow-hidden border border-white/12 bg-black ${galleryAspect}`}
+                              >
+                                <Image
+                                  src={plate.src}
+                                  alt={plate.alt}
+                                  fill
+                                  sizes="(max-width: 768px) 50vw, 24vw"
+                                  className="object-cover transition-transform duration-700 ease-[cubic-bezier(0.19,1,0.22,1)] hover:scale-[1.04]"
+                                  style={
+                                    plate.objectPosition
+                                      ? { objectPosition: plate.objectPosition }
+                                      : undefined
+                                  }
+                                />
+                              </div>
+                            );
+                          })}
                         </div>
                       </div>
 

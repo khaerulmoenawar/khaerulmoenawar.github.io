@@ -179,10 +179,28 @@ function compileShader(
   return shader;
 }
 
+const PRELUDE_TEXT = "Built to hold up every cycle.";
+const PRELUDE_MARKS = ".,:;-=+*%#@";
+const PRELUDE_CHARS = Array.from(PRELUDE_TEXT).map((ch, idx) => {
+  const s1 = (((Math.sin((idx + 1) * 12.9898) * 43758.5453) % 1) + 1) % 1;
+  const s2 = (((Math.sin((idx + 1) * 78.233) * 43758.5453) % 1) + 1) % 1;
+  const s3 = (((Math.sin((idx + 1) * 39.425) * 43758.5453) % 1) + 1) % 1;
+  const along = idx / Math.max(1, PRELUDE_TEXT.length - 1);
+  return {
+    ch,
+    along,
+    moment: along * 0.55 + s1 * 0.22,
+    useMark: s1 < 0.32 && ch !== " ",
+    markA: PRELUDE_MARKS[Math.floor(s2 * PRELUDE_MARKS.length)],
+    markB: PRELUDE_MARKS[Math.floor(s3 * PRELUDE_MARKS.length)],
+  };
+});
+
 export function ScrambleWallKM() {
   const sectionRef = useRef<HTMLElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const preludeRef = useRef<HTMLDivElement>(null);
+  const preludeCharRefs = useRef<Array<HTMLSpanElement | null>>([]);
   const [rendererMode, setRendererMode] = useState<"webgl2" | "canvas2d">("webgl2");
 
   useEffect(() => {
@@ -367,8 +385,60 @@ export function ScrambleWallKM() {
       const len = CHARSET.length;
 
       if (preludeRef.current) {
-        const preludeOpacity = Math.max(0, 1 - Math.max(0, (progress - 0.14) / 0.14));
-        preludeRef.current.style.opacity = preludeOpacity.toFixed(3);
+        const preludeFadeOut = Math.max(0, 1 - Math.max(0, (progress - 0.15) / 0.11));
+        preludeRef.current.style.opacity = preludeFadeOut.toFixed(3);
+
+        // Reveal characters as the section scrolls into view (0 -> 0.13) with brief mark swaps + blue ink sweep
+        const rect = section.getBoundingClientRect();
+        const enterFromBottom = Math.max(
+          0,
+          Math.min(1, (window.innerHeight - rect.top) / (window.innerHeight * 0.95))
+        );
+        const enterP = prefersReduced
+          ? 1
+          : Math.min(1, enterFromBottom * 0.55 + Math.min(1, progress / 0.08) * 0.45);
+        const inkP = prefersReduced ? 1 : Math.min(1, Math.max(0, (progress - 0.01) / 0.11));
+        const win = 0.24;
+        const inkEdge = 0.22;
+
+        for (let i = 0; i < PRELUDE_CHARS.length; i++) {
+          const el = preludeCharRefs.current[i];
+          if (!el) continue;
+          const meta = PRELUDE_CHARS[i];
+          const t = (enterP - meta.moment) / win;
+          let alpha = 0;
+          let glyph = meta.ch;
+
+          if (t >= 1) {
+            alpha = 1;
+          } else if (t > 0) {
+            if (meta.useMark) {
+              if (t < 0.3) {
+                glyph = meta.markA;
+                alpha = 0.6;
+              } else if (t < 0.55) {
+                glyph = meta.markB;
+                alpha = 0.75;
+              } else {
+                alpha = t < 0.8 ? 0.5 : 0.78;
+              }
+            } else {
+              alpha = t < 0.35 ? 0.22 : t < 0.7 ? 0.5 : 0.78;
+            }
+          }
+
+          if (el.textContent !== glyph) el.textContent = glyph;
+          el.style.opacity = alpha.toFixed(3);
+
+          const blueMix = Math.max(
+            0,
+            Math.min(1, (inkP * (1 + inkEdge) - meta.along) / inkEdge)
+          );
+          const r = Math.round(19 + (19 - 19) * blueMix);
+          const g = Math.round(19 + (88 - 19) * blueMix);
+          const b = Math.round(19 + (225 - 19) * blueMix);
+          el.style.color = `rgb(${r},${g},${b})`;
+        }
       }
 
       const wallFadeIn = Math.min(1, Math.max(0, (progress - 0.12) / 0.16));
@@ -521,10 +591,21 @@ export function ScrambleWallKM() {
 
         <div
           ref={preludeRef}
+          data-testid="scramble-prelude"
           className="pointer-events-none absolute inset-0 z-[6] flex items-center justify-center px-6 text-center"
         >
           <p className="text-[clamp(1.65rem,2.6vw,2.5rem)] leading-[1.1] font-semibold tracking-[-0.04em] text-[#131313]">
-            <span className="text-[#1358e1]">Built to hold up</span> every cycle.
+            {PRELUDE_CHARS.map((meta, idx) => (
+              <span
+                key={idx}
+                ref={(el) => {
+                  preludeCharRefs.current[idx] = el;
+                }}
+                className="inline-block whitespace-pre"
+              >
+                {meta.ch}
+              </span>
+            ))}
           </p>
         </div>
 
